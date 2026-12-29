@@ -4,6 +4,17 @@
 
 - TODO: Define tech stack
 
+## Autonomous development
+
+When asked to work autonomously, follow the requested scope, priorities and time budget. Make routine implementation decisions from the project docs without waiting for confirmation.
+
+- Start with the working tree, recent commits and `docs/TASKS.md`. Identify the next actionable task. If the session has a deadline, record it and preserve it across interruptions.
+- After each task, verify the result and continue to the next priority. Treat a working build or passing check as a checkpoint, not the end of the session.
+- If blocked, record what was tried and what would unblock the task. Leave unverified work unchecked, advance independent tasks and revisit the blocker if circumstances change.
+- After an interruption, reconcile the task list with Git history and uncommitted changes. Continue from the last verified point.
+- Commit completed, verified work in coherent changes when the session calls for commits. Preserve unrelated changes, stage only relevant files and use concise, lowercase, action-led subjects. Do not push, deploy, rewrite history or discard changes without authorization.
+- At the deadline, or when meaningful work in scope is complete or blocked, report completed work, commits, checks and failures, provisional work, blockers and the next task.
+
 ## Context map (read on demand)
 
 Do NOT read all docs by default. Load only when relevant to the current prompt.
