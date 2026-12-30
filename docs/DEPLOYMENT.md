@@ -8,11 +8,19 @@ Serve the built frontend, health endpoint and WebSocket connections from one web
 
 Keep one owner for all in-memory rooms. A restart, replacement or rollback ends those rooms and loses their history. Deploy between sessions. Keep user data, ticket content and credentials out of logs and reports.
 
-Use the public origin for join links, QR codes and secure WebSocket connections. Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses. Check WebSocket upgrades through CloudFront and Dokku nginx.
+Generate invites and QR codes from the browser-facing origin for the environment under test. Connect Socket.IO on the same origin using WebSocket transport. In production use the public HTTPS hostname and WSS. Route `/socket.io/` upgrades through Vite during development and through CloudFront and Dokku nginx in production. Verify the configured path during scaffolding. Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses. Check WebSocket upgrades through CloudFront and Dokku nginx.
+
+### Release identity and active rooms
+
+During scaffolding, embed the reviewed Git revision in the image and expose it as an `X-Storypointer-Revision` header on the uncached health response. Preserve the health JSON below. Verify the header locally and through CloudFront against the reviewed commit.
+
+Provide an operator-only check inside the running container that reports aggregate open room and connection counts from the live process. Document the verified command here once implemented. Count rooms with disconnected participants too. If any rooms remain, defer the release until facilitators have copied summaries and closed their rooms or the rooms have expired. Recheck immediately before replacement.
+
+On termination, stop admitting rooms and new connections, signal connected clients that the session is ending, close sockets and HTTP cleanly and cancel timers. Clients that cannot resume after replacement show the room-ended screen. Treat sudden process loss as possible and never rely on a shutdown notification to preserve history.
 
 ## Preflight for every release
 
-The application and container must be scaffolded before running this procedure. Confirm the branch, reviewed revision and deployment target. Check for unrelated changes that would affect the local build.
+The application and container must be scaffolded before running this procedure. Confirm the branch, reviewed revision and deployment target. Build from a clean checkout of the reviewed commit so the revision header identifies the image contents. Preserve unrelated local work.
 
 ```sh
 git status --short --branch
@@ -23,11 +31,11 @@ git remote -v
 Run the project checks in the [README](../README.md). Build and exercise the production image locally.
 
 ```sh
-docker build -t storypointer:preflight .
+docker build --build-arg GIT_REVISION="$(git rev-parse HEAD)" -t storypointer:preflight .
 docker run --rm -p 127.0.0.1:3000:3000 storypointer:preflight
 ```
 
-Run the [smoke test](#smoke-test) at `http://127.0.0.1:3000/` using separate browser contexts. Before replacing an existing release, identify the last verified revision, check for active sessions and allow users to copy their summaries. Prepare these checks before seeking any outstanding authorization to push or change Dokku.
+Run the [smoke test](#smoke-test) using the local browser instructions below. Before replacing an existing release, identify the last verified revision, check for active sessions and allow users to copy their summaries. Prepare these checks before seeking any outstanding authorization to push or change Dokku.
 
 ## First deployment
 
@@ -53,17 +61,31 @@ ssh-dokku 'sudo dokku letsencrypt:report storypointer'
 
 The public hostname routes through CloudFront. Check both the Dokku certificate and public HTTPS. If issuance fails, inspect `ssh-dokku 'sudo dokku domains:report storypointer'` and HTTP challenge routing before retrying. Run the public smoke test.
 
-## Smoke test
+## Verification environments
 
-Use synthetic data. Repeat through the public domain after each deployment and rollback.
+Use synthetic data and isolated browser contexts. Record each environment separately.
+
+- **Local browser.** Open `http://127.0.0.1:3000/`. Decode the QR value and open the link in another local browser context. Check that both target the local origin. Loopback is local to each device.
+- **Physical device on a trusted LAN.** For a separate test run, bind the container port to the laptop’s LAN address and open the host using that address. Scan the QR code from a phone on the same network. Check mobile joining and voting. Use HTTPS for browser features that require a secure context.
+- **Public deployment.** After every deployment and rollback, run the full test at the public HTTPS domain. Scan the public QR code with a phone, verify WSS upgrades and check the serving revision.
+
+## Freehand smoke test
+
+Run this subset as soon as the first freehand build is playable. Use the [environment instructions](#verification-environments) above.
 
 1. Verify `GET /api/health` returns HTTP 200 and `{"ok":true}`. Load the main page and confirm assets and live connections work.
-2. Create a room. Join from two independent controllers. Check the invite origin and scan the public QR code on a phone.
+2. Create a room. Join from two independent controllers. Check the invite origin and QR code for the test environment.
 3. Select 3 and 8. Inspect messages and screens to verify the host sees only progress and each voter sees only their own pick.
 4. Reveal. Check the simultaneous display, 5.5 average, 50% agreement and both extremes.
 5. Re-vote, select a card and reload that controller. Verify the same seat and private vote return. Refresh the host and check facilitator controls return.
-6. Complete the round, then add an issue, vote, reveal and accept an estimate. Copy the summary and check the recorded value.
-7. Close the room. Confirm the join link and prior credentials no longer restore it.
+6. Finish the re-vote. For a standalone freehand test, close the room and verify prior credentials cannot restore it.
+
+## Smoke test
+
+For every release, run the [freehand smoke test](#freehand-smoke-test) and keep the room open after the re-vote. Then complete these checks.
+
+1. Add an issue, vote, reveal and accept an estimate. Copy the summary and check the recorded value and absence of voter names and credentials.
+2. Close the room. Confirm the join link and prior credentials no longer restore it.
 
 ## Later releases and rollback
 

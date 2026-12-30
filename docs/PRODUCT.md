@@ -28,6 +28,12 @@ All three are in scope. Protect voting privacy, legibility and uninterrupted dis
 - **Spectator.** May join directly or switch roles. Show the issue, progress and public results. Allow reactions. Exclude spectators from seating, voting, reveal controls and calculations.
 - **Defaults.** Start with an optional session name, no password, Fibonacci, utility cards enabled and manual reveal. Allow configuration before creation. Keep the deck fixed for the room.
 
+### Presence and departure
+
+Support one player through to large groups. A facilitator who wants to vote joins separately as a player. Each facilitator tab authenticated with the same credential shares control. The host is present while any such tab is connected. Controller tabs using the same credential share one seat and accepted pick. Apply commands in server receipt order and synchronise all tabs for that identity.
+
+Disconnecting the last tab for a seat reserves its name and preserves its accepted vote. **Leave table** deliberately gives up the seat across all tabs. Leaving or being removed releases the name, invalidates the credential and withdraws any unrevealed vote. A former participant can join again under the normal entry rules with a fresh identity. Previously revealed attempts stay intact.
+
 ## Decks
 
 | Preset | Cards in order |
@@ -45,30 +51,39 @@ The server decides every transition. Use the same rules for freehand and issue r
 
 | Phase | Rules |
 | --- | --- |
-| Voting | Open immediately. Connected players can join, select or replace a card. Acknowledge the accepted pick privately. Show everyone else only voting status. Switching to spectator withdraws the vote. |
-| Countdown | Require at least one accepted vote. Freeze the eligible roster for three seconds. Those players can still vote or swap until the server deadline. New arrivals wait for the next round. Defer role changes until then. |
+| Voting | Open immediately. Connected players can join, select or replace a card. Tapping the accepted card again withdraws it. Acknowledge the accepted pick privately. Show everyone else only voting status. Switching to spectator withdraws the vote. |
+| Countdown | Require at least one accepted vote. Freeze the eligible roster for three seconds. Only that roster can vote or swap before the server deadline. Withdrawal by tapping the selected card is disabled. New arrivals wait for the next round. Defer role changes until then. |
 | Revealed | Publish the last accepted pick per voter together. Mark missing votes as abstentions. Reject further votes and stale actions. Keep the result visible during discussion. |
-| Next round | Re-vote clears picks on the same issue. Accepting an estimate saves it. Starting another issue or freehand round clears the table and applies pending roles. |
+| Next round | Every new round clears picks, applies pending roles and admits waiting players. Re-vote starts a new round on the same item. A new freehand item has its own history. |
 | Summary | Review the room history, copy results, resume with a fresh round or close the room. Closing is final. |
 
-Manual reveal can proceed with missing votes. Auto-reveal starts the same countdown when every eligible voter has voted and at least one vote exists. During voting, count connected players plus disconnected players with accepted votes. Re-evaluate after joins, departures and role changes. Once started, the countdown survives disconnects. Removal revokes the seat and any unrevealed vote. Cancel the countdown if no votes remain. Never rewrite revealed results.
+### Reveal precedence
 
-Changing the target or opening the summary during voting requires confirmation to discard any hidden votes. Disable these actions during countdown. After reveal, confirm before leaving an undecided result without an estimate. Keep the revealed attempt in history.
+1. **Host presence comes first.** While the host is absent, allow voting and finish an existing countdown. Block new countdowns, including player-initiated and automatic reveals. Never promote another participant. On host return, re-evaluate auto-reveal using the current roster. Reject manual requests received while the host is away.
+2. **During voting**, eligible voters are connected players plus disconnected players with an accepted vote. Manual reveal remains available to authorised users even with auto-reveal enabled. It requires at least one vote and allows missing votes. Auto-reveal requires at least one vote and a vote from every eligible player. Re-evaluate after vote changes, joins, departures, role changes, disconnects and reconnects.
+3. **During countdown**, a disconnected member of the frozen roster can return and vote before the deadline. An offline non-voter excluded at the start must wait for the next round. Disconnects alone never cancel a countdown. Leaving or removal drops the seat from the roster. If no votes remain, return to voting, lift the roster freeze and admit waiting players. Apply deferred roles at the next round.
+4. **At the deadline**, reveal the remaining roster's accepted votes together. A command received at or after the deadline cannot change that result.
+
+Changing the target or opening the summary during voting requires confirmation to discard any hidden votes. Disable these actions during countdown. After reveal, confirm before moving to a different item or summary without deciding the current attempt. Re-voting on the same item needs no discard confirmation. Keep the revealed attempt in history.
 
 ## Results and agreement
 
 - Show a distribution of all submitted labels, including utility cards. List abstentions separately. For numeric decks average only ordinary votes using full precision and display up to two decimal places.
 - Agreement is the largest ordinary card count divided by all submitted votes, including utilities. Show the nearest whole percent, reserving 100% for exact unanimity. Celebrate only when at least two voters submitted the same ordinary card with no other submissions. A lone estimate needs no celebration.
-- Highlight everyone tied at either extreme when at least two distinct ordinary values occur. Use deck ranking. Exclude utilities. With only utilities, show the distribution and invite discussion. Omit average, agreement, extremes and suggested estimate.
+- Highlight everyone tied at either extreme when at least two distinct ordinary values occur. Use deck ranking. Exclude utilities. With only utilities, show the distribution and invite discussion. Omit average, agreement, extremes and suggested estimate. The facilitator can still choose and confirm any ordinary card after discussion.
 - Suggest the nearest available numeric card to the mean, breaking ties upwards. Allow the facilitator to choose any ordinary deck card instead. For non-numeric decks omit the mean and require an explicit choice. A final estimate always needs facilitator confirmation.
 
 For example, Fibonacci votes `3, 5, 5, 8, ?` give a mean of 5.25, agreement of 40%, highlights on 3 and 8, and a suggested estimate of 5. With `S, M, M, L`, agreement is 50% and the facilitator chooses the size.
 
 ## Issues and summary
 
-Add a title with an optional link and description, paste one title or URL per line, or import CSV with a required `title` column and optional `url` and `description`. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Keep its badge until a new estimate is accepted.
+Add a title with an optional link and description, paste one title or URL per line, or import CSV with a required `title` column and optional `url` and `description`. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Keep its badge and accepted estimate through re-votes and revisits until a new estimate is accepted.
 
-Keep every reveal as an attempt, grouped by issue or freehand item. A re-vote adds an attempt to the same item. Show expandable distributions, agreed estimates and the number of reveals. Sum only the latest accepted estimate per item for numeric decks. First-flip consensus is the fraction of items with a unanimous celebration on their first reveal. Omit unavailable metrics. Copy a plain-text list of item titles and agreed estimates, marking unresolved items. Never copy credentials or voter names.
+Keep every reveal as an attempt, grouped by issue or freehand item. Show expandable distributions, agreed estimates and the number of reveals. Sum only the latest accepted estimate per item for numeric decks.
+
+First-flip consensus counts items whose first reveal had at least two submissions, all for the same ordinary card, divided by items with at least one reveal. Use recorded votes regardless of effects, mute or reduced motion. Re-voting never changes the first attempt. Omit unavailable metrics.
+
+Include never-revealed queued issues in the summary and export as unresolved. Give freehand items stable names such as “Freehand 1”. Copy a plain-text list of item titles and latest accepted estimates, marking items without an accepted estimate as unresolved. Never copy credentials or voter names.
 
 ## Table feel and facilitation
 
@@ -80,8 +95,8 @@ Players and spectators can select a seated player or the whole table for reactio
 
 - Before reveal, exclude other people's values from every message, including host and reconnect snapshots. Never send facilitator credentials in a QR code, invite or shared view. Check membership and permissions on every action.
 - Keep opaque room credentials in the respective browser's local storage, separating facilitator and controller identities. Restore the same seat, accepted pick or facilitator controls on refresh. A reused room code confers no previous rights. Invalidate credentials on removal, closure or expiry and clear stale local entries on return.
-- A disconnected voter keeps their seat and accepted vote. An offline non-voter cannot hold up auto-reveal. If the host disconnects, preserve the room and allow voting. Finish an existing countdown but defer new reveals until the host returns. Never promote a participant automatically.
-- Expire rooms after 30 minutes without deliberate user activity. Heartbeats do not count. Warn connected users five minutes beforehand and offer to keep the room open. After expiry or restart, explain that the room ended and offer a fresh start.
+- On connection changes follow [presence and departure](#presence-and-departure) and [reveal precedence](#reveal-precedence).
+- Expire rooms after 30 minutes without deliberate user activity. Start the clock at creation. Reset it on accepted joins, voluntary departures, role changes, voting actions, facilitator actions, reactions and **Keep room open**. Heartbeats, automatic reconnects, passive viewing, rendering, scheduled events and duplicate retries do not count. Warn connected users after 25 idle minutes and let any connected member keep the room open. Clear the warning when activity resumes. After expiry or restart, explain that the room ended and offer a fresh start.
 - Hold rooms, issues, votes and history in one server process in memory. Keep ticket content, names, votes, passwords and credentials out of persistent application storage and logs. Browser credentials and an explicit user copy of the summary are the intended exceptions.
 
 ## Quality targets
