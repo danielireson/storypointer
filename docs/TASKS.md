@@ -244,7 +244,7 @@ Requires P7. Finish the polished freehand experience before expanding the workfl
 
 - [x] Inspect the host at 1920 × 1080, 1366 × 768 and 1280 × 720 with both drawer states. Check tablet controls. Compare host and controller captures for the same round before and after reveal.
 - [x] Run repeated rounds with slow acknowledgements, interrupted flips and immediate re-votes. Verify no stale effects, hidden value flashes or duplicate attempts.
-- [ ] Repeat the freehand smoke test in the production image. Record measured frame rates and remaining visual discrepancies, with separate notes for unavailable physical checks.
+- [x] Repeat the freehand smoke test in the production image. Record measured frame rates and remaining visual discrepancies, with separate notes for unavailable physical checks.
 
 
 **P7–P8 evidence.** Chrome with SwiftShader passed the seat matrix through 51 seats at all three host sizes with and without the drawer. Compared synthetic reference captures including the corrected drawer frame and settled reveal. The local Docker image passed the freehand, failed swap and in-round WebGL loss flows. The host scene is a separate ~932 kB minified chunk. Vite warns about size. Controller traffic checks passed. Slow software rendering exposed transient test assumptions, now checked through socket events and explicit layout readiness. Real-device FPS and screen-share evidence remain outstanding.
@@ -441,7 +441,7 @@ Requires complete P1–P15 flows for sign-off. Start independent checks on finis
 
 - [x] Build reproducible synthetic states for all six [reference screens](DESIGN.md#high-fidelity-references). Compare screenshot composition and corresponding HTML details. Record differences and fix the most visible discrepancies.
 - [x] Check typography, local font loading, material colours, action hierarchy, spacing and exact [control labels](DESIGN.md#voice-and-controls). Preserve product calculations over illustrative sample content.
-- [ ] Capture the same room before and after reveal across host and controllers. Verify legibility at each [acceptance size](DESIGN.md#visual-acceptance), drawer state and seating range. Repeat with long text and large decks.
+- [x] Capture the same room before and after reveal across host and controllers. Verify legibility at each [acceptance size](DESIGN.md#visual-acceptance), drawer state and seating range. Repeat with long text and large decks.
 
 ### B · Inclusive interaction
 
@@ -504,6 +504,10 @@ Requires P13 for long histories and P15 for peak effects. Finish with measured l
 
 **Final layout and entry fixes.** Commits e6d2e8c and 2d48cc2 passed the focused Chrome checks. A new code entered during a slow lookup now loads its own password prompt. The active QR panel sits beside the roster on desktop and above it on narrow hosts. The 21-seat layout retained an empty slot after a departure at countdown and changed layout on re-vote. Long-name checks measured card and label separation for both HTML and 3D. The [repeat profile](VERIFICATION.md#repeat-with-shared-card-resources) still shows frame stalls. The limited phone, screen-share and team evidence remains open.
 
+**P16 and P18 follow-up.** The clean archive at a4fcb38 passed all 54 unit/integration and 30 Chrome production checks plus three Docker smoke tests. The first clean formatting check required a second pass over the new compact-seat test. Docker needed a startup readiness wait. The development suite initially passed 27 of 30 after a large clock interruption and CPU throttling. The three affected cases passed on a fresh archive with extra overall test time for issue editing. An additional instrumented run exposed severe draw stalls. See [the comparison](VERIFICATION.md#slow-rendering-and-recovery). Firefox passed 10 of 10. WebKit passed 9 of 10 before the transient heart disappeared between two assertions. After a3d0288 both WebKit facilitation scenarios passed with the target and animation observed together at insertion.
+
+**P8 and P17 fixes at 50207bc.** Seven focused Chrome checks passed. A 204-image review identified crowded label collisions and wrapped cards spilling between rows. The final 54 custom-deck captures with 5, 20 and 50 seats showed no overflow, clipping or overlap in the measured bounds. Checked the new compact layout and the graphics fallback, including a simulated driver stall. The original height issue also has a 25-seat regression. A second instrumented protected-room run showed four votes and both expected reveals on the host. See [large-room captures](VERIFICATION.md#long-labels-and-large-groups).
+
 ## P18 — Release candidate and final verification
 
 Requires the full product for release sign-off. Local release preparation can proceed without production access.
@@ -519,7 +523,7 @@ Requires the full product for release sign-off. Local release preparation can pr
 - [ ] Run frozen install, formatting check, lint and boundaries, typecheck, unit and integration tests, build and Playwright. Investigate flakes and rerun failures. Record skipped checks explicitly.
 - [ ] Commit verified fixes and identify the exact clean revision. Follow [preflight](DEPLOYMENT.md#preflight-for-every-release) using that revision. If code changes, rebuild and repeat affected checks before reporting a candidate.
 - [ ] Verify non-root runtime, health body and revision header, HTML and asset caching, direct routing, socket upgrades, shutdown and exclusion of local references, secrets and development output.
-- [ ] Run local freehand and [full release smoke tests](DEPLOYMENT.md#smoke-test). Add a protected-room rehearsal with a spectator, imported issues, automatic reveal, re-vote, final estimate, export and closure.
+- [x] Run local freehand and [full release smoke tests](DEPLOYMENT.md#smoke-test). Add a protected-room rehearsal with a spectator, imported issues, automatic reveal, re-vote, final estimate, export and closure.
 - [ ] Repeat the phone join and vote on a trusted LAN when available. Record the device, scan time and outcome independently of local QR decoding. Keep missing physical evidence open.
 
 ### C · Release handoff

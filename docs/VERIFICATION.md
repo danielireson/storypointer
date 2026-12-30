@@ -75,3 +75,15 @@ The models use simple rounded figures and a broad sage playing surface. Crowded 
 ### Privacy review
 
 Real loopback sockets exercise private pick projection, reconnect snapshots, host and spectator denial, stale credentials, retry identifiers and invalid payloads. Browser checks cover the scanned join URL, role-separated local storage, unavailable storage, clipboard fallback, summary content, password exclusion and stale URL state. Process tests check for unexpected application output. The counts command uses local IPC, and the health endpoint gives no membership information. These checks cover the application. Production proxy logging and public routing still require operator verification.
+
+### Slow rendering and recovery
+
+On a later run macOS reported a CPU speed limit as low as 24%. Six isolated Chrome pages on the same laptop repeated the protected-room flow through Vite with software rendering. A diagnostic recorded message counts and timings, without recording player details or card values. The first four submissions reached the controllers, but the 3D host had main-thread tasks of 10,774 and 10,240 ms across two rounds. WebSocket updates arrived together after the stalls. The HTML host still showed frame gaps under this load, but received the results about three seconds after the countdown began.
+
+The host now checks synchronous frame cost as it draws. If a draw exceeds 150 ms it can lower resolution and remove dynamic shadows. At reduced quality with occupied seats, a draw over three seconds or two draws over one second within a 30-second window switch the host to the HTML table for the rest of that view. A refresh can try WebGL again. The check ignores time spent idle between draws and skips hidden documents. It cannot interrupt a draw that is already blocking the browser.
+
+In the repeat, the host switched to HTML and received its results after 3,014 and 3,012 ms. All four votes were present both times. The measurements cover application events. Painting can still stall on a loaded computer. The `graphics.spec.ts` regression simulates a slow driver inside WebGL calls and verifies continued private voting, reveal and re-vote.
+
+### Long labels and large groups
+
+The initial visual sweep covered 204 captures. The host used 1280 × 720, 1366 × 768 and 1920 × 1080 with both queue states. A touch-enabled controller used 320 × 568, 390 × 844 and a 1280 × 720 tab. Default-deck rooms had 0–5, 10, 20 and 50 seats. The second scenario used 5, 20 and 50 seats, long names, a long issue and 64 custom labels plus utilities. Each non-empty state included both sides of reveal. The sweep checked local font loading, viewport width and label placement. Visual review caught compact rows shrinking below the height of wrapped estimates. Repeated checks also measure the boundaries of each compact card and name inside its row. The regression in `limits.spec.ts` uses 25 seats to force several rows of extremes.
