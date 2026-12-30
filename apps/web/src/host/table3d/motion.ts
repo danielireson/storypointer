@@ -30,7 +30,8 @@ export function anchor(seat: PublicSeat, round: number) {
   const cardScale = n > 15 ? 0.59 : n > 10 ? 0.72 : 1;
   const angle = (variation(seat.id, "tilt" + round) - 0.5) * (n > 10 ? 0.16 : 0.46);
   const hand = variation(seat.id, "hand") < 0.32 ? -1 : 1;
-  const flick = variation(seat.id, "throw") > 0.45;
+  const gestures = ["slide", "flick", "place", "sweep"] as const;
+  const gesture = gestures[Math.floor(variation(seat.id, "throw") * gestures.length)]!;
   return {
     startX,
     startZ,
@@ -39,7 +40,7 @@ export function anchor(seat: PublicSeat, round: number) {
     cardScale,
     angle,
     hand,
-    flick,
+    gesture,
     distance: Math.hypot(dx, dz),
   };
 }
@@ -49,10 +50,16 @@ export type Anchor = ReturnType<typeof anchor>;
 // transform until release, including when the same path runs backwards.
 export function wrist(a: Anchor, t: number, side: number): Point {
   const reach = side === a.hand ? reachAt(t) : 0;
+  const place = a.gesture === "place",
+    sweep = a.gesture === "sweep";
   return {
-    x: side * (0.36 - 0.125 * reach),
-    y: 0.145 + (a.flick ? 0.245 : 0.085) * reach,
-    z: 0.65 + 0.27 * reach,
+    x:
+      side *
+      (0.36 -
+        (sweep ? 0.31 : place ? 0.23 : 0.125) * reach +
+        (sweep ? 0.125 * Math.sin(Math.PI * reach) : 0)),
+    y: 0.145 + (a.gesture === "flick" ? 0.245 : place ? -0.02 : 0.085) * reach,
+    z: 0.65 + (place ? 0.39 : sweep ? 0.18 : 0.27) * reach,
   };
 }
 
@@ -63,20 +70,25 @@ export function deal(a: Anchor, ms: number) {
   const gripX = palm.x * a.scale;
   const gripZ = palm.z * a.scale + extension;
   const travel = clamp((ms - release) / (duration - release));
-  const glide = 1 - (1 - travel) ** 2;
-  const fall = clamp(travel / (a.flick ? 0.77 : 0.56));
+  const flick = a.gesture === "flick",
+    place = a.gesture === "place",
+    sweep = a.gesture === "sweep";
+  const glide = place ? smooth(travel) : 1 - (1 - travel) ** 2;
+  const fall = clamp(travel / (flick ? 0.77 : place ? 0.84 : sweep ? 0.4 : 0.56));
   const airborne = Math.sin(fall * Math.PI);
-  const angular = a.flick ? 0.25 : 0.075;
+  const angular = flick ? 0.25 : place ? 0.015 : 0.075;
   const rotation = a.yaw - Math.round(a.yaw / Math.PI) * Math.PI;
   const weight = smooth(fall);
   return {
-    x: mix(gripX, 0, glide) + a.hand * angular * Math.sin(travel * Math.PI),
+    x:
+      mix(gripX, 0, glide) +
+      a.hand * (sweep ? (a.scale < 1 ? -0.12 : -0.32) : angular) * Math.sin(travel * Math.PI),
     y:
       mix(palm.y * a.scale, 0.042, weight) +
-      airborne * (a.flick ? 0.25 : 0.065) +
+      airborne * (flick ? 0.25 : place ? 0.012 : 0.065) +
       0.018 * Math.sin(Math.PI * clamp((travel - 0.78) / 0.22)),
     z: mix(gripZ, a.distance, glide),
-    yaw: mix(rotation, a.angle, glide) + a.hand * angular * airborne,
+    yaw: mix(rotation, a.angle, glide) + a.hand * (sweep ? -0.58 : angular) * airborne,
     roll: airborne * angular * a.hand,
     size: smooth(ms / 95),
   };
@@ -98,21 +110,25 @@ function sample(m: Movement, now: number) {
 // private swaps) cannot restart motion. Initial and restored views snap.
 export function createDirector() {
   const moves = new Map<string, Movement>();
+  const arrivals = new Map<string, number>();
   let previous: PublicFrame | undefined;
   let flip = -Infinity;
   function update(next: PublicFrame, now: number, still: boolean) {
     const oldFrame = previous;
     previous = next;
     if (still || !oldFrame?.online || !next.online || oldFrame.instance !== next.instance) {
+      arrivals.clear();
       moves.clear();
       flip = -Infinity;
       return;
     }
     if (oldFrame.round !== next.round) {
+      arrivals.clear();
       moves.clear();
       flip = -Infinity;
     }
     if (next.revealed) {
+      arrivals.clear();
       // A last-moment pick keeps its current hand position, then catches
       // up before the common edge-on frame. Drop departing backs.
       for (const id of moves.keys())
@@ -122,8 +138,12 @@ export function createDirector() {
       const prior = new Map(oldFrame.seats.map((s) => [s.id, s]));
       const present = new Set(next.seats.map((s) => s.id));
       for (const id of moves.keys()) if (!present.has(id)) moves.delete(id);
+      for (const id of arrivals.keys()) if (!present.has(id)) arrivals.delete(id);
       for (const seat of next.seats) {
         const old = prior.get(seat.id);
+        if (!seat.online) arrivals.delete(seat.id);
+        if (!old && seat.online && !seat.voted && oldFrame.round === next.round)
+          arrivals.set(seat.id, now);
         if (!old || old.voted === seat.voted) continue;
         const current = moves.get(seat.id);
         moves.set(seat.id, {
@@ -146,7 +166,14 @@ export function createDirector() {
   return {
     update,
     elapsed,
+    arrival(id: string, now: number) {
+      const start = arrivals.get(id);
+      if (start === undefined) return 1;
+      const progress = clamp((now - start) / 480);
+      if (progress === 1) arrivals.delete(id);
+      return progress;
+    },
     flipAge: (now: number) => now - flip,
-    active: (now: number) => moves.size > 0 || now - flip < 420,
+    active: (now: number) => moves.size > 0 || arrivals.size > 0 || now - flip < 420,
   };
 }

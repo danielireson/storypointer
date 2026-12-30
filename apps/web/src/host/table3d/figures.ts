@@ -85,7 +85,7 @@ export function figures(shadow: (x: number, z: number, k: number) => void, lite:
     part.updateMatrix();
     put(sphere, tone);
   }
-  function draw(a: Anchor, id: string, t: number, lean = 0, cheer = 0) {
+  function draw(a: Anchor, id: string, t: number, lean = 0, cheer = 0, nodIn = 0) {
     const pick = (list: string[], key: string) =>
       list[Math.floor(variation(id, key) * list.length)]!;
     const shirt = pick(shirts, "shirt"),
@@ -119,7 +119,7 @@ export function figures(shadow: (x: number, z: number, k: number) => void, lite:
     // A single pivot for head, ears, hair and eyes
     head.position.set(0, 0.561 + cheer * 0.037, shift + 0.038);
     head.rotation.set(
-      -0.11 + lean * 0.21 + reach * 0.18 + cheer * (nod ? 0.24 : -0.28),
+      -0.11 + lean * 0.21 + reach * 0.18 + nodIn * 0.25 + cheer * (nod ? 0.24 : -0.28),
       (variation(id, "look") - 0.5) * 0.38,
       reach * a.hand * 0.075,
     );

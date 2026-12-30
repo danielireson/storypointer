@@ -10,12 +10,12 @@ function frame(...seats: PublicSeat[]): PublicFrame {
 }
 
 it("holds the rear edge at the wrist and releases continuously from every seat", () => {
-  const styles = new Set<boolean>(),
+  const styles = new Set<string>(),
     sides = new Set<number>();
   for (const n of [1, 2, 6, 12, 20])
     for (let i = 0; i < n; i++) {
       const a = anchor(seat(i, n), 1);
-      styles.add(a.flick);
+      styles.add(a.gesture);
       sides.add(a.hand);
       for (const time of [95, 150, 190]) {
         const hand = wrist(a, time, a.hand);
@@ -37,7 +37,7 @@ it("holds the rear edge at the wrist and releases continuously from every seat",
       expect(rest.size).toBe(1);
       expect(rest.y).toBeCloseTo(0.042);
     }
-  expect(styles.size).toBe(2);
+  expect(styles.size).toBe(4);
   expect(sides.size).toBe(2);
 });
 it("reverses from the current gesture and ignores swaps without interrupting other deals", () => {
@@ -100,4 +100,24 @@ it("collects a new round in under 400ms and gives the hand back to an immediate 
   expect(d.elapsed(old, 530)).toBe(620);
   d.update({ ...frame(empty), round: 3 }, 540, false);
   expect(d.elapsed(empty, 930)).toBe(0);
+});
+
+it("settles only newly seated voters and never replays arrival on a reconnect", () => {
+  const d = createDirector(),
+    first = seat(0, 2),
+    second = seat(1, 2);
+  d.update(frame(first), 0, false);
+  expect(d.arrival(first.id, 0)).toBe(1);
+  d.update(frame(first, second), 10, false);
+  expect(d.arrival(second.id, 10)).toBe(0);
+  expect(d.arrival(second.id, 250)).toBe(0.5);
+  d.update(frame(first, second), 260, false);
+  expect(d.arrival(second.id, 490)).toBe(1);
+  expect(d.active(490)).toBe(false);
+  d.update(frame(first, { ...second, online: false }), 500, false);
+  d.update(frame(first, second), 510, false);
+  expect(d.arrival(second.id, 510)).toBe(1);
+  d.update(frame(first), 520, false);
+  d.update(frame(first, second), 530, true);
+  expect(d.active(530)).toBe(false);
 });

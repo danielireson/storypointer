@@ -114,10 +114,22 @@ function Ensemble({
     cast.begin();
     shadows.begin(pose.height);
     geometry.glint.offset.x = frame.revealed ? -0.12 - pose.turn * 2 : 1 - pose.lift * 1.12;
-    for (const { seat, a } of actors) {
+    for (const { seat, a: home } of actors) {
+      const arrival = director.arrival(seat.id, now);
+      const seatBack = 0.18 * home.scale * (1 - smooth(arrival / 0.6));
+      const a =
+        seatBack === 0
+          ? home
+          : {
+              ...home,
+              startX: home.startX - Math.sin(home.yaw) * seatBack,
+              startZ: home.startZ - Math.cos(home.yaw) * seatBack,
+              distance: home.distance + seatBack,
+            };
+      const nodIn = smooth((arrival - 0.24) / 0.33) * (1 - smooth((arrival - 0.57) / 0.43));
       const t = director.elapsed(seat, now);
       shadows.seat(a);
-      cast.draw(a, seat.id, t, pose.lean, agreement.cheer);
+      cast.draw(a, seat.id, t, pose.lean, agreement.cheer, nodIn);
 
       const path = deal(a, t);
       const turn = seat.value === null ? 0 : pose.turn;
@@ -140,7 +152,7 @@ function Ensemble({
         paper.setMatrixAt(paper.count++, card.matrix);
         if (turn < 1) print.setMatrixAt(print.count++, card.matrix);
       }
-      view.project(camera, seat, a, card, turn, pose.emphasis, size.width, size.height);
+      view.project(camera, seat, home, card, turn, pose.emphasis, size.width, size.height);
     }
     paper.instanceMatrix.needsUpdate = print.instanceMatrix.needsUpdate = true;
     cast.finish();
