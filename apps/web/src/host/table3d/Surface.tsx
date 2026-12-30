@@ -47,11 +47,12 @@ export function Surface({ lite }: { lite: boolean }) {
           <shadowMaterial transparent opacity={0.095} depthWrite={false} />
         </mesh>
       )}
-      <mesh scale={[4.8, 1, 3.28]} castShadow receiveShadow>
+      <mesh scale={[4.8, 1, 3.28]} receiveShadow>
         <latheGeometry args={[profile, 128]} />
         <meshLambertMaterial map={maps.wood} />
       </mesh>
-      <mesh scale={[4.74, 1, 3.234]} position={[0, -0.18, 0]}>
+      {/* The solid underside casts one shadow. The open lathe leaves a thin arc on the floor. */}
+      <mesh scale={[4.74, 1, 3.234]} position={[0, -0.18, 0]} castShadow>
         <cylinderGeometry args={[1, 1, 0.038, 128]} />
         <meshLambertMaterial color="#9e653a" />
       </mesh>
