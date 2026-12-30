@@ -64,3 +64,9 @@ Host cues use original noise bursts and a short decaying tone generated locally 
 ### Reactions
 
 Players and spectators choose a seated player or the whole table, then send a heart, star or coffee. Change the selector back to Whole table to clear a target. Reactions pause during reveal countdown. The server accepts one per participant every 1.5 seconds and four per room in a rolling 1.1-second window. Only the host receives these short-lived effects. They never enter snapshots or history.
+
+### Local load checks
+
+Run `node --conditions=development --expose-gc scripts/load.ts` from the workspace root. It creates a disposable loopback server, three rooms with up to 50 participants each and synthetic issue queues. It advances the room clock for repeatable reveals and expiry. Reported memory includes clients and server in the same process. The byte count measures JSON views received by all tabs.
+
+With more than 12 participants the server sends the acting member a fresh snapshot before acknowledging the command. It combines simultaneous changes for other viewers within one event-loop turn. The rules still process each command in receipt order. Deadlines and reveal transitions flush immediately.

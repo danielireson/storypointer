@@ -12,15 +12,17 @@ Generate invites and QR codes from the browser-facing origin for the environment
 
 ### Release identity and active rooms
 
-During scaffolding, embed the reviewed Git revision in the image and expose it as an `X-Storypointer-Revision` header on the uncached health response. Preserve the health JSON below. Verify the header locally and through CloudFront against the reviewed commit.
+Embed the reviewed Git revision in the image and expose it as an `X-Storypointer-Revision` header on the uncached health response. Preserve the health JSON below. Verify the header locally and through CloudFront against the reviewed commit.
 
-Provide an operator-only check inside the running container that reports aggregate open room and connection counts from the live process. Document the verified command here once implemented. Count rooms with disconnected participants too. If any rooms remain, defer the release until facilitators have copied summaries and closed their rooms or the rooms have expired. Recheck immediately before replacement.
+Inspect the existing web container using its actual container name or ID. On a Docker host use `docker exec "$container" node /app/apps/server/dist/counts.js`. From the app's working directory on the same machine and user as a local Node process use `PORT=3000 node apps/server/dist/counts.js`, matching its port. The command reads a private Unix socket in the running server's temporary directory. It reports only open rooms and authenticated connections. A one-off container cannot see the live registry.
 
-On termination, stop admitting rooms and new connections, signal connected clients that the session is ending, close sockets and HTTP cleanly and cancel timers. Clients that cannot resume after replacement show the room-ended screen. Treat sudden process loss as possible and never rely on a shutdown notification to preserve history.
+Expect `{"rooms":0,"connections":0}` before replacing the container. Treat an error, absent socket or unknown revision as an incomplete check. A disconnected room still counts even when connections are zero. If any rooms remain, defer the release until facilitators have copied summaries and closed their rooms or the rooms have expired. Recheck immediately before replacement.
+
+For a local rehearsal use `docker stop --time 10 "$container"` or send SIGTERM to the Node process. The server stops accepting rooms and connections, signals connected clients, closes sockets and HTTP, and cancels scheduled work. Clients that cannot resume after replacement show the room-ended screen. Treat sudden process loss as possible and never rely on a shutdown notification to preserve history.
 
 ## Preflight for every release
 
-The application and container must be scaffolded before running this procedure. Confirm the branch, reviewed revision and deployment target. Build from a clean checkout of the reviewed commit so the revision header identifies the image contents. Preserve unrelated local work.
+Confirm the branch, reviewed revision and deployment target. Build from a clean checkout of the reviewed commit so the revision header identifies the image contents. Preserve unrelated local work.
 
 ```sh
 git status --short --branch

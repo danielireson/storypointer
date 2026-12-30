@@ -192,7 +192,7 @@ Requires P5. Finish with reliable behaviour through disconnects, identity change
 ### C · Failure drills
 
 - [x] Interrupt connections before acknowledgement, during countdown and after reveal. Restore the same seat and latest accepted state. Test a missed reveal without requiring the animation.
-- [ ] Restart a local server with active clients. Reuse a code in a deterministic fixture. Prove neither old credentials nor buffered commands can act in the new room.
+- [x] Restart a local server with active clients. Reuse a code in a deterministic fixture. Prove neither old credentials nor buffered commands can act in the new room.
 - [x] Run repeated join, leave, close and expire cycles. Check registry, listeners and scheduled work return to baseline. Inspect reconnect traffic and logs for private content.
 
 
@@ -472,17 +472,21 @@ Requires P13 for long histories and P15 for peak effects. Finish with measured l
 
 ### B · Reliability and live ownership
 
-- [ ] Use a repeatable local TypeScript harness for simultaneous rooms, long queues, repeated reveals, tab churn and reconnection bursts. Measure snapshot size, memory, event-loop delays and cleanup after expiry.
-- [ ] Address measured bottlenecks first. Recheck rendering resolution, object reuse, unnecessary broadcasts and retained listeners. Preserve every accepted attempt and private projection. Repeat the same scenario after each fix.
+- [x] Use a repeatable local TypeScript harness for simultaneous rooms, long queues, repeated reveals, tab churn and reconnection bursts. Measure snapshot size, memory, event-loop delays and cleanup after expiry.
+- [x] Address measured bottlenecks first. Recheck rendering resolution, object reuse, unnecessary broadcasts and retained listeners. Preserve every accepted attempt and private projection. Repeat the same scenario after each fix.
 - [ ] Verify length, size and rate limits at and beyond documented values, including normal office-network bursts. Ensure rejected inputs cannot partially mutate room state or extend idle lifetime.
-- [ ] Implement the [operator-only check](DEPLOYMENT.md#release-identity-and-active-rooms) against the live process. Verify counts for empty, connected, fully disconnected, closed and expired rooms. Keep the check off public routes.
-- [ ] Handle termination by stopping admission, signalling clients, closing sockets and HTTP, then cancelling scheduled work. Test graceful stop and forced local process loss with active sessions. Document verified inspection and shutdown commands.
+- [x] Implement the [operator-only check](DEPLOYMENT.md#release-identity-and-active-rooms) against the live process. Verify counts for empty, connected, fully disconnected, closed and expired rooms. Keep the check off public routes.
+- [x] Handle termination by stopping admission, signalling clients, closing sockets and HTTP, then cancelling scheduled work. Test graceful stop and forced local process loss with active sessions. Document verified inspection and shutdown commands.
 
 ### C · Privacy and recovery audit
 
 - [ ] Review real synthetic traffic across roles, failed commands, snapshots and reconnects. Check invitations, logs, errors, public endpoints, clipboard, URL history and storage against the [privacy policy](PRODUCT.md#privacy-recovery-and-expiry).
 - [ ] Recheck overlapping credentials, code reuse, stale actions, conflicting host tabs and deadlines under load. Verify no promotion or accidental seat transfer. Fix and add regressions for failures.
 - [ ] With available teams validate the compact layout and idle warning window. Record actual feedback separately from clock-driven tests. Retain product defaults pending a documented change.
+
+**P17 operational evidence.** On the MacBookPro14,3 running macOS 13.7.8, 49 Vitest cases passed. Chrome 159.0.8154.113 with the built UI checked SIGTERM and SIGKILL replacement with active tabs, stale credential cleanup and silent application output. The local counts CLI and IPC tests covered disconnected rooms, closure, expiry and shutdown admission. An initial exit-output assertion included Node’s colour flag warning. Removed the conflicting test flag and reran both paths successfully.
+
+**P17 synthetic load.** Three rooms of 12, 50 and 50 participants including 15 spectators, 100 issues each, extra tabs, reaction bursts and four reveals per room. The loopback harness checked all 388 accepted picks, first through fourth attempts and expiry from 115 bindings to zero. Coalescing recipient views within one poll cycle reduced aggregate JSON bytes from 152,771,915 to 41,778,039 and median/p95 acknowledgement latency from 826/1,727 ms to 339/504 ms. Event-loop p99 fell from 706 to 193 ms. Both runs peaked at 29 MiB sampled heap including synthetic clients, with a 72,459-byte largest view. Measurements include concurrent browser testing and forced garbage collection. These figures are local comparisons only.
 
 ## P18 — Release candidate and final verification
 

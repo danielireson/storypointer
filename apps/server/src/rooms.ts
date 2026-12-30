@@ -14,6 +14,7 @@ import {
 
 type Member = {
   entry?: string;
+  delivered?: number;
   nextReaction?: number;
   actor: string;
   token: string;
@@ -21,6 +22,7 @@ type Member = {
   receipts: Map<string, Reply>;
 };
 type Live = {
+  broadcast?: NodeJS.Immediate;
   effects: number[];
   verifier?: Buffer;
   state: Room;
@@ -38,6 +40,7 @@ function newCode() {
 }
 export function installRooms(io: Server, { now = Date.now, code = newCode }: Options = {}) {
   // Ephemeral verifier. Neither the secret nor the digest leaves this process.
+  let stopping = false;
   const secret = randomBytes(32);
   const digest = (instance: string, password: string) =>
     createHmac("sha256", secret).update(instance).update(password).digest();
@@ -72,10 +75,22 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
   }
   function close(l: Live, reason: string) {
     clearTimeout(l.timer);
+    clearImmediate(l.broadcast);
     rooms.delete(l.state.code);
     for (const m of l.members.values()) revoke(l, m, reason);
   }
-  function publish(l: Live, time: number, activity = false) {
+  function deliver(r: Room, m: Member, time: number) {
+    if (!m.sockets.size || m.delivered === r.revision) return;
+    const view = project(r, m.actor, time);
+    for (const socket of m.sockets) socket.emit("view", view);
+    m.delivered = r.revision;
+  }
+  function broadcast(l: Live, time: number) {
+    clearImmediate(l.broadcast);
+    l.broadcast = undefined;
+    for (const member of l.members.values()) deliver(l.state, member, time);
+  }
+  function publish(l: Live, time: number, activity = false, sender?: Member) {
     const r = l.state;
     if (activity) {
       r.expires = time + idle;
@@ -83,11 +98,17 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
     }
     reconsider(r, time);
     r.revision++;
-    for (const m of l.members.values()) {
-      if (!m.sockets.size) continue;
-      const view = project(r, m.actor, time);
-      for (const s of m.sockets) s.emit("view", view);
-    }
+    // In larger rooms one poll cycle may contain dozens of simultaneous votes.
+    // Send the actor's snapshot before its ack. Other recipients need only
+    // the latest complete view from this turn. Always flush deadlines immediately.
+    if (sender && l.members.size > 13 && !r.deadline && !r.summaryOpen) {
+      deliver(r, sender, time);
+      l.broadcast ??= setImmediate(() => {
+        l.broadcast = undefined;
+        const current = now();
+        if (rooms.get(r.code) === l && tick(l, current)) broadcast(l, current);
+      });
+    } else broadcast(l, time);
     clearTimeout(l.timer);
     const due = Math.min(
       r.timer.end ?? Infinity,
@@ -131,6 +152,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
     const parsed = request.safeParse(data);
     if (!parsed.success) return { id: null, error: "invalid" };
     const { id, command: c, instance } = parsed.data;
+    if (stopping) return { id, error: "ended" };
     const time = now();
     const binding = bindings.get(socket);
     if (binding) {
@@ -176,7 +198,8 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
           }
         }
       }
-      if (!response.error) publish(l, time, true);
+      if (!response.error)
+        publish(l, time, true, ["react", "pick", "withdraw"].includes(c.type) ? m : undefined);
       m.receipts.set(key, response);
       if (m.receipts.size > 256) m.receipts.delete(m.receipts.keys().next().value!);
       return response;
@@ -203,7 +226,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       if (!entry || !tick(entry.live, time)) return { id, error: "ended" };
       const { live, member } = entry;
       bind(socket, live, member.actor, member);
-      publish(live, time);
+      publish(live, time, false, member);
       return {
         id,
         credentials: { code: live.state.code, instance: live.state.id, token: member.token },
@@ -234,7 +257,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
         if (r.id !== c.credentials.instance || !member) return { id, error: "ended" };
         forget(member);
         bind(socket, live, member.actor, member);
-        publish(live, time);
+        publish(live, time, false, member);
         return { id };
       }
       if (live.verifier && !timingSafeEqual(live.verifier, digest(r.id, c.password ?? "")))
@@ -261,9 +284,10 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       entries.set(secret, { live, member });
     }
     member.receipts.set("room:" + id, response);
-    publish(live, time, true);
+    publish(live, time, true, member);
     return response;
   }
+  io.use((_, next) => next(stopping ? new Error("ended") : undefined));
   io.on("connection", (socket) => {
     socket.data.entry = randomBytes(32).toString("base64url");
     socket.emit("entry", socket.data.entry);
@@ -284,12 +308,13 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       if (!tick(l, time) || m.sockets.size) return;
       if (l.state.host === m.actor) l.state.hostPresent = false;
       else l.state.seats.get(m.actor)!.online = false;
-      publish(l, time);
+      publish(l, time, false, m);
     });
   });
   return {
     counts: () => ({ rooms: rooms.size, connections: bindings.size }),
     stop() {
+      stopping = true;
       for (const l of rooms.values()) close(l, "restart");
       limits.clear();
     },
