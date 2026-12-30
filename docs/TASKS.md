@@ -2,7 +2,7 @@
 
 ## Next session · The host reveal
 
-**Six hours, starting when the autonomous session is requested.** Begin at P24. Follow the [session and commit rules](../AGENTS.md#autonomous-development). Record the start, deadline and starting revision here at kickoff. Keep the deadline through interruptions. Commit each verified improvement separately. This is local work. Leave deployment and external sharing for separate authorisation.
+**Six-hour session** · 30 December 2026, 17:31:52–23:31:52 UTC. Started at `0686ab0` on master with a clean tree. Begin at P24. Follow the [session and commit rules](../AGENTS.md#autonomous-development). Record the start, deadline and starting revision here at kickoff. Keep the deadline through interruptions. Commit each verified improvement separately. This is local work. Leave deployment and external sharing for separate authorisation.
 
 **Goal.** A silent ten-second recording of six people voting should explain Storypointer. A recognisable miniature person sends each card onto the felt. The whole table anticipates the flip. Every submitted value appears together. A viewer can immediately identify who voted what and which estimates differ. The final frame should be calm enough for a long discussion.
 
