@@ -6,19 +6,11 @@ Storypointer is a free-forever browser game for teams estimating work together o
 
 1. The host creates a session in one click and shares the host window with the call.
 2. Two colleagues open the join link, enter their names and join without accounts. The host can play too, using a separate private controller.
-3. Start a quick vote or select an issue. Each participant picks a card on a phone or in another browser tab. A card lands face down beside their seat. They can change it privately.
+3. The session opens on **Quick vote 1**. Use it immediately or select a queued issue. Each participant picks a card on a phone or in another browser tab. A card lands face down beside their seat. They can change it privately.
 4. The host reveals. After a shared countdown the cards flip together. The team sees each estimate beside its participant and can invite the highest and lowest voters to explain their thinking.
 5. Discuss, vote again if needed, then agree an estimate. Move on to another issue or copy the summary before closing the room.
 
-Prove this experience with one polished, replayable quick vote first. Follow the [six designs](DESIGN.md#high-fidelity-references) for composition and interaction.
-
-## V1 priorities
-
-1. **Core experience.** Room creation, joining, private hands, the 3D table, reveal, results, re-voting and recovery.
-2. **Estimation workflow.** Room options, decks, observers, issue queue, imports, final estimates and summary.
-3. **Facilitation and polish.** Discussion timer and agreement celebrations.
-
-All three are in scope. Protect voting privacy, legibility and uninterrupted discussion when visual effects compete with them.
+The shared table is the defining experience. Protect privacy, legibility and uninterrupted discussion when effects compete with them. See the [table design](DESIGN.md#3d-tabletop).
 
 ## Rooms and roles
 
@@ -79,13 +71,13 @@ For example, Fibonacci votes `3, 5, 5, 8, ?` give a mean of 5.25, agreement of 4
 
 After an estimate reveal and before accepting it, the host may ask the team once what to clarify. This requires at least three remaining seats from that reveal, including abstainers. The wider reveal option applies only to estimates. Participants in that roster may privately select, replace or clear one of Scope, Dependencies, Technical risk, Testing or Missing context. Participation is optional. Observers and late arrivals can watch.
 
-While collecting, show the response count and each participant’s own choice. The host may cancel or publish with at least three responses. Show only category totals and erase individual choices. People may infer answers in small groups. Never promise anonymity. A disconnect retains the choice. Departure or removal deletes it and cancels collection if fewer than three eligible seats remain. Once published, totals stay fixed for this reveal.
+While collecting, show the response count and each participant’s own choice. The host can cancel at any point. Publishing requires at least three responses. Show only category totals and erase individual choices. People may infer answers in small groups. Never promise anonymity. A disconnect retains the choice. Departure or removal deletes it and cancels collection if fewer than three eligible seats remain. Once published, totals stay fixed for this reveal.
 
 Acceptance discards unpublished choices. Leaving the round clears the discussion. Never store reasons in history or export them. Asking the team does not change estimates, trigger a countdown or add an attempt. The timer and host controls remain independent.
 
 ## Issues and summary
 
-Add a title with an optional link and description, paste one title or URL per line, or import CSV with a required `title` column and optional `url` and `description`. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Keep its badge and accepted estimate through re-votes and revisits until a new estimate is accepted.
+Add a title with an optional link and description, paste one title or URL per line, or import CSV with a required `title` column and optional `url` and `description`. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Retain the last accepted estimate in the queue and summary through re-votes and revisits until a new estimate is accepted. Only mark the current attempt accepted after the host confirms it.
 
 Keep every reveal as an attempt, grouped by issue or quick vote. Show expandable distributions, agreed estimates and the number of reveals. For items with at least two reveals, compare the last two distributions side by side in deck order, using a common count scale. Include the submitted vote and abstention counts for each round. Do not infer individual changes from aggregate counts. Sum only the latest accepted estimate per item for numeric decks.
 
@@ -95,7 +87,7 @@ Include never-revealed queued issues in the summary and export as unresolved. Gi
 
 ## Table feel and facilitation
 
-Deal physical cards onto the lit felt, flip them together with a subtle camera adjustment and lift or ring extremes. Celebrate agreement briefly with light, confetti and sound. Follow [motion and audio guidance](DESIGN.md#motion--micro-interaction).
+Make each submitted vote visibly belong to its seat. Reveal all submitted values together and preserve a stable view for discussion. Derive character motion and celebration from public state alone. A private swap must look and sound identical to leaving the card alone. Follow [motion and audio guidance](DESIGN.md#motion--micro-interaction).
 
 The host can start, pause and reset a discussion timer. Expiry shows a three-second notice to the group and plays one short chime on the active host when sound is enabled. It never triggers a reveal.
 
@@ -118,6 +110,7 @@ Validate these initial targets on named hardware and record actual results. Chec
 
 ## Outside v1
 
+- Avatar selection, cosmetic inventories, selectable table themes and participant-triggered reactions. The host scene assigns appearances automatically.
 - Accounts, sign-up and identity providers. Session passwords and temporary session credentials are supported.
 - Database persistence, history across rooms, velocity tracking and asynchronous voting.
 - Jira, Linear, Slack and native meeting integrations, built-in voice or video chat and native mobile apps.

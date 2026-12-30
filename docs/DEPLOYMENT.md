@@ -8,7 +8,7 @@ Serve the built frontend, health endpoint and WebSocket connections from one web
 
 Keep one owner for all in-memory rooms. A restart, replacement or rollback ends those rooms and loses their history. Deploy between sessions. Keep user data, ticket content and credentials out of logs and reports.
 
-Generate join links from the browser-facing origin for the environment under test. Connect Socket.IO on the same origin using WebSocket transport. In production use the public HTTPS hostname and WSS. Route `/socket.io/` upgrades through Vite during development and through CloudFront and Dokku nginx in production. The development frontend uses `WEB_PORT` (default 5187) and proxies to Fastify on `127.0.0.1` using `PORT` (default 3187 in development). Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses. Check WebSocket upgrades through CloudFront and Dokku nginx.
+Generate join links from the browser-facing origin for the environment under test. Connect Socket.IO on the same origin using WebSocket transport. In production use the public HTTPS hostname and WSS. Route `/socket.io/` upgrades through Vite during development and through CloudFront and Dokku nginx in production. See [local setup](../README.md#local-setup) for development ports. Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses.
 
 ### Release identity and active rooms
 
@@ -30,7 +30,7 @@ git log -1 --oneline
 git remote -v
 ```
 
-Run the project checks in the [README](../README.md). Build and exercise the production image locally.
+Run the [project checks](../README.md#local-setup). Build and exercise the production image locally.
 
 ```sh
 docker build --build-arg GIT_REVISION="$(git rev-parse HEAD)" -t storypointer:preflight .
@@ -86,9 +86,9 @@ Use synthetic data and isolated browser contexts. Record each environment separa
 Start with a quick vote, which requires no queued issue. Use the [environment instructions](#verification-environments) above.
 
 1. Verify `GET /api/health` returns HTTP 200 and `{"ok":true}`. Load the main page and confirm assets and live connections work.
-2. Create a session. Select **Copy join link**. Verify that the link points to the public join route (`/join?room=…`) on the origin under test. Join from two independent controllers.
+2. Choose **Create session** with the defaults. Use **Copy join link** and verify `/join?room=…` on the origin under test. Open it in one controller and check the prefilled code is editable. Join a second independent controller by entering the code manually.
 3. Select 3 and 8. Inspect messages and screens to verify the host sees only progress and each voter sees only their own pick.
-4. Reveal. Check the simultaneous display, 5.5 average, 50% agreement and both extremes.
+4. Choose **Reveal cards**. Check the countdown, simultaneous display, 5.5 average, 50% agreement and both extremes. Confirm the host can act immediately and refreshing a revealed table does not replay the deal.
 5. Re-vote, select a card and reload that controller. Verify the same seat and private vote return. Refresh the host and check facilitator controls return.
 6. Finish the re-vote. For a standalone quick vote test, close the room and verify prior credentials cannot restore it.
 
@@ -96,8 +96,8 @@ Start with a quick vote, which requires no queued issue. Use the [environment in
 
 For every release, run the [quick vote smoke test](#quick-vote-smoke-test) and keep the room open after the re-vote. Then complete these checks.
 
-1. Add an issue, vote, reveal and accept an estimate. Copy the summary and check the recorded value and absence of voter names and credentials.
-2. Close the room. Confirm the join link and prior credentials no longer restore it.
+1. Open **Queue**, add and select an issue, vote, reveal and accept an estimate. Use **View summary** and **Copy summary**. Check the recorded value and absence of voter names and credentials.
+2. Choose **Close session**. Confirm the join link and prior credentials no longer restore it.
 
 ## Later releases and rollback
 

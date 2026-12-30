@@ -42,9 +42,9 @@ Open http://127.0.0.1:5187/ and choose **Create session**. Share only the host w
 
 Sessions start with **Quick vote 1**. Use **Re-vote** to estimate the same item again. Choose **New quick vote** after a reveal or in **Queue** to estimate a separate item without adding an issue. Each revealed quick vote gets its own summary entry.
 
-Choose 3 and 8, then **Reveal cards**. Expect 5.5 average and 50% agreement. Choose **Re-vote**, select a card and reload to restore the same seat. Tap the selected card to withdraw before countdown. **Close session** ends the room for everyone. Restarting Fastify clears all rooms.
+Tap a selected card again to withdraw before countdown. After reveal, **Ask the team** lets eligible groups [clarify a disagreement](docs/PRODUCT.md#reveal-the-reasons). **Close session** ends the room for everyone. Restarting Fastify clears all rooms.
 
-Use the [quick vote smoke test](docs/DEPLOYMENT.md#quick-vote-smoke-test) to repeat these checks. The [full release checks](docs/DEPLOYMENT.md#smoke-test) also cover issues, agreed estimates and summary export.
+Use the [quick vote smoke test](docs/DEPLOYMENT.md#quick-vote-smoke-test) for a two-participant walkthrough. The [full release checks](docs/DEPLOYMENT.md#smoke-test) also cover issues, agreed estimates and summary export.
 
 ## Guides
 
@@ -57,7 +57,7 @@ Use the [quick vote smoke test](docs/DEPLOYMENT.md#quick-vote-smoke-test) to rep
 
 ## Room limits
 
-A display name accepts 1–40 trimmed characters. Commands accept up to 64 KiB per WebSocket message. Each source address can create 30 rooms and make 600 entry requests (lookup, join, recovery or resume) per minute. These process-local limits use the immediate peer address. Recheck shared proxy behaviour before public release. Each identity retains the latest 256 command receipts for retry handling. If a connection drops during creation or joining, the same tab can recover the first reply using a temporary server-issued secret held in memory. The server forgets it on acknowledgement, normal resume, removal or room closure.
+A display name accepts 1–40 trimmed characters. Commands accept up to 64 KiB per WebSocket message. Each source address can create 30 rooms and make 600 entry requests (lookup, join, recovery or resume) per minute. These process-local limits use the immediate peer address. Recheck shared proxy behaviour when routing changes. Each identity retains the latest 256 command receipts for retry handling. If a connection drops during creation or joining, the same tab can recover the first reply using a temporary server-issued secret held in memory. The server forgets it on acknowledgement, normal resume, removal or room closure.
 
 Hosts can choose a preset or enter up to 64 comma-separated ordinary cards of up to 32 characters each. The optional ? card is appended for unsure votes. Session names accept 80 characters and session passwords 128. Room access and all settings expire with the running server.
 
@@ -65,7 +65,7 @@ Hosts can choose a preset or enter up to 64 comma-separated ordinary cards of up
 
 Open **Queue** to add an issue, paste one title or web link per line, or preview CSV with a required `title` column and optional `url` and `description`. Keep titles within 240 characters, links within 2,048 and descriptions within 2,000. Imports accept up to 100 rows, with a 60,000-byte limit on both the source and the encoded batch. Review the preview before adding. Links are never fetched automatically.
 
-Select an issue to start a round. **Re-vote** keeps its history, and **Accept estimate** records the agreed card. Open **Summary** and use **Copy summary** before closing. A re-vote only replaces the previous estimate once you accept the new one.
+Select an issue to start a round. **Re-vote** keeps its history, and **Accept estimate** records the agreed card. Open **View summary** and use **Copy summary** before closing. A re-vote only replaces the previous estimate once you accept the new one.
 
 ### Discussion and sound
 
