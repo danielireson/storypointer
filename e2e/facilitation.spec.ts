@@ -37,3 +37,51 @@ test("timer and consensus cues remain independent from voting and host mute", as
   await a!.close();
   await b!.close();
 });
+
+test("spectator reactions work in reduced motion without changing the estimate", async ({
+  page: host,
+  browser,
+}) => {
+  await host.emulateMedia({ reducedMotion: "reduce" });
+  await host.addInitScript(() => {
+    Object.defineProperty(window, "AudioContext", { value: undefined });
+  });
+  await host.goto("/");
+  await host.getByRole("button", { name: "Create table" }).click();
+  await expect(host).toHaveURL(/host\?room=/);
+  await host.getByRole("button", { name: "Mute", exact: true }).click();
+  const link = host.url().replace("/host?", "/join?");
+  const members = await Promise.all(
+    ["Ada", "Mo", "Observer"].map(async (name) => {
+      const p = await browser.newPage({ viewport: { width: 320, height: 568 } });
+      await p.goto(link);
+      await p.getByLabel("Your name").fill(name);
+      if (name === "Observer")
+        await p.getByRole("button", { name: "Spectator", exact: true }).click();
+      await p.getByRole("button", { name: "Join table" }).click();
+      if (name !== "Observer") await p.getByRole("button", { name: "Vote 5", exact: true }).click();
+      return p;
+    }),
+  );
+  const watcher = members[2]!;
+  await expect(host.getByText("2 / 2 voted")).toBeVisible();
+  await host.getByRole("button", { name: "Start timer" }).click();
+  const select = watcher.getByLabel("Reaction target");
+  await expect(select.locator("option")).toHaveCount(3);
+  await select.selectOption({ label: "Ada" });
+  await host.bringToFront();
+  await watcher.getByRole("button", { name: "Send heart" }).press("Enter");
+  const effect = host.locator('[data-prop="heart"]');
+  await expect(effect).toHaveText("Ada");
+  await expect(effect).toHaveCSS("animation-name", "none");
+  await expect(effect).toHaveCount(0);
+  await host.getByRole("button", { name: "Reveal cards" }).click();
+  await expect(watcher.getByRole("button", { name: "Send star" })).toBeDisabled();
+  await expect(host.getByText("Everyone agrees")).toBeVisible();
+  await host.getByRole("button", { name: "Accept estimate" }).click();
+  await host.getByRole("button", { name: "Summary" }).click();
+  await expect(host.getByText("100%")).toBeVisible();
+  await expect(host.getByRole("button", { name: "Unmute" })).toBeVisible();
+  await expect(host.locator("[data-prop]")).toHaveCount(0);
+  await Promise.all(members.map((p) => p.close()));
+});

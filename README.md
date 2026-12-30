@@ -60,3 +60,7 @@ Select an issue to start a round. **Re-vote** keeps its history, and **Accept es
 The facilitator can set the discussion timer to 1–3,600 whole seconds. It starts with a two-minute preset. Expiry signals everyone and leaves voting open. The server tracks the deadline across refreshes and host disconnections.
 
 Host cues use original noise bursts and a short decaying tone generated locally with Web Audio in `Cues.tsx`. They use no recordings or third-party audio assets. Interact with the host page to enable sound. Mute applies across views and refreshes in the same tab where session storage is available. Controllers are silent.
+
+### Reactions
+
+Players and spectators choose a seated player or the whole table, then send a heart, star or coffee. Change the selector back to Whole table to clear a target. Reactions pause during reveal countdown. The server accepts one per participant every 1.5 seconds and four per room in a rolling 1.1-second window. Only the host receives these short-lived effects. They never enter snapshots or history.

@@ -143,6 +143,15 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
   const seat = room.seats.get(actor);
   if (room.summaryOpen && c.type !== "navigate" && c.type !== "keep") return "denied";
   switch (c.type) {
+    case "react": {
+      if (!seat?.online || room.deadline !== null) return "denied";
+      if (c.target !== null) {
+        const target = room.seats.get(c.target);
+        if (!target || target.spectator || (room.result && !room.roster.has(c.target)))
+          return "denied";
+      }
+      return;
+    }
     case "timer":
       if (actor !== room.host) return "denied";
       return control(room.timer, c.action, now, c.seconds);

@@ -349,3 +349,46 @@ it("keeps timer authority with the host across disconnects and expiry", async ()
   expect(a.current.expires).toBe(expires);
   expect(a.current.phase).toBe("voting");
 });
+it("bounds transient reactions per actor and room, including retries and seat reuse", async () => {
+  const { host, a, b, code } = await table();
+  await b.send({ type: "switch", spectator: true, round: 1 });
+  const prop = { type: "react", round: 1, kind: "coffee", target: a.current.self } as const;
+  const events: unknown[] = [];
+  host.socket.on("reaction", (e) => events.push(e));
+  const other = vi.fn();
+  a.socket.on("reaction", other);
+  expect((await host.send(prop)).error).toBe("denied");
+  expect((await a.send({ ...prop, target: b.current.self })).error).toBe("denied");
+  time = 1500;
+  const id = randomUUID();
+  expect((await b.send(prop, id)).error).toBeUndefined();
+  await vi.waitFor(() => expect(events).toHaveLength(1));
+  expect(events[0]).toEqual({
+    id: expect.any(String),
+    instance: a.current.instance,
+    round: 1,
+    kind: "coffee",
+    target: prop.target,
+  });
+  time = 2000;
+  await b.send(prop, id);
+  expect((await b.send(prop)).error).toBe("limited");
+  await vi.waitFor(() => expect(host.current.expires).toBe(1801500));
+  expect(events).toHaveLength(1);
+  expect(other).not.toHaveBeenCalled();
+  expect(JSON.stringify(host.current)).not.toContain("coffee");
+  await host.send({ type: "remove", seat: prop.target! });
+  await vi.waitFor(() => expect(host.current.seats).toHaveLength(0));
+  expect((await a.send(prop)).error).toBe("denied");
+  time = 4000;
+  const group = Array.from({ length: 6 }, () => client());
+  await Promise.all(
+    group.map((c, i) => c.send({ type: "join", name: i ? "Guest" + i : "Alice", code })),
+  );
+  expect((await b.send(prop)).error).toBe("denied");
+  const burst = await Promise.all(group.map((c) => c.send({ ...prop, target: null })));
+  expect(burst.filter((x) => x.error === "limited")).toHaveLength(2);
+  await vi.waitFor(() => expect(events).toHaveLength(5));
+  time = 5600;
+  expect((await b.send({ ...prop, target: null })).error).toBeUndefined();
+});

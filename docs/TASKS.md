@@ -410,23 +410,26 @@ Requires P7 and P10. Finish with bounded cosmetic interactions for players and s
 
 ### A · Event rules
 
-- [ ] Define a small fixed set of original reactions, a seated target or whole-table destination and a unique event ID. Validate membership, valid targets and current room instance.
-- [ ] Enforce per-sender frequency and room-wide overlap limits. Test bursts, duplicate IDs, a target leaving mid-flight and rejected events. Count only newly accepted reactions as deliberate activity.
-- [ ] Keep effects out of authoritative voting state, history and reconnect snapshots. Send short-lived events without private picks. Do not replay missed effects.
+- [x] Define a small fixed set of original reactions, a seated target or whole-table destination and a unique event ID. Validate membership, valid targets and current room instance.
+- [x] Enforce per-sender frequency and room-wide overlap limits. Test bursts, duplicate IDs, a target leaving mid-flight and rejected events. Count only newly accepted reactions as deliberate activity.
+- [x] Keep effects out of authoritative voting state, history and reconnect snapshots. Send short-lived events without private picks. Do not replay missed effects.
 
 ### B · Interaction and animation
 
-- [ ] Add thumb-reachable reaction and target controls above the private hand and in the spectator view. Offer accessible names, keyboard navigation, cancellation and rate-limit feedback.
-- [ ] Make it clear who or what will receive the reaction. Use seat IDs so roster changes or a reused name cannot redirect a throw to a fresh joiner.
+- [x] Add thumb-reachable reaction and target controls above the private hand and in the spectator view. Offer accessible names, keyboard navigation, cancellation and rate-limit feedback.
+- [x] Make it clear who or what will receive the reaction. Use seat IDs so roster changes or a reused name cannot redirect a throw to a fresh joiner.
 - [ ] Animate a short arc toward the correct seat or table, bounce on contact and release resources promptly. Share projected positions with the renderer. Keep trajectories clear of key controls.
-- [ ] Bound simultaneous props and reduce or suppress distracting effects during reveal. Keep votes, labels and results readable. Use brief static equivalents for fallback and reduced motion.
-- [ ] Keep basic reactions functional without adding a physics framework unless a measured requirement justifies one. Ensure controller animations stop at rest.
+- [x] Bound simultaneous props and reduce or suppress distracting effects during reveal. Keep votes, labels and results readable. Use brief static equivalents for fallback and reduced motion.
+- [x] Keep basic reactions functional without adding a physics framework unless a measured requirement justifies one. Ensure controller animations stop at rest.
 
 ### C · Interaction verification
 
-- [ ] Exercise a player, spectator and removed participant with targeted and room-wide events. Verify available targets, no duplicate playback and no reaction access after removal.
+- [x] Exercise a player, spectator and removed participant with targeted and room-wide events. Verify available targets, no duplicate playback and no reaction access after removal.
 - [ ] Send concurrent synthetic reactions with 12 and 50 participants. Observe frame time, object counts, vote responsiveness and resource release on navigation.
 - [ ] Run a full estimation cycle with timer, throws, celebration and mute. Recheck privacy, reveal ordering, first-flip metrics and summary text with effects disabled.
+
+
+**P15 checkpoint.** 42 tests passed. Real socket checks covered player and spectator sends, duplicate IDs, removed seats, same-name replacement and throttled bursts. Chrome checked a reduced-motion targeted throw with audio unavailable, timer running, muted unanimity and 100% first-flip consensus. Large-room timing and normal-motion inspection remain open.
 
 ## P16 — Product-wide visual and accessibility review
 

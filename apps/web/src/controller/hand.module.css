@@ -98,3 +98,29 @@
   aspect-ratio: auto;
   padding: 18px;
 }
+.reactions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  position: relative;
+}
+.reactions select {
+  flex: 1;
+  min-width: 0;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--oak);
+  height: 44px;
+  padding: 6px;
+  font: inherit;
+  color: inherit;
+}
+.reactions button {
+  padding: 8px;
+  min-width: 44px;
+}
+.reactions small {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}

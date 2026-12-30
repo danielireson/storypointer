@@ -1,3 +1,4 @@
+import { Throws } from "./Throws.tsx";
 import { Confetti, Timer, Mute, useCues } from "./Cues.tsx";
 import Queue, { navigate } from "./Queue.tsx";
 import { Estimate, Wrap, CloseRoom } from "./Wrap.tsx";
@@ -152,6 +153,7 @@ export default function Host({ s }: { s: Live }) {
               })}
             </ol>
           </div>
+          {s.online && v.deadline === null && <Throws s={s} key={v.round} />}
           {visible && (
             <section className={"panel stack " + css.invite}>
               <h2>Join table</h2>

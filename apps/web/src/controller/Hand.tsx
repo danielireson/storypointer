@@ -1,3 +1,4 @@
+import { Reactions } from "./Reactions.tsx";
 import type { Live } from "../session/useRoom.ts";
 import { Brand, Progress, Results, Status } from "../shared/ui.tsx";
 import css from "./hand.module.css";
@@ -29,6 +30,7 @@ export default function Hand({ s }: { s: Live }) {
         {v.active.accepted && <span className="pill">Accepted · {v.active.accepted}</span>}
       </section>
       <Status s={s} />
+      {v.phase !== "summary" && (watching || v.result) && <Reactions key={v.round} s={s} />}
       {v.phase === "summary" ? (
         <p>Reviewing the summary on the shared table.</p>
       ) : v.result ? (
@@ -73,6 +75,7 @@ export default function Hand({ s }: { s: Live }) {
               </span>
             </section>
           )}
+          {!watching && <Reactions key={v.round} s={s} />}
           {v.canVote && (
             <section className={css.deck} aria-label="Your cards">
               {v.deck.map((value) => {

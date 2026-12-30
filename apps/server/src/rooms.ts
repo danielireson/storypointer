@@ -12,8 +12,15 @@ import {
   type Room,
 } from "@storypointer/game";
 
-type Member = { actor: string; token: string; sockets: Set<Socket>; receipts: Map<string, Reply> };
+type Member = {
+  nextReaction?: number;
+  actor: string;
+  token: string;
+  sockets: Set<Socket>;
+  receipts: Map<string, Reply>;
+};
 type Live = {
+  effects: number[];
   verifier?: Buffer;
   state: Room;
   members: Map<string, Member>;
@@ -68,6 +75,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
     reconsider(r, time);
     r.revision++;
     for (const m of l.members.values()) {
+      if (!m.sockets.size) continue;
       const view = project(r, m.actor, time);
       for (const s of m.sockets) s.emit("view", view);
     }
@@ -117,6 +125,8 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       const { live: l, member: m } = binding;
       if (!tick(l, time)) return { id, error: "ended" };
       const r = l.state;
+      if (instance !== r.id && c.type !== "create" && c.type !== "join")
+        return { id, error: "stale" };
       const key = ("round" in c ? c.round : "room") + ":" + id;
       const cached = m.receipts.get(key);
       if (cached) return cached;
@@ -136,6 +146,23 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       } else {
         const error = act(r, m.actor, c, time);
         if (error) response.error = error;
+        else if (c.type === "react") {
+          l.effects = l.effects.filter((end) => end > time);
+          if ((m.nextReaction ?? 0) > time || l.effects.length >= 4) response.error = "limited";
+          else {
+            m.nextReaction = time + 1500;
+            l.effects.push(time + 1100);
+            const event = {
+              id: randomUUID(),
+              instance: r.id,
+              round: c.round,
+              kind: c.kind,
+              target: c.target,
+            };
+            for (const host of l.members.get(r.host)!.sockets)
+              host.volatile.emit("reaction", event);
+          }
+        }
       }
       if (!response.error) publish(l, time, true);
       m.receipts.set(key, response);
@@ -161,6 +188,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       const instance = randomUUID();
       live = {
         state: start(instance, candidate, actor, time, c.settings, !!c.password),
+        effects: [],
         members: new Map(),
         verifier: c.password ? digest(instance, c.password) : undefined,
       };
