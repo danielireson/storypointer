@@ -112,7 +112,8 @@ export default function Host({ s }: { s: Live }) {
       </Wrap>
     );
   const places = indices?.size ?? seats.length;
-  const compact = places > 20 || seats.some((p) => (p.value?.length ?? 0) > 3);
+  const wide = seats.some((p) => (p.value?.length ?? 0) > 3);
+  const compact = places > 20 || wide;
   const slots =
     compact && indices ? Array.from<(typeof seats)[number] | undefined>({ length: places }) : seats;
   if (slots !== seats) for (const seat of seats) slots[seat.slot] = seat;
@@ -190,8 +191,9 @@ export default function Host({ s }: { s: Live }) {
           <div className={css.oval}>
             <ol
               aria-label="Table roster"
+              data-wide={wide}
               data-density={
-                places > 12 ? "dense" : places > 10 ? "medium" : places > 7 ? "regular" : "small"
+                places > 12 ? "dense" : places > 10 ? "medium" : places > 2 ? "regular" : "small"
               }
               className={css.roster}
             >

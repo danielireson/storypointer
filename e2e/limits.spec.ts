@@ -1,3 +1,5 @@
+import { io } from "socket.io-client";
+import type { Reply } from "../packages/contracts/src/index.ts";
 import { blockScene } from "./fallback.ts";
 import { expect, test, type Page } from "@playwright/test";
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
@@ -64,4 +66,58 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await expect(host.locator("details")).toHaveCount(100);
   await checkWidth(host);
   await hand.close();
+});
+
+test("long estimates fit their own rows in a compact roster", async ({ page, baseURL }) => {
+  await blockScene(page);
+  await page.goto("/");
+  await page.getByLabel("Voting deck").selectOption("Custom");
+  const label = "W".repeat(32);
+  await page.getByLabel("Comma-separated cards").fill("Small," + label);
+  await button(page, "Create table").click();
+  await expect(page).toHaveURL(/host\?room=/);
+  const code = new URL(page.url()).searchParams.get("room")!;
+  const guests = Array.from({ length: 25 }, () => io(baseURL, { transports: ["websocket"] }));
+  try {
+    await Promise.all(
+      guests.map(async (socket, i) => {
+        const r: Reply = await socket.timeout(10000).emitWithAck("command", {
+          id: crypto.randomUUID(),
+          command: { type: "join", name: "W".repeat(38) + i, code },
+        });
+        await socket.timeout(10000).emitWithAck("command", {
+          id: crypto.randomUUID(),
+          instance: r.credentials!.instance,
+          command: { type: "pick", round: 1, value: i % 2 ? label : "Small" },
+        });
+      }),
+    );
+    await expect(page.getByText("25 / 25 voted")).toBeVisible();
+    await button(page, "Reveal cards").click();
+    await expect(button(page, "Re-vote")).toBeVisible();
+    await button(page, "Queue").click();
+    for (const width of [1280, 1366, 1920]) {
+      await page.setViewportSize({ width, height: 720 });
+      const seats = page.locator("[data-seat]");
+      await expect(seats).toHaveCount(25);
+      expect(
+        await seats.evaluateAll((rows) =>
+          rows.every((row) => {
+            const rect = row.getBoundingClientRect();
+            return Array.from(row.children).every((el) => {
+              const child = el.getBoundingClientRect();
+              return (
+                child.bottom <= rect.bottom &&
+                child.right <= rect.right &&
+                el.scrollWidth <= el.clientWidth + 1 &&
+                el.scrollHeight <= el.clientHeight + 1
+              );
+            });
+          }),
+        ),
+      ).toBe(true);
+    }
+  } finally {
+    guests.forEach((socket) => socket.close());
+  }
 });

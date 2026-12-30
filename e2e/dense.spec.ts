@@ -20,7 +20,7 @@ for (const mode of ["2d", "3d"])
       try {
         let round = 0;
         let instance = "";
-        for (const size of [10, 12, 19, 20]) {
+        for (const size of [5, 10, 12, 19, 20]) {
           round++;
           while (sockets.length < size) {
             const socket = io(baseURL, { forceNew: true, transports: ["websocket"] });

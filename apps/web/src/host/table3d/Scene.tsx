@@ -215,7 +215,7 @@ function Card({
     </group>
   );
 }
-function Stage(props: Props & { lite: boolean; reduceQuality: () => void }) {
+function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () => void }) {
   const { gl, camera, size, invalidate } = useThree();
   const { seats, revealed, onFailure, onReady } = props;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -226,7 +226,25 @@ function Stage(props: Props & { lite: boolean; reduceQuality: () => void }) {
     },
     [geometry],
   );
-  // Probe only at mount. Keep labels at native resolution even on slow GPUs.
+  // Measure work inside a demand frame, excluding idle time between draws.
+  // A busy WebGL driver can block the main thread and delay socket events.
+  const stalled = useRef(-Infinity);
+  useFrame(() => {
+    if (document.hidden) return;
+    const start = performance.now();
+    queueMicrotask(() => {
+      if (document.hidden || !gl.domElement.isConnected) return;
+      const end = performance.now();
+      const cost = end - start;
+      if (!props.slow) {
+        if (cost > 150) props.reduceQuality();
+      } else if (cost > 1000 && seats.length) {
+        if (cost > 3000 || end - stalled.current < 30000) onFailure();
+        stalled.current = end;
+      }
+    });
+  });
+  // Also catch delayed presentation at startup. Keep text at native resolution.
   useEffect(() => {
     if (props.lite) return;
     const start = performance.now();
@@ -266,9 +284,9 @@ function Stage(props: Props & { lite: boolean; reduceQuality: () => void }) {
         node?.style.setProperty("--" + prefix + "x", 50 * (1 + point.x) + "%");
         node?.style.setProperty("--" + prefix + "y", 50 * (1 - point.y) + "%");
       }
-      const height = s.places > 10 ? 0.96 + (s.slot % 2) * 0.3 : 1.24;
-      const front = s.places > 12 && y > 0.7;
-      anchor("name", 5.34 * x, front ? height - 0.33 : height, 3.78 * y);
+      const height = s.places > 10 ? 0.96 + (s.slot % 2) * 0.15 : 1.24;
+      const front = y > 0.7;
+      anchor("name", 5.34 * x, front ? height - (s.places > 12 ? 0.33 : 0.16) : height, 3.78 * y);
       const extreme = s.value && (s.value === props.high || s.value === props.low);
       const { left, depth } = cardPosition(s.slot, s.places);
       anchor("card", left, extreme ? 0.2 : 0.075, depth);
@@ -327,7 +345,7 @@ function Scene(props: Props) {
       dpr={slow ? 0.7 : lite ? 1 : [1, 1.5]}
       gl={{ alpha: true, antialias: true }}
     >
-      <Stage {...props} lite={lite} reduceQuality={reduceQuality} />
+      <Stage {...props} lite={lite} slow={slow} reduceQuality={reduceQuality} />
     </Canvas>
   );
 }
