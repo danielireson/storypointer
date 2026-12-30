@@ -1,123 +1,93 @@
 # Storypointer roadmap
 
-**V1 is implemented and deployed.** The [current release](VERIFICATION.md#discussion-and-mobile-release) (`5aa6469`) at [storypointer.apps.danireson.com](https://storypointer.apps.danireson.com/) passed automated browser checks. Physical device, hardware performance and team validation remain open.
+## Next session · The host reveal
 
-**Deployed features** — P19–P21 implement [Reveal the reasons](PRODUCT.md#reveal-the-reasons) and the last-two-reveals comparison. P22 passed locally with 65 unit and integration tests and 37 Chrome checks. [P23](#p23--make-the-whole-app-work-better-on-mobile) tracks the reported phone usability issues. The release includes the initial mobile fixes.
+**Six hours, starting when the autonomous session is requested.** Begin at P24. Follow the [session and commit rules](../AGENTS.md#autonomous-development). Record the start, deadline and starting revision here at kickoff. Keep the deadline through interruptions. Commit each verified improvement separately. This is local work. Leave deployment and external sharing for separate authorisation.
 
-**Next task** — Open the public join link and repeat the [smoke test](DEPLOYMENT.md#smoke-test) on physical iPhone and Android devices. Repeat on a trusted LAN. Start with a protected invite, a pasted code, the on-screen keyboard and a private vote across app switching. Use the [mobile checklist](#p23--make-the-whole-app-work-better-on-mobile) and record device-specific failures before moving on to the experimental backlog.
+**Goal.** A silent ten-second recording of six people voting should explain Storypointer. A recognisable miniature person sends each card onto the felt. The whole table anticipates the flip. Every submitted value appears together. A viewer can immediately identify who voted what and which estimates differ. The final frame should be calm enough for a long discussion.
 
-## The bigger idea
+**Scope.** Give the existing host experience a distinctive appearance and physical motion. Preserve the current header, footer, sidebars, entry preview, private hand, controls, voting rules and server deadlines. Do not add features, settings, character selection, themes, participant reactions, routes, protocol messages or persistent state. Use existing public data, Three.js, React Three Fiber and local assets. Keep test controls outside the shipped app.
 
-Storypointer already protects independent estimates. Extend that principle to the conversation that follows. Let the team discover what it disagrees about, test an assumption and see whether the estimates changed. Keep the familiar one-click table and fast path for teams that already agree.
+**Order of work.** Aim to finish P24–P29. Get one convincing hand-to-card gesture and a simultaneous reveal running together early. Spend the largest share on what viewers can see. If time gets tight, cut variants, scenery and P30 first. Reserve the closing stretch for P29 even if an earlier item remains open. If ahead, take P30 in order and rerun affected checks. Leave the last verified version playable.
 
-**Walkthrough.** Five people estimate “Add team invites” at 3, 5, 5, 8 and ?. The host chooses **Ask the table**. Each phone asks “What should we clarify first?” Nobody sees the leading answer. The host reveals three Scope cards and two Dependencies cards. The shared table asks “What work are we including?” The group agrees that email delivery already exists and bulk invitations are separate. A fresh vote comes back 5, 5, 5, 5, 5. The host accepts 5. The team can see both distributions together in the summary.
+**Minimum complete sequence.** At six seats, show a character reaching, a card passing cleanly from hand to felt, and six synchronised flips with readable results. Preserve this sequence on the normal 3D path even if secondary decoration has to go. At the halfway point, check the sequence in the browser and prioritise any missing link before adding detail.
 
-**Success criterion.** A player who never speaks can put an overlooked dependency on the shared screen without attaching a name. The host sees category totals. Other players may still infer choices in a small group. No automatic recommendation to accept an estimate, no individual change tracking and no reward for conformity.
+## P24 · Establish a repeatable shot
 
-## Development progress
+- [ ] Check Git status, recent commits and the [local baseline](VERIFICATION.md#local-host-baseline). Start from [Host.tsx](../apps/web/src/host/Host.tsx), [Scene.tsx](../apps/web/src/host/table3d/Scene.tsx), [layout.ts](../apps/web/src/host/layout.ts), [host styles](../apps/web/src/host/host.module.css) and [Cues.tsx](../apps/web/src/host/Cues.tsx). Trace a public vote from snapshot to mesh, projected HTML and sound. Record any baseline failures separately.
+- [ ] Reuse the loopback Socket.IO setup in `e2e/table.spec.ts` or `scripts/measure.ts`. With a real host, seat six synthetic participants at 1280 × 720. Deal in seat order 4, 1, 6, 2, 5, 3 with a short burst in the middle. Use `3, 5, 5, 8, 13, ?` in seat order. Reveal and check a 6.8 mean, 33% agreement, low 3, high 13 and a suggested 8. Re-vote with six 5s, reveal and accept. Verify a single celebration and two attempts on one item. Repeat the same sequence after each visual pass.
+- [ ] Capture the untouched scene before any card, during a deal, immediately before and after the flip, at consensus and at rest. Use a fixed seed for synthetic variations and an injectable clock for sampling motion in tests. Keep captures local and untracked. A small reusable test fixture is enough. Do not spend the session building an editor.
+- [ ] Confirm the reference run uses `data-scene="3d"`. Record browser, viewport, rendering backend and any fallback. Check the lazy scene size and the existing benchmark. If the environment lacks WebGL, exercise pure motion tests and fallback first, then try the project's software renderer and record any remaining visual gap.
 
-**P19–P21 evidence** — `f9db455` added the server rules and socket tests, `c12ad2e` tested interrupted collection, `3a757cb` added host and phone controls and `350f0a7` added comparison. See [discussion verification](VERIFICATION.md#discussion-and-comparison).
+## P25 · Give each vote a physical origin
 
-### P19 · Give the room a second private choice
+- [ ] Replace the static torso, sphere and hair cap with seated miniature figures. Start with a readable side silhouette, a chair back, rounded shoulders, bent sleeves, hands near the rail, shaped hair and a small face. Check near, side and far seats before adding detail. Hands must clear the rim and heads must clear name labels.
+- [ ] Build one articulated shoulder, elbow and wrist chain in seat-local coordinates. Aim it along the vector from the seated figure to its actual landing slot. Use the same attachment point for the held card and the start of its flight. Check the handoff frame by frame for a jump, mirrored wrist, backwards throw or penetration through the tabletop.
+- [ ] Extract only the scene pieces needed for the change under `host/table3d/`. Drive motion from elapsed time and public snapshot differences. Track identity by room instance, round and seat ID. Keep per-frame updates in refs or instance matrices. Start from the current pose when interrupted and stop requesting frames once settled.
+- [ ] On a live transition from unvoted to voted, lean in, extend the arm, release an emerald back, let the card glide and return the hand to rest. Aim for 500–700ms overall with the final slide taking roughly the current deal duration. Use an arc, small independent yaw, brief edge contact and friction. Keep the back facing viewers throughout. Shorten travel for dense tables.
+- [ ] Give each seat stable clothing, hair, skin tone and handedness from its opaque ID. Vary at least a slide and a flick. Seed each landing separately. Preserve appearance across refreshes and sidebar changes. Keep trajectories independent of name, estimate, vote changes and discussion answers.
+- [ ] Test a single deal, concurrent votes, withdrawal, immediate resubmission and a private swap. Withdraw towards the same hand. A private swap leaves the visible card, pose and sound unchanged. No duplicate cards or lingering shadows. An initial snapshot with votes already present renders settled backs.
 
-- [x] **Write the rules and a failing example.** Start with [results](PRODUCT.md#results-and-agreement) and [privacy](PRODUCT.md#privacy-recovery-and-expiry). Add a test for the five-player demo. Treat discussion as optional state within an already revealed round. Keep the original votes, agreement, suggestion, attempt count, timer and acceptance semantics intact.
-- [x] **Define the protocol.** Add strict Zod commands in `packages/contracts` for host open, publish and cancel, and player set or clear. Bind to the current round and use existing action IDs and retry handling. Allow one discussion per reveal, including cancellation. Only the facilitator can open it, before acceptance, even when players may reveal estimates.
-- [x] **Implement private choices.** In `packages/game`, keep one replaceable choice per eligible seat in temporary room state, separate from stored results. Choices are Scope, Dependencies, Technical risk, Testing and Missing context. No free text. Allow players in the revealed roster, including abstainers. Exclude late arrivals, spectators, removed seats and the host identity. Apply deferred roles on the next round as usual.
-- [x] **Enforce publication rules.** Require at least three eligible seats to open and three distinct responses to publish. Allow skipping, swapping and clearing until publication. While collecting, expose only the total response count, eligibility and the recipient’s own choice. No individual completion indicators. Publish only aggregate counts in fixed category order. Erase individual choices immediately. Do not claim anonymity, especially in small groups.
-- [x] **Handle interruptions.** A disconnect retains the choice. Leaving or removal deletes it before publication. Keep published totals fixed. Let the host cancel at any count. Cancel if too few eligible seats remain. Discard unpublished choices on acceptance, re-vote, navigation, summary, closure or expiry. Clear published results when leaving the round. Keep host recovery and normal voting usable. Never copy choices into logs, history, storage, exports or errors.
-- [x] **Prove isolation over real sockets.** Inspect snapshots, acknowledgements, broadcasts and reconnects for two host tabs, two tabs sharing a seat, other players and a spectator. Test invalid labels, early publish, simultaneous publish and swap, repeated commands, stale rounds, removal and a reused room code. Confirm failed commands cannot extend room life. A discussion must never add an estimate attempt.
+## P26 · Make the simultaneous reveal the signature shot
 
-### P20 · Make the second reveal feel like part of the table
+- [ ] Coordinate the existing scene, camera and projected labels from one timeline. Pass only the necessary public countdown and phase information into the lazy scene. Check the scene memo comparator. Use the same clock as the existing remaining-time display for countdown progress and elapsed frame time for local interpolation.
+- [ ] During the existing three seconds, ease the camera slightly towards the felt and let seated figures lean in. In the final fraction lift only the backs, soften their shadows and ease out the individual tilt. In the last 250ms, let the light catch the beveled edges as the cards rise. Keep a late valid deal legible. Hold face down if the result is delayed. On cancellation, settle back to voting without a flash.
+- [ ] At the first live authoritative result, start every submitted flip from one shared timestamp. Aim for a 420ms turn with a common edge-on midpoint, a short landing by 600ms and a steady discussion view by 1,200ms. Use restrained variation in lift and settling. Avoid staggered value disclosure. Abstentions stay empty. Never delay the public result, controls or accessible announcement for animation.
+- [ ] Attach the visible value to the turning face. Prototype a shared face texture atlas or project the HTML value through the actual card transform. Keep a single visible numeral, crisp at rest and upright from every seat. Never show a reversed face, a floating value at the old anchor or a detached High or Low label. Preserve the accessible HTML roster.
+- [ ] Smooth the current abrupt camera zoom and reframe when results change the footer height. Project labels from the same camera pose in the same frame. Test a sidebar opening mid-flip. No cropped heads, drifting names or camera movement during discussion.
+- [ ] Test a late vote, a cancelled countdown, manual and automatic reveal, refresh during countdown, reconnect after reveal and an immediate re-vote. Stop stale motion on a new round, summary, lost context or teardown. On uncertain continuity, render the accepted state directly. No historical flip, cheer or sound.
 
-- [x] **Complete the simplest working flow first.** Show **Ask the team** beside the host’s revealed result in `host/Host.tsx` when at least three participants are eligible. In `controller/Hand.tsx`, show five optional choices, private selection feedback and a clear action. Explain that only totals will be shared. Show spectators a read-only waiting state. Make selection, replacement and recovery work before adding effects.
-- [x] **Give the host a clear stopping point.** Show “3 responses” with **Reveal reasons** and **Cancel**. Explain why publishing is disabled below the minimum. Never wait for every participant or auto-publish. Preserve the regular re-vote and estimate controls. Make clear when an action will discard unpublished choices.
-- [x] **Stage the reveal.** On publication, group labelled cards by theme on the shared screen with exact counts. Use a single brief flip and a static reduced-motion version. Never animate a reason from a named seat. Render accessible HTML over the existing table, including the 2D fallback. Give phones the same compact result without loading 3D assets.
-- [x] **Turn a result into a question.** Pair each visible theme with one concrete prompt. Scope asks what work is included. Dependencies asks what needs to happen first. Technical risk asks what could invalidate the approach. Testing asks how the team will know it works. Missing context asks what information is missing. Keep minority concerns visible. Leave speaking order, timer and re-vote to the facilitator.
-- [x] **Pass the demo twice.** Add a Playwright flow with isolated controllers. Run the scripted split and a minority case with four responses for Scope and one for Dependencies. Refresh during collection and after publication. Verify the second reveal, normal re-vote, acceptance, summary copy and closure. Repeat a standard round without opening discussion. Small teams must retain their existing flow.
+## P27 · Make a still frame worth sharing
 
-### P21 · Show what changed
+- [ ] Follow the [art direction](DESIGN.md#art-direction-for-the-next-pass). Give the oak rim a rounded bevel, directional grain and a recessed seam. Add fine, low-contrast felt texture and a stitched inner line. Ground the table, chairs, wrists and cards with soft contact shadows. Preserve the white stage and pale sage surface.
+- [ ] Replace the single diamond back with an original two-tone emerald and ivory pattern, fine double border and centered motif. Give the edge a thin paper layer and a narrow travelling highlight as it turns. Check the pattern at actual card size and at half resolution. Reduce detail if it flickers.
+- [ ] Shape the characters with a broad warm key, soft fill and a restrained edge light. Add distinct hair silhouettes, sleeves, collars and occasional glasses. Prioritise a clear pose over tiny facial detail. Reuse geometry, textures and materials across seats. Keep the existing inexpensive lighting path for slow devices.
+- [ ] Compare matched stills at 2, 6 and 12 seats. A reviewer should see separate hands and chairs, depth between card and felt and distinct figures without needing a close-up. Fix the weakest camera angle before adding decoration.
 
-- [x] **Compare two reveals of the same item.** Start inside the existing host summary using `summary.items[].attempts` in `host/Wrap.tsx`. Show the last two distributions side by side with one scale, deck order, exact counts, utilities, abstentions and each attempt’s sample size. Use stable item IDs, including quick votes. Do not expand live payloads or store reasons.
-- [x] **Keep the interpretation honest.** Label the attempts by round. Avoid scoring people or implying a change of mind when the roster may have changed. Test one attempt, identical results, wider disagreement, size decks, different turnouts and 500 reveals. Preserve first-flip consensus, totals and copied text.
+## P28 · Resolve the round and reset
 
-### P22 · Verify and hand off
+- [ ] Use the server's existing result flags. On a split, lift and ring all tied extremes after landing. Preserve text labels. Handle all unsure, mixed unsure, one voter, missing votes and non-numeric decks without inventing a ranking or celebration.
+- [ ] On actual consensus, send one soft light pulse around the rail, add a short coordinated gesture with varied nods or raised hands and refine the existing confetti so it settles quickly. Keep paper clear of faces, names and controls. Respect reduced motion and avoid double celebration between HTML and WebGL.
+- [ ] Give re-vote and next-item transitions a short collection gesture. Clear old values immediately. Any departing geometry shows only neutral backs and yields to a new pick. Keep seats fixed through countdown and reveal, including gaps after removal.
+- [ ] Align existing Web Audio cues with release, flip and agreement. Keep one bounded cue for a burst, preserve the timer chime, tab-local mute and silent controllers. Check hidden tabs, reconnects and suspended audio. The scene must communicate equally well in silence.
 
-- [x] **Exercise failure paths.** Test a host disappearing mid-discussion, a third response being withdrawn, stale tabs after a re-vote, a timer expiring and a host abandoning the issue. Ensure no earlier reason or vote appears in a fresh hand. Verify no collection of reasons in ordinary play.
-- [x] **Review presentation.** Check the [visual acceptance criteria](DESIGN.md#visual-acceptance) at 1280 × 720 with the drawer open and closed, 5 and 50 seats, narrow phones, fallback, zoom, keyboard and reduced motion. Keep names, votes and actions legible. Record physical-device checks separately.
-- [x] **Run the checks.** Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. Run the new browser test plus `pnpm test:e2e round.spec issues.spec history.spec accessibility.spec recovery.spec`, then the full built suite if feasible. Prioritise privacy and the end-to-end demo over stretch work.
-- [x] **Record the result.** Update product and design rules for verified behaviour and link [verification evidence](VERIFICATION.md). Commit coherent verified changes. Report failures, skipped checks, provisional work and next steps. Keep the current release distinct from local work. No deployment, external services, participant outreach or persistent data.
+## P29 · Verify and hand off
 
-## P23 · Make the whole app work better on mobile
+- [ ] Add deterministic tests for hand release continuity, seat-local endpoints, shared flip midpoint, privacy on swaps, cancelled or interrupted transitions, snap-to-rest recovery and reduced motion. Sample early, midpoint and final frames. Verify no animation invalidates the canvas indefinitely.
+- [ ] Repeat the P24 sequence with real sockets. Inspect pre-reveal host traffic and the DOM. Check the host with two isolated controllers and a separate controller tab in the host browser. Verify the question mark, accepted zero, tied extremes, re-vote, discussion and summary. Compare names, values, counts and results with the controllers.
+- [ ] Run the [visual matrix](DESIGN.md#visual-acceptance), including the 20→21 seat boundary, long labels, both sidebars, reduced motion, WebGL denial and context loss during reveal. Check the HTML fallback and compact phone host. Switch reduced motion on mid-deal and verify all cards reach the correct pose without camera movement or confetti. Confirm no scene assets on join or controller routes.
+- [ ] Run the checks below from the root. Rebuild after source changes. Run the full built browser suite if time permits. If a slow case fails, rerun it alone and record both outcomes. Keep missing evidence explicit.
+- [ ] Repeat the [benchmark](VERIFICATION.md#browser-performance) under comparable conditions. Compare phase timings, worst gaps, draw calls where available and lazy bundle size. Inspect resource counts over repeated rounds. Reduce materials, shadows, geometry and density before sacrificing legibility. Preserve automatic fallback and rendering on demand.
+- [ ] Review a silent ten-second capture or matched frame sequence. Record the revision, environment, measurements, checks, failures, open items and next priority in [Verification](VERIFICATION.md). Update [Design](DESIGN.md#motion--micro-interaction) with shipped timings. Check off only verified work. Keep recordings, credentials and room data out of Git.
 
-**User-reported issue** — The app was difficult to use on phones. The first local improvements are in `613ee93` and `2893f66`. Prioritise hands-on validation and fixes before new features. See [mobile verification](VERIFICATION.md#mobile-verification).
+```sh
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:e2e table.spec positions.spec graphics.spec round.spec audio.spec
+pnpm test:e2e dense.spec limits.spec accessibility.spec mobile.spec recovery.spec discussion.spec settings.spec shell.spec
+node --conditions=development scripts/measure.ts
+```
 
-- [x] **Reproduce and address layout problems.** At 320 × 568 the original home screen pushed the main actions below the fold. A host card overlapped a name, and in short landscape the private hand placed the deck below the viewport. Verify the new entry layout, compact roster, action order and touch targets in Playwright.
-- [x] **Exercise joining and recovery.** Cover link and code entry, whitespace in pasted codes, a wrong password, a short keyboard viewport, a 64-card deck, portrait and landscape, a connection break, restoring the seat, issue editing, accepting an estimate and summary review.
-- [ ] **Confirm on real phones.** Record iOS Safari and Android Chrome separately. Include device model, OS, browser version, text size and browser chrome. Try opening a shared link, pasting from another app, a protected invite in a new tab, password correction and a keyboard obscuring the input. Verify the primary action remains reachable.
-- [ ] **Test one-handed play.** Reach every card, swap and withdraw, clear a reason, rotate and background the browser. Confirm the accepted vote survives the return. Check large text, cutouts, bottom insets, long titles, long decks, screen reader navigation and accidental taps.
-- [ ] **Facilitate from a phone.** Use a second device as a player. Show the invite, open and dismiss the queue, edit an issue, operate the timer, reveal, re-vote, accept and review the summary. Keep the private hand separate. Record before and after evidence for remaining failures and add regression coverage. Repeat the [device checks](#remaining-checks) as applicable.
+## P30 · Stretch work within the same experience
 
-## Bigger bets after this session
+Take these only after the core sequence passes. Skip any effect that competes with estimates, adds a control or needs new data.
 
-| Direction              | First playable version                                                                                                                                      | Question to test                                                                  |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Workshop in a box      | Start an isolated practice table with scripted colleagues, a disputed issue, a late arrival and a second reveal. Let the host take over at any point.       | Can a first-time facilitator learn the whole game alone?                          |
-| Estimate by comparison | Privately place an issue below, between or above two agreed reference stories. Reveal the placements together on a shared scale, then play a normal hand.   | Can a team calibrate unfamiliar work without one person proposing a number?       |
-| Split the story        | After a scope disagreement, draft smaller issues together, confirm the split and estimate each child while keeping the parent out of double-counted totals. | Can a blocked discussion end with smaller, actionable work?                       |
-| Build a sprint         | Arrange the session’s accepted issues on a shared capacity board. Let the host try different combinations without changing estimates.                       | Can a team leave with a realistic shortlist and a clear cut line?                 |
-| Shared presentation    | Pair a read-only presentation screen with private facilitator controls. Keep invites, queue editing and moderation off the shared screen.                   | Can a host run the whole meeting from a phone while the table fills a TV or call? |
-
-These are separate product decisions. Keep each experiment room-local and preserve the original express round. Review permissions, privacy and summary semantics before implementation.
-
-## Smaller improvements worth keeping
-
-- **Reveal readability.** Replace distribution pills with labelled bars in deck order. Preserve utilities, abstentions, ties and exact counts. Offer a neutral prompt about the two extremes when the team skips the second reveal.
-- **Queue flow.** Show accepted progress. After acceptance offer the next unresolved title in queue order, wrapping once and skipping decided items. Reuse the existing guarded navigation. Test two host tabs and an accepted zero.
-- **Wrap-up.** Filter unresolved items and distinguish never-revealed work from undecided attempts. Keep the full summary export unchanged.
-- **Backlog and presentation.** Explore queue search, import duplicate previews, optional table themes and a graphics check before screen sharing.
+- [ ] Animate an arriving seat with a chair settling and a small nod. Keep initial load, refresh and temporary disconnects quiet. Add a careful placement and a low sideways throw to the dealing repertoire.
+- [ ] Try a physical echo of the existing distribution in the empty center. Build small card stacks in deck order only after reveal and only where space permits. Preserve individual cards and exact HTML totals. Check ties, unsure votes and custom labels. Remove the effect if it obscures ownership.
+- [ ] Try a brief impression in the felt on confirmed acceptance. Use the existing selected value, including zero. Clear it on navigation. Avoid persistent decoration, new prompts or another decision step.
 
 ## Remaining checks
 
-### Phone and accessibility · P8, P16, P18
+These require devices, hardware or authorised participants. Keep them open independently of the local animation session.
 
-Record the phone model, OS, browser version and connection for each run. Keep public and LAN results separate. Browser emulation cannot confirm physical behaviour.
+- [ ] **P23 · Physical phones.** Repeat the [smoke test](DEPLOYMENT.md#smoke-test) separately on public HTTPS and a trusted LAN. Record revision, device, OS, browser, text size and connection for iOS Safari and Android Chrome. Check link and pasted code, password correction, keyboard, safe areas, rotation, thumb reach, app switching, vote recovery and a phone host operating both sidebars, timer and summary. Measure unprotected join against the [quality targets](PRODUCT.md#quality-targets).
+- [ ] **Accessibility.** Check keyboard and screen reader focus, live announcements, large text, zoom and touch targets. Record assistive software and any unreachable actions.
+- [ ] **Hardware and calls.** Run the [attended benchmark](VERIFICATION.md#browser-performance) on a named GPU while sharing a window. Check compression, names and extremes with 5–12 participants, sidebars and fallback.
+- [ ] **Team validation.** With an authorised group, assess large-room scrolling, observer experience, discussion clarity and the idle warning. Keep performance beyond 50 unverified until measured.
 
-- [ ] **Public walkthrough.** Confirm the serving revision and secure WebSocket connection. Open the shared link on a phone and run the full [release smoke test](DEPLOYMENT.md#smoke-test). Check private votes, reveal, re-vote, refresh, issue estimation, summary copy and closure. Confirm the old invitation no longer works. Record the verified revision and any failures.
-- [ ] **Trusted LAN.** Follow the [physical device setup](DEPLOYMENT.md#verification-environments). Repeat an unprotected join and vote. Measure from opening the link to a usable hand against the [15-second target](PRODUCT.md#quality-targets). Check immediate tap feedback and server confirmation.
-- [ ] **Touch and layout.** Join, vote, swap cards, rotate and reload. Check thumb reach, safe areas, zoom and whether the on-screen keyboard obscures inputs or actions. Repeat on a short screen where available.
-- [ ] **Assistive technology.** Follow the [visual acceptance checks](DESIGN.md#visual-acceptance) with a keyboard and a screen reader. Record the assistive software, focus order, announcements and any actions that cannot be completed.
+## Delivered work
 
-### Screen sharing and performance · P11, P16, P17
-
-- [ ] **Hardware rendering.** Run the [attended measurement](VERIFICATION.md#repeat-with-shared-card-resources) on a named laptop. Record browser, GPU and renderer, resolution, display scale, effects and call conditions. Measure dealing, revealing and resizing with 5–12 players. Compare normal motion with the 60 FPS target and reduced effects with 30 FPS. Record missed targets and follow-up work.
-- [ ] **Shared-screen readability.** With an authorised group, share the host window through a compressed call. Check names, voting status and estimates with the queue open and closed. Include long issue content and the 2D fallback. Record what viewers could read and where they struggled.
-
-### Team feedback · P17
-
-- [ ] **Large rooms.** With an authorised group, check roster scrolling, vote progress and compact seating. Record participant and spectator counts and anonymised feedback. Automated coverage at 50 and 51 seats does not establish performance beyond 50.
-- [ ] **Idle warning.** Observe whether teams notice the warning and have enough time to resume or save results. Record feedback separately from simulated expiry tests. Keep current defaults until a change is agreed.
-
-## Delivered scope
-
-| Priority | Implemented and verified in automated checks                                                       |
-| -------- | -------------------------------------------------------------------------------------------------- |
-| P1–P3    | Production shell, room identity, live connections and private quick votes                      |
-| P4–P6    | Host invitations, mobile joining, accessible voting, recovery, removal and expiry                  |
-| P7–P8    | Procedural 3D table, responsive seating, motion controls and 2D fallback                           |
-| P9–P10   | Configurable decks, protected rooms, spectators, role changes and automatic reveal                 |
-| P11–P13  | Issue queue, CSV import, estimates, history and summary export                                     |
-| P14–P15  | Timer, sound, agreement and celebrations                                                          |
-| P16–P18  | Browser accessibility, privacy, load and recovery checks, container preflight and first deployment |
-
-See [product checks by priority](VERIFICATION.md#product-checks-by-priority) for regression coverage. The detailed implementation checklist and earlier progress log are available with `git show a86ad96:docs/TASKS.md`.
-
-## Local release handoff
-
-- **Local baseline.** The [release candidate](VERIFICATION.md#release-candidate) at `8a3aa88` passed 54 unit and integration tests, 33 Chrome tests in each of development and production, ten each in Firefox and WebKit, and three Docker smoke tests. Use the [local setup guide](../README.md#local-setup) to reproduce the flow.
-- **Known limitation.** Normal motion missed its target under software rendering. The [browser measurements](VERIFICATION.md#browser-performance) used emulated controllers without screen sharing. Real GPU and phone results are still needed.
-- **First deployment.** On 30 December 2026, `2d2a846` passed fresh preflight and deployed to Dokku from `master`. HTTPS, certificate renewal settings, health, revision, cache headers, WSS and the automated voting walkthrough passed. The test ended with zero rooms and connections. Commit `a86ad96` recorded the outcome in documentation only.
-- **Future releases.** The first release had no predecessor. Before any authorised replacement, verify the live revision and [active room counts](DEPLOYMENT.md#release-identity-and-active-rooms) again. Restarting loses in-memory sessions. Wait for rooms to close and follow the [release and rollback procedure](DEPLOYMENT.md#later-releases-and-rollback).
-
-## Updating this list
-
-Follow the [autonomous development rules](../AGENTS.md#autonomous-development). Reconcile the working tree, recent commits and open checks before resuming. Verify against the [definition of done](../AGENTS.md#definition-of-done). Record results and environments in [Verification](VERIFICATION.md), link the evidence beside each completed task and leave blocked checks open with the prerequisite needed to resume. Keep private data out of the record.
+P1–P18 cover the original application and release. P19–P22 added private discussion, comparison and release checks. P23 delivered automated mobile improvements. See [coverage](VERIFICATION.md#product-checks-by-priority), [mobile evidence](VERIFICATION.md#mobile-verification) and the [last recorded deployment](VERIFICATION.md#discussion-and-mobile-release). The [subsequent local changes](VERIFICATION.md#local-host-baseline) have separate evidence. Earlier checklists and unrelated feature proposals remain available via `git show 6f5103d:docs/TASKS.md`.
