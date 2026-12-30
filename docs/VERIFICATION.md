@@ -128,3 +128,7 @@ The six-seat split and consensus completed on the new instanced figures in headl
 ### Shared reveal
 
 The six-seat Chrome rehearsal sampled all six backs at 135 and 210ms, then all six printed values at 300 and 480ms. The first camera pass pushed a far name into the session title as results appeared. The revised framing passed the header clearance assertion. The first dense test found collisions at 10, 19 and 20 seats. Spreading names along the rail and sizing them with stage height passed the 5, 10, 12, 19 and 20-seat 3D check with the queue open. Eight motion tests cover the director, a late vote catching up, overdue and cancelled countdowns, interrupted sizing and shared turn timing. The sampled frames use a local animation clock. The server clock continues normally.
+
+### Materials and portraits
+
+At `cd08a43`, Chrome with SwiftShader rendered the six-seat rehearsal and matched queue-open portraits with 2, 6 and 12 seats at 1280 × 720. To repeat, set `PORTRAITS=1 CAPTURE=1` for the 3D dense spec and specify a local Playwright output directory. Reviewed the backs at native size and the results at half scale. The second pass increased stitch contrast, brightened paper and softened airborne shadows. Side views showed distinct hands against the rail and chair backs. Some front-row names at 12 seats were close to the hair. The scene measured 943.39 kB minified and 250.86 kB gzip.

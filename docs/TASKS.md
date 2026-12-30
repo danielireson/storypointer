@@ -43,10 +43,10 @@
 
 ## P27 · Make a still frame worth sharing
 
-- [ ] Follow the [art direction](DESIGN.md#art-direction-for-the-next-pass). Give the oak rim a rounded bevel, directional grain and a recessed seam. Add fine, low-contrast felt texture and a stitched inner line. Ground the table, chairs, wrists and cards with soft contact shadows. Preserve the white stage and pale sage surface.
-- [ ] Replace the single diamond back with an original two-tone emerald and ivory pattern, fine double border and centered motif. Give the edge a thin paper layer and a narrow travelling highlight as it turns. Check the pattern at actual card size and at half resolution. Reduce detail if it flickers.
-- [ ] Shape the characters with a broad warm key, soft fill and a restrained edge light. Add distinct hair silhouettes, sleeves, collars and occasional glasses. Prioritise a clear pose over tiny facial detail. Reuse geometry, textures and materials across seats. Keep the existing inexpensive lighting path for slow devices.
-- [ ] Compare matched stills at 2, 6 and 12 seats. A reviewer should see separate hands and chairs, depth between card and felt and distinct figures without needing a close-up. Fix the weakest camera angle before adding decoration.
+- [x] Follow the [art direction](DESIGN.md#art-direction-for-the-next-pass). Give the oak rim a rounded bevel, directional grain and a recessed seam. Add fine, low-contrast felt texture and a stitched inner line. Ground the table, chairs, wrists and cards with soft contact shadows. Preserve the white stage and pale sage surface.
+- [x] Replace the single diamond back with an original two-tone emerald and ivory pattern, fine double border and centered motif. Give the edge a thin paper layer and a narrow travelling highlight as it turns. Check the pattern at actual card size and at half resolution. Reduce detail if it flickers.
+- [x] Shape the characters with a broad warm key, soft fill and a restrained edge light. Add distinct hair silhouettes, sleeves, collars and occasional glasses. Prioritise a clear pose over tiny facial detail. Reuse geometry, textures and materials across seats. Keep the existing inexpensive lighting path for slow devices.
+- [x] Compare matched stills at 2, 6 and 12 seats. A reviewer should see separate hands and chairs, depth between card and felt and distinct figures without needing a close-up. Fix the weakest camera angle before adding decoration.
 
 ## P28 · Resolve the round and reset
 
