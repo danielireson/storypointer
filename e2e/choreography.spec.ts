@@ -137,8 +137,32 @@ test("six seats deal, reveal a split and agree on the second attempt", async ({
     await Promise.all(sockets.map((_, i) => pick(i, 2)));
     await expect(page.getByText("6 / 6 voted")).toBeVisible();
     await button("Reveal cards").click();
+    const agreement = await freeze();
     await expect(results.getByText("Everyone agrees")).toBeVisible();
-    await capture("09-consensus", 560);
+    if (agreement) {
+      await expect
+        .poll(() =>
+          seats.evaluateAll(
+            (nodes) =>
+              nodes.filter((el) => (el as HTMLElement).style.getPropertyValue("--print") === "0")
+                .length,
+          ),
+        )
+        .toBe(6);
+      await agreement.evaluate((advance) => advance(765));
+      await expect
+        .poll(() =>
+          seats.evaluateAll(
+            (nodes) =>
+              nodes.filter((el) => (el as HTMLElement).style.getPropertyValue("--print") === "1")
+                .length,
+          ),
+        )
+        .toBe(6);
+      await capture("09-consensus");
+      await agreement.evaluate((advance) => advance(null));
+      await agreement.dispose();
+    }
     await expect(page.locator('[class*="confetti"]')).toHaveCount(0);
     expect(await celebrations.evaluate((read) => read())).toBe(1);
     await capture("10-settled", 250);

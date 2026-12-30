@@ -89,7 +89,7 @@ export type PublicFrame = {
   online: boolean;
   revealed: boolean;
 };
-type Movement = { from: number; at: number; direction: 1 | -1 };
+type Movement = { from: number; at: number; direction: 1 | -1 | -1.6 };
 function sample(m: Movement, now: number) {
   return clamp((m.from + (now - m.at) * m.direction) / duration) * duration;
 }
@@ -129,7 +129,7 @@ export function createDirector() {
         moves.set(seat.id, {
           at: now,
           from: current ? sample(current, now) : old.voted ? duration : 0,
-          direction: seat.voted ? 1 : -1,
+          direction: seat.voted ? 1 : oldFrame.round !== next.round ? -1.6 : -1,
         });
       }
     }

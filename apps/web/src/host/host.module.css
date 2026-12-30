@@ -271,7 +271,7 @@
   align-content: center;
   line-height: 1;
   border-radius: 4px;
-  outline-width: 2px;
+  outline-width: var(--emphasis, 2px);
 }
 .space[data-scene="3d"] .face small {
   position: static;

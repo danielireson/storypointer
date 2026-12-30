@@ -132,3 +132,7 @@ The six-seat Chrome rehearsal sampled all six backs at 135 and 210ms, then all s
 ### Materials and portraits
 
 At `cd08a43`, Chrome with SwiftShader rendered the six-seat rehearsal and matched queue-open portraits with 2, 6 and 12 seats at 1280 × 720. To repeat, set `PORTRAITS=1 CAPTURE=1` for the 3D dense spec and specify a local Playwright output directory. Reviewed the backs at native size and the results at half scale. The second pass increased stitch contrast, brightened paper and softened airborne shadows. Side views showed distinct hands against the rail and chair backs. Some front-row names at 12 seats were close to the hair. The scene measured 943.39 kB minified and 250.86 kB gzip.
+
+### Round resolution
+
+The split and consensus rehearsal passed with the shared turn and a sampled 765ms agreement gesture. All six values remained visible inside the light pulse. The second reveal emitted one celebration and the summary contained two attempts. The audio tests checked scheduling, timer expiry, mute, suspended and hidden contexts. Ten motion tests passed, including collection interrupted by a fresh pick. The interruption rehearsal cancelled the countdown by removing the sole voter, switched to reduced motion during a deal, checked idle draws and a private swap, refreshed during countdown, admitted a late pick, opened Participants during a held flip and lost context. The fallback retained both extreme labels and handled re-vote.

@@ -38,8 +38,8 @@
 - [x] During the existing three seconds, ease the camera slightly towards the felt and let seated figures lean in. In the final fraction lift only the backs, soften their shadows and ease out the individual tilt. In the last 250ms, let the light catch the beveled edges as the cards rise. Keep a late valid deal legible. Hold face down if the result is delayed. On cancellation, settle back to voting without a flash.
 - [x] At the first live authoritative result, start every submitted flip from one shared timestamp. Aim for a 420ms turn with a common edge-on midpoint, a short landing by 600ms and a steady discussion view by 1,200ms. Use restrained variation in lift and settling. Avoid staggered value disclosure. Abstentions stay empty. Never delay the public result, controls or accessible announcement for animation.
 - [x] Attach the visible value to the turning face. Prototype a shared face texture atlas or project the HTML value through the actual card transform. Keep a single visible numeral, crisp at rest and upright from every seat. Never show a reversed face, a floating value at the old anchor or a detached High or Low label. Preserve the accessible HTML roster.
-- [ ] Smooth the current abrupt camera zoom and reframe when results change the footer height. Project labels from the same camera pose in the same frame. Test a sidebar opening mid-flip. No cropped heads, drifting names or camera movement during discussion.
-- [ ] Test a late vote, a cancelled countdown, manual and automatic reveal, refresh during countdown, reconnect after reveal and an immediate re-vote. Stop stale motion on a new round, summary, lost context or teardown. On uncertain continuity, render the accepted state directly. No historical flip, cheer or sound.
+- [x] Smooth the current abrupt camera zoom and reframe when results change the footer height. Project labels from the same camera pose in the same frame. Test a sidebar opening mid-flip. No cropped heads, drifting names or camera movement during discussion.
+- [x] Test a late vote, a cancelled countdown, manual and automatic reveal, refresh during countdown, reconnect after reveal and an immediate re-vote. Stop stale motion on a new round, summary, lost context or teardown. On uncertain continuity, render the accepted state directly. No historical flip, cheer or sound.
 
 ## P27 · Make a still frame worth sharing
 
@@ -50,10 +50,10 @@
 
 ## P28 · Resolve the round and reset
 
-- [ ] Use the server's existing result flags. On a split, lift and ring all tied extremes after landing. Preserve text labels. Handle all unsure, mixed unsure, one voter, missing votes and non-numeric decks without inventing a ranking or celebration.
-- [ ] On actual consensus, send one soft light pulse around the rail, add a short coordinated gesture with varied nods or raised hands and refine the existing confetti so it settles quickly. Keep paper clear of faces, names and controls. Respect reduced motion and avoid double celebration between HTML and WebGL.
-- [ ] Give re-vote and next-item transitions a short collection gesture. Clear old values immediately. Any departing geometry shows only neutral backs and yields to a new pick. Keep seats fixed through countdown and reveal, including gaps after removal.
-- [ ] Align existing Web Audio cues with release, flip and agreement. Keep one bounded cue for a burst, preserve the timer chime, tab-local mute and silent controllers. Check hidden tabs, reconnects and suspended audio. The scene must communicate equally well in silence.
+- [x] Use the server's existing result flags. On a split, lift and ring all tied extremes after landing. Preserve text labels. Handle all unsure, mixed unsure, one voter, missing votes and non-numeric decks without inventing a ranking or celebration.
+- [x] On actual consensus, send one soft light pulse around the rail, add a short coordinated gesture with varied nods or raised hands and refine the existing confetti so it settles quickly. Keep paper clear of faces, names and controls. Respect reduced motion and avoid double celebration between HTML and WebGL.
+- [x] Give re-vote and next-item transitions a short collection gesture. Clear old values immediately. Any departing geometry shows only neutral backs and yields to a new pick. Keep seats fixed through countdown and reveal, including gaps after removal.
+- [x] Align existing Web Audio cues with release, flip and agreement. Keep one bounded cue for a burst, preserve the timer chime, tab-local mute and silent controllers. Check hidden tabs, reconnects and suspended audio. The scene must communicate equally well in silence.
 
 ## P29 · Verify and hand off
 

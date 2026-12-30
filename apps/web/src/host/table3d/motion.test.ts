@@ -86,3 +86,18 @@ it("keeps a late pick in hand on the result frame and catches up before halfway"
   expect(d.elapsed(pick, 3185)).toBe(620);
   expect(d.active(3421)).toBe(false);
 });
+
+it("collects a new round in under 400ms and gives the hand back to an immediate pick", () => {
+  const d = createDirector(),
+    old = seat(0, 2, true),
+    empty = { ...old, voted: false };
+  d.update({ ...frame(old), revealed: true }, 0, false);
+  d.update({ ...frame(empty), round: 2 }, 10, false);
+  expect(d.elapsed(empty, 10)).toBe(620);
+  expect(d.elapsed(empty, 210)).toBe(300);
+  d.update({ ...frame(old), round: 2 }, 210, false);
+  expect(d.elapsed(old, 210)).toBe(300);
+  expect(d.elapsed(old, 530)).toBe(620);
+  d.update({ ...frame(empty), round: 3 }, 540, false);
+  expect(d.elapsed(empty, 930)).toBe(0);
+});

@@ -111,10 +111,11 @@ export function figures(shadow: (x: number, z: number, k: number) => void) {
     shape(sphere, shirt, 0, 0.105, shift, 0.406, 0.198, 0.3);
     shape(sphere, "#fff6e6", 0, 0.226, shift, 0.226, 0.092, 0.199);
     shape(sphere, face, 0, 0.284, shift, 0.152, 0.138, 0.15);
+    const nod = variation(id, "cheer") < 0.38;
     // A single pivot for head, ears, hair and eyes
     head.position.set(0, 0.561 + cheer * 0.037, shift + 0.038);
     head.rotation.set(
-      -0.11 + lean * 0.21 + reach * 0.18 - cheer * 0.28,
+      -0.11 + lean * 0.21 + reach * 0.18 + cheer * (nod ? 0.24 : -0.28),
       (variation(id, "look") - 0.5) * 0.38,
       reach * a.hand * 0.075,
     );
@@ -173,14 +174,15 @@ export function figures(shadow: (x: number, z: number, k: number) => void) {
     for (const side of [-1, 1]) {
       const shoulder = { x: side * 0.298, y: 0.094, z: shift };
       const palm = wrist(a, t, side);
-      palm.y += cheer * 0.62;
-      palm.z -= cheer * 0.31;
-      palm.x += cheer * side * 0.18;
+      const raise = cheer * (nod ? 0.15 : side === a.hand ? 1 : 0.56);
+      palm.y += raise * 0.62;
+      palm.z -= raise * 0.31;
+      palm.x += raise * side * 0.18;
       touch.set(palm.x, palm.y, palm.z).applyMatrix4(model.matrix);
       if (touch.y < 0.35) shadow(touch.x, touch.z, a.scale * (1 - touch.y));
       const elbow = {
         x: side * (0.497 - 0.12 * reach),
-        y: 0.046 + cheer * 0.25 + reach * 0.069,
+        y: 0.046 + raise * 0.25 + reach * 0.069,
         z: (palm.z + shift) * 0.48,
       };
       segment(shirt, shoulder, elbow, 0.14);

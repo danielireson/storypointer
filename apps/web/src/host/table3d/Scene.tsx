@@ -2,6 +2,9 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   Group,
+  type Mesh,
+  type RingGeometry,
+  type MeshBasicMaterial,
   PlaneGeometry,
   MeshLambertMaterial,
   MeshPhongMaterial,
@@ -14,8 +17,9 @@ import { cardPrint, sheen } from "./materials.ts";
 import { figures } from "./figures.ts";
 import { anchor, createDirector, deal, smooth, type PublicFrame } from "./motion.ts";
 import { projection } from "./projection.ts";
-import { revealPose } from "./reveal.ts";
+import { revealPose, celebration } from "./reveal.ts";
 type Props = PublicFrame & {
+  consensus: boolean;
   deadline: number | null;
   sync: { current: number };
   high: string | null;
@@ -41,6 +45,7 @@ function cardResources() {
   };
 }
 function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
+  const pulse = useRef<Mesh<RingGeometry, MeshBasicMaterial>>(null);
   const shadows = useMemo(contacts, []);
   const cast = useMemo(() => figures(shadows.hand), [shadows]);
   const director = useMemo(createDirector, []);
@@ -83,6 +88,11 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
     const remaining =
       frame.deadline === null ? null : frame.deadline + frame.sync.current - Date.now();
     const pose = revealPose(remaining, director.flipAge(now), frame.revealed, reduced);
+    const agreement = celebration(director.flipAge(now), frame.consensus && !reduced);
+    const ring = pulse.current!;
+    ring.visible = agreement.light > 0;
+    ring.scale.set(4.45 * agreement.radius, 3.04 * agreement.radius, 1);
+    ring.material.opacity = agreement.light;
     const resize = view.frame(camera, size.width, size.height, pose, now, !reduced);
 
     cast.begin();
@@ -91,7 +101,7 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
     for (const { seat, a } of actors) {
       const t = director.elapsed(seat, now);
       shadows.seat(a);
-      cast.draw(a, seat.id, t, pose.lean);
+      cast.draw(a, seat.id, t, pose.lean, agreement.cheer);
       const card = hands.current.get(seat.id)!;
       card.visible = t > 0;
 
@@ -111,14 +121,18 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
       card.rotation.set(0, path.yaw * (1 - turn) * (1 - lift), path.roll + turn * Math.PI, "YXZ");
       card.scale.setScalar(path.size * a.cardScale);
       if (card.visible) shadows.stock(card.position, card.scale.x, card.rotation.y);
-      view.project(camera, seat, a, card, turn, size.width, size.height);
+      view.project(camera, seat, a, card, turn, pose.emphasis, size.width, size.height);
     }
     cast.finish();
     shadows.finish();
-    if (director.active(now) || pose.moving || resize) invalidate();
+    if (director.active(now) || pose.moving || agreement.moving || resize) invalidate();
   });
   return (
     <>
+      <mesh ref={pulse} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.013, 0]} visible={false}>
+        <ringGeometry args={[0.975, 1, 128]} />
+        <meshBasicMaterial transparent color="#fffbce" depthWrite={false} />
+      </mesh>
       <primitive object={cast.root} />
       <primitive object={shadows.root} />
       {actors.map(({ seat }) => (
@@ -234,6 +248,7 @@ export default memo(
     a.online === b.online &&
     a.round === b.round &&
     a.deadline === b.deadline &&
+    a.consensus === b.consensus &&
     a.revealed === b.revealed &&
     a.high === b.high &&
     a.low === b.low &&

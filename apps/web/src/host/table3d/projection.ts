@@ -50,13 +50,14 @@ export function projection() {
     a: Anchor,
     card: Group,
     turn: number,
+    emphasis: number,
     width: number,
     height: number,
   ) {
     const style = nodes.get(seat.id)?.style;
     if (!style) return;
     const dense = seat.places > 10;
-    const top = dense ? 1.03 + (seat.slot % 2) * 0.15 : 1.62;
+    const top = dense ? 1.15 + (seat.slot % 2) * 0.15 : 1.62;
     const front = a.startZ > 2.646;
     point
       .set(a.startX, top - (front ? (seat.places > 12 ? 0.4 : 0.2) : 0), a.startZ)
@@ -71,15 +72,15 @@ export function projection() {
     style.setProperty("--namey", Math.max(dense ? 12 : 16, height * 0.5 * (1 - point.y)) + "px");
     // Project the white side of the stock. The horizontal basis reverses as
     // the card turns, so only print on its outward-facing half.
-    if (seat.value === null) {
-      style.setProperty("--print", "0");
-      return;
-    }
     card.updateMatrix();
     point.set(0, -0.03, 0).applyMatrix4(card.matrix).project(camera);
     edge.set(-0.32, -0.03, 0).applyMatrix4(card.matrix).project(camera);
     style.setProperty("--cardx", 50 * (1 + point.x) + "%");
     style.setProperty("--cardy", 50 * (1 - point.y) + "%");
+    if (seat.value === null) {
+      style.setProperty("--print", "0");
+      return;
+    }
     const dx = (edge.x - point.x) * width;
     const dy = (point.y - edge.y) * height;
     // Use both projected axes for shear as well as rotation. The width
@@ -93,6 +94,7 @@ export function projection() {
     const h = Math.max(1, (point.y - edge.y) * height);
     const skew = ((edge.x - point.x) * width) / h;
     style.setProperty("--print", turn > 0.5 ? "1" : "0");
+    style.setProperty("--emphasis", emphasis * 2 + "px");
     style.setProperty("--plane", "matrix(" + [dx / w, dy / w, skew, 1, 0, 0].join(",") + ")");
     style.setProperty("--stock-width", w + "px");
     style.setProperty("--stock-height", h + "px");

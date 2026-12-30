@@ -200,6 +200,7 @@ export default function Host({ s }: { s: Live }) {
                     instance={v.instance}
                     online={s.online}
                     deadline={v.deadline}
+                    consensus={v.result?.consensus ?? false}
                     sync={s.sync}
                     seats={seats}
                     high={v.result?.high ?? null}

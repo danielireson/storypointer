@@ -52,3 +52,14 @@ export function followSize(width: number, height: number) {
     };
   };
 }
+
+export function celebration(age: number, live: boolean) {
+  const time = live ? age - 450 : Infinity;
+  const progress = smooth(time / 750);
+  return {
+    light: time > 0 && time < 750 ? 0.86 * Math.sin(progress * Math.PI) : 0,
+    radius: 0.85 + progress * 0.15,
+    cheer: smooth(time / 245) * (1 - smooth((time - 310) / 500)),
+    moving: time < 810,
+  };
+}

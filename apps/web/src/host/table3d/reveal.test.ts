@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { followSize, revealPose } from "./reveal.ts";
+import { celebration, followSize, revealPose } from "./reveal.ts";
 import { createDirector, type PublicFrame } from "./motion.ts";
 
 const voting: PublicFrame = { seats: [], round: 1, instance: "a", online: true, revealed: false };
@@ -58,4 +58,14 @@ it("interpolates changing footer heights, retargets without a jump and snaps on 
   expect(fit(960, 540, 535, true)).toEqual({ height: 540, moving: false });
   expect(fit(850, 410, 550, true)).toEqual({ height: 410, moving: false });
   expect(fit(850, 460, 560, false)).toEqual({ height: 460, moving: false });
+});
+
+it("gives only live agreement a single gesture after the turn", () => {
+  const quiet = { light: 0, cheer: 0, moving: false };
+  expect(celebration(700, false)).toMatchObject(quiet);
+  expect(celebration(420, true)).toMatchObject({ light: 0, cheer: 0 });
+  expect(celebration(700, true).cheer).toBe(1);
+  expect(celebration(700, true).light).toBeGreaterThan(0.4);
+  expect(celebration(1260, true)).toMatchObject(quiet);
+  expect(celebration(Infinity, true)).toMatchObject(quiet);
 });
