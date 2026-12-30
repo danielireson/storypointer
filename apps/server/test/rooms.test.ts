@@ -552,3 +552,98 @@ it("orders a last vote, manual request and disconnect into one reveal", async ()
   });
   expect(host.current.summary?.items[0]?.attempts).toHaveLength(1);
 });
+
+it("keeps discussion private across tabs and resumes until one aggregate reveal", async () => {
+  const host = client(),
+    second = client(),
+    a = client(),
+    b = client(),
+    c = client(),
+    spectator = client(),
+    late = client();
+  const owner = (await host.send({ type: "create" })).credentials!;
+  const code = owner.code;
+  const credentials = (await a.send({ type: "join", code, name: "A" })).credentials!;
+  await b.send({ type: "join", code, name: "B" });
+  await c.send({ type: "join", code, name: "C" });
+  await spectator.send({ type: "join", code, name: "Observer", spectator: true });
+  await a.send({ type: "pick", round: 1, value: "3" });
+  await host.send({ type: "reveal", round: 1 });
+  time = 3000;
+  const open = { type: "discussion", action: "open", round: 1 } as const;
+  const publish = { ...open, action: "publish" } as const;
+  const choose = { type: "reason", round: 1, value: "risk" } as const;
+  expect((await host.send(open)).error).toBeUndefined();
+  await late.send({ type: "join", code, name: "Late" });
+  for (const peer of [host, spectator, late])
+    expect((await peer.send(choose)).error).toBe("denied");
+  expect((await a.send(publish)).error).toBe("denied");
+  const id = randomUUID();
+  expect(await a.send(choose, id)).toEqual({ id });
+  const mirror = client();
+  await mirror.send({ type: "resume", credentials });
+  expect(mirror.current.discussion).toMatchObject({ choice: "risk" });
+  await mirror.send({ ...choose, value: "context" });
+  await a.send(choose, id);
+  await a.send({ type: "keep" });
+  expect(a.current.discussion).toMatchObject({ choice: "context", count: 1 });
+  a.socket.close();
+  mirror.socket.close();
+  const restored = client();
+  await restored.send({ type: "resume", credentials });
+  expect(restored.current.discussion).toMatchObject({ choice: "context" });
+  await b.send({ ...choose, value: "scope" });
+  await c.send({ ...choose, value: "testing" });
+  await c.send({ ...choose, value: null });
+  await second.send({ type: "resume", credentials: owner });
+  expect(second.current.discussion).toEqual({
+    state: "collecting",
+    count: 2,
+    choice: null,
+    eligible: false,
+  });
+  const expiry = second.current.expires;
+  time += 100;
+  expect((await second.send(publish)).error).toBe("denied");
+  expect(
+    await host.socket.emitWithAck("command", {
+      instance: owner.instance,
+      id: randomUUID(),
+      command: { ...choose, value: "secret" },
+    }),
+  ).toEqual({ id: null, error: "invalid" });
+  const observer = client();
+  await observer.send({ type: "resume", credentials: owner });
+  expect(observer.current.expires).toBe(expiry);
+  for (const peer of [host, observer, second, b, c, spectator, late]) {
+    expect(JSON.stringify(peer.views)).not.toMatch(/"(risk|context)"/);
+  }
+  await c.send({ ...choose, value: "scope" });
+  const [published, swap] = await Promise.all([
+    host.send(publish),
+    c.send({ ...choose, value: "testing" }),
+  ]);
+  expect(published.error).toBeUndefined();
+  const totals = swap.error
+    ? [{ reason: "scope", count: 2 }]
+    : [
+        { reason: "scope", count: 1 },
+        { reason: "testing", count: 1 },
+      ];
+  expect(host.current.discussion).toEqual({
+    state: "published",
+    totals: [...totals, { reason: "context", count: 1 }],
+  });
+  expect((await second.send(publish)).error).toBe("denied");
+  expect((await restored.send(choose)).error).toBe("denied");
+  await host.send({ type: "remove", seat: b.current.self });
+  expect(host.current.discussion).toMatchObject({ state: "published" });
+  await host.send({ type: "revote", round: 1 });
+  expect((await c.send(choose)).error).toBe("stale");
+  expect(c.current.discussion.state).toBe("unavailable");
+  await host.send({ type: "close" });
+  const replacement = client();
+  expect((await replacement.send({ type: "create" })).credentials!.code).toBe(code);
+  expect(replacement.current.discussion.state).toBe("unavailable");
+  expect((await client().send({ type: "resume", credentials })).error).toBe("ended");
+});

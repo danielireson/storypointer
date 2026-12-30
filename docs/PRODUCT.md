@@ -75,6 +75,14 @@ Changing the target or opening the summary during voting requires confirmation t
 
 For example, Fibonacci votes `3, 5, 5, 8, ?` give a mean of 5.25, agreement of 40%, highlights on 3 and 8, and a suggested estimate of 5. With `S, M, M, L`, agreement is 50% and the facilitator chooses the size.
 
+## Reveal the reasons
+
+After an estimate reveal and before accepting it, the facilitator may ask the table once what to clarify. This requires at least three remaining seats from that reveal, including abstainers. The wider reveal option applies only to estimates. Players in that roster may privately select, replace or clear one of Scope, Dependencies, Technical risk, Testing or Missing context. Participation is optional. Spectators and late arrivals can watch.
+
+While collecting, show the response count and each player’s own choice. The facilitator may cancel or publish with at least three responses. Show only category totals and erase individual choices. People may infer answers in small groups. Never promise anonymity. A disconnect retains the choice. Departure or removal deletes it and cancels collection if fewer than three eligible seats remain. Once published, totals stay fixed for this reveal.
+
+Acceptance discards unpublished choices. Leaving the round clears the discussion. Never store reasons in history or export them. Asking the table does not change estimates, trigger a countdown or add an attempt. The timer and host controls remain independent.
+
 ## Issues and summary
 
 Add a title with an optional link and description, paste one title or URL per line, or import CSV with a required `title` column and optional `url` and `description`. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Keep its badge and accepted estimate through re-votes and revisits until a new estimate is accepted.
