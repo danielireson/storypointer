@@ -71,6 +71,13 @@ export default function Entry({ s }: { s: Session }) {
   // The session serialises commands. If a room code changes mid-lookup, wait
   // for that request to finish before looking up the replacement code.
   const requested = useRef("");
+  function changeCode(value: string) {
+    requested.current = "";
+    s.clearError();
+    setInfo(undefined);
+    setPassword("");
+    setCode(value.trim().toUpperCase());
+  }
   useEffect(() => {
     if (!s.online) requested.current = "";
     if (
@@ -210,12 +217,13 @@ export default function Entry({ s }: { s: Session }) {
               maxLength={6}
               placeholder="ABC234"
               value={code}
-              onChange={(e) => {
-                requested.current = "";
-                s.clearError();
-                setInfo(undefined);
-                setPassword("");
-                setCode(e.target.value.trim().toUpperCase());
+              onChange={(e) => changeCode(e.target.value)}
+              onPaste={(e) => {
+                // Trim a complete code before the input truncates pasted text to six characters.
+                const value = e.clipboardData.getData("text/plain").trim();
+                if (!/^[a-z0-9]{6}$/i.test(value)) return;
+                e.preventDefault();
+                changeCode(value);
               }}
             />
           </label>

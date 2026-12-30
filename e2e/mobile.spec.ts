@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+test.use({ hasTouch: true });
 const action = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
 const widths = [320, 375, 390, 430];
 async function inspect(p: Page, label: string) {
@@ -113,5 +114,85 @@ test("a touch host and private hand can finish a round at phone widths", async (
     await expect(hand.getByText("This room has ended")).toBeVisible();
   } finally {
     await Promise.all([host.close(), hand.close()]);
+  }
+});
+
+test("a pasted code, password retry and reconnect preserve a private phone vote", async ({
+  page: host,
+  browser,
+  browserName,
+}) => {
+  test.setTimeout(200000);
+  await host.setViewportSize({ width: 390, height: 844 });
+  await host.goto("/");
+  const password = "practice-room";
+  await host.getByLabel("Set password").fill(password);
+  await host.getByLabel("Voting deck").selectOption("Custom");
+  const labels = Array.from({ length: 64 }, (_, i) => "Size " + i);
+  await host.getByLabel("Comma-separated cards").fill(labels.join(","));
+  await action(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const code = new URL(host.url()).searchParams.get("room")!;
+  const hand = await browser.newPage({
+    hasTouch: true,
+    isMobile: browserName !== "firefox",
+    viewport: { width: 320, height: 568 },
+  });
+  try {
+    let connections = 0;
+    let drop = () => {};
+    await hand.routeWebSocket("**/socket.io/**", (socket) => {
+      const server = socket.connectToServer();
+      connections++;
+      drop = () => {
+        void server.close();
+        void socket.close();
+      };
+    });
+    await hand.goto("/join");
+    const field = hand.getByLabel("Room code");
+    await field.tap();
+    const pasted = " " + code.toLowerCase() + "\n";
+    if (browserName === "chromium") {
+      await hand.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      await hand.evaluate((value) => navigator.clipboard.writeText(value), pasted);
+      await field.press("ControlOrMeta+v");
+    } else
+      await field.evaluate((el, text) => {
+        const paste = new Event("paste", { bubbles: true, cancelable: true });
+        Object.defineProperty(paste, "clipboardData", { value: { getData: () => text } });
+        el.dispatchEvent(paste);
+      }, pasted);
+    await expect(field).toHaveValue(code);
+    await hand.getByLabel("Your name").fill("River");
+    const secret = hand.getByLabel("Room password");
+    await secret.tap();
+    await hand.setViewportSize({ width: 320, height: 272 });
+    await secret.fill("wrong");
+    await secret.scrollIntoViewIfNeeded();
+    await expect(secret).toBeInViewport({ ratio: 1 });
+    await action(hand, "Join table").tap();
+    await expect(hand.getByRole("alert")).toHaveText("Enter the correct room password.");
+    await secret.fill(password);
+    await action(hand, "Join table").tap();
+    await hand.setViewportSize({ width: 320, height: 568 });
+    await action(hand, "Vote Size 63").tap();
+    const pick = action(hand, "Withdraw Size 63");
+    await expect(pick).toBeEnabled();
+    await inspect(hand, "long-deck");
+    await host.bringToFront();
+    const previous = connections;
+    drop();
+    await expect.poll(() => connections).toBeGreaterThan(previous);
+    await hand.bringToFront();
+    await expect(pick).toBeEnabled();
+    await expect(host.getByText("1 / 1 voted")).toBeVisible();
+    expect(await hand.evaluate(() => JSON.stringify(localStorage))).not.toContain(password);
+    await action(host, "Reveal cards").tap();
+    await expect(hand.getByText("Size 63 × 1")).toBeVisible();
+    host.once("dialog", (d) => d.accept());
+    await action(host, "Close room").tap();
+  } finally {
+    await hand.close();
   }
 });
