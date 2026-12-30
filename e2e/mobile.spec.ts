@@ -89,7 +89,7 @@ test("a touch host and private hand can finish a round at phone widths", async (
       .fill("Review a long ticket with the team on a phone");
     await inspect(host, "editor");
     await action(host, "Save issue").tap();
-    await action(host, "Close queue").tap();
+    await action(host, "Queue").tap();
     await action(host, "Reveal cards").tap();
     await expect(action(host, "Re-vote")).toBeVisible();
     for (const width of widths) {
@@ -196,4 +196,61 @@ test("a pasted code, password retry and reconnect preserve a private phone vote"
   } finally {
     await hand.close();
   }
+});
+
+test("mobile host centers the brand and keeps every toolbar action on one line", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => {
+    let copied = false;
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => {
+          if (copied) throw new Error("Clipboard denied");
+          copied = true;
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await action(page, "Create session").tap();
+  await page.getByRole("button", { name: /Set discussion timer/ }).tap();
+  await page.getByLabel("Discussion seconds").fill("3600");
+  await action(page, "Set timer").tap();
+  await expect(page.getByText("60:00")).toBeVisible();
+  const check = async () => {
+    const header = page.locator("header");
+    await expect(header.getByRole("button").first()).toHaveCSS("transform", "none");
+    const brand = header.locator(".brand");
+    await expect(brand).toHaveCSS("text-align", "center");
+    const box = (await brand.boundingBox())!;
+    const width = page.viewportSize()!.width;
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
+    const controls = await header.getByRole("button").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { x, y, width, height, right } = node.getBoundingClientRect();
+        return { x, y, width, height, right };
+      }),
+    );
+    expect(controls).toHaveLength(6);
+    for (const control of controls) {
+      expect(control.x).toBeGreaterThanOrEqual(0);
+      expect(control.right).toBeLessThanOrEqual(width);
+      expect(control.width).toBeGreaterThanOrEqual(44);
+      expect(control.height).toBe(44);
+      expect(control.y).toBe(controls[0]!.y);
+    }
+  };
+  for (const width of [320, 360, 375, 390, 400, 430, 600, 667, 720]) {
+    await page.setViewportSize({ width, height: width === 667 ? 320 : 740 });
+    await check();
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await action(page, "Copy join link").tap();
+  await expect(action(page, "Copied")).toBeVisible();
+  await check();
+  await action(page, "Copied").tap();
+  await expect(page.getByRole("textbox", { name: "Copy join link" })).toBeInViewport();
+  await check();
 });

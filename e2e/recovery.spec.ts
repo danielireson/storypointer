@@ -148,3 +148,37 @@ test("host and mobile player see a centered status while restoring a table", asy
   await expect(host.locator("[data-seat]")).toHaveCount(1);
   await hand.close();
 });
+
+test("the host reconnecting notice replaces the waiting message above the controls", async ({
+  page,
+}) => {
+  await blockScene(page);
+  const disconnect = Promise.withResolvers<() => void>();
+  const reconnect = Promise.withResolvers<void>();
+  let first = true;
+  await page.routeWebSocket("**/socket.io/**", async (ws) => {
+    if (!first) await reconnect.promise;
+    first = false;
+    const server = ws.connectToServer();
+    disconnect.resolve(() => {
+      void server.close();
+      void ws.close();
+    });
+  });
+  await page.goto("/");
+  await page.getByLabel("Session name").fill("Planning");
+  await button(page, "Create session").click();
+  const notice = page.locator("footer > [role=status]");
+  await expect(notice).toHaveText("Waiting for a vote");
+  const name = page.locator("header").getByText("Planning", { exact: true });
+  const panel = await page.locator("header .panel").boundingBox();
+  expect((await name.boundingBox())!.y).toBeGreaterThan(panel!.y + panel!.height);
+  await expect(name).toHaveCSS("font", await notice.evaluate((el) => getComputedStyle(el).font));
+  (await disconnect.promise)();
+  await expect(notice).toHaveText("Reconnecting…");
+  await expect(page.getByText("Waiting for a vote")).toHaveCount(0);
+  reconnect.resolve();
+  await expect(notice).toHaveText("Waiting for a vote");
+  page.once("dialog", (d) => d.accept());
+  await button(page, "Close session").click();
+});

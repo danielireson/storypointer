@@ -13,7 +13,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { List, RotateCcw, Eye, WifiOff } from "lucide-react";
+import { List, Users, RotateCcw, Eye, WifiOff } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
 import type { Live } from "../session/useRoom.ts";
 import css from "./host.module.css";
@@ -63,14 +63,20 @@ export default function Host({ s }: { s: Live }) {
   const [ready, setReady] = useState(false);
   const fail = useCallback(() => setFailed(true), []);
   const loaded = useCallback(() => setReady(true), []);
-  const [drawer, toggle] = useState(false);
+  const [drawer, toggle] = useState<"Queue" | "Participants" | null>(null);
   const queueButton = useRef<HTMLButtonElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const participantsButton = useRef<HTMLButtonElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
   const narrow = useMedia("(max-width:1040px)");
   const phone = useMedia("(max-width:720px), (max-height:450px)");
   useEffect(() => {
     if (!drawer || v.summary) return;
-    closeButton.current?.focus();
+    const panel = sidebar.current;
+    if (drawer === "Participants") panel?.focus();
+    else
+      panel
+        ?.querySelector<HTMLElement>("input, textarea, button:enabled")
+        ?.focus({ preventScroll: true });
     function escape(event: KeyboardEvent) {
       if (event.key === "Escape" && !event.defaultPrevented) close();
     }
@@ -78,8 +84,9 @@ export default function Host({ s }: { s: Live }) {
     return () => document.removeEventListener("keydown", escape);
   }, [drawer, !!v.summary]);
   function close() {
-    toggle(false);
-    requestAnimationFrame(() => queueButton.current?.focus());
+    toggle(null);
+    const opener = drawer === "Participants" ? participantsButton : queueButton;
+    requestAnimationFrame(() => opener.current?.focus());
   }
   const invite = location.origin + "/join?room=" + v.code;
   const disabled = !s.online || !!s.pending;
@@ -120,12 +127,9 @@ export default function Host({ s }: { s: Live }) {
   return (
     <main className={css.host}>
       {cues.celebrating && <Confetti />}
-      <div className={css.stage} inert={narrow && drawer}>
-        <header className={css.bar}>
-          <div className="panel row">
-            <Brand />
-            <Copy label="Copy join link" text={invite} />
-          </div>
+      <header className={css.bar}>
+        <Brand />
+        <div className={css.issue}>
           <div className="panel row">
             <div className={css.active}>
               <strong>{v.active.title}</strong>
@@ -144,21 +148,37 @@ export default function Host({ s }: { s: Live }) {
             </div>
             <Progress s={s} />
           </div>
+          {v.title && <div className={css.session}>{v.title}</div>}
+        </div>
+        <div className={css.tools}>
+          <Copy label="Copy join link" text={invite} />
           <div className="row">
             <Timer s={s} cues={cues} />
             <button
               ref={queueButton}
-              aria-expanded={drawer}
-              onClick={() => (drawer ? close() : toggle(true))}
+              className={css.toggle}
+              title="Queue"
+              aria-label="Queue"
+              aria-expanded={drawer === "Queue"}
+              onClick={() => (drawer === "Queue" ? close() : toggle("Queue"))}
             >
-              <List /> Queue
+              <List /> <span>Queue</span>
+            </button>
+            <button
+              ref={participantsButton}
+              className={css.toggle}
+              title="Participants"
+              aria-label="Participants"
+              aria-expanded={drawer === "Participants"}
+              onClick={() => (drawer === "Participants" ? close() : toggle("Participants"))}
+            >
+              <Users /> <span>Participants</span>
             </button>
           </div>
-        </header>
-        <div
-          data-scene={active ? "3d" : compact ? "compact" : "2d"}
-          className={css.space}
-        >
+        </div>
+      </header>
+      <div className={css.stage} inert={narrow && !!drawer}>
+        <div data-scene={active ? "3d" : compact ? "compact" : "2d"} className={css.space}>
           {renderScene && (
             <div className={css.canvas}>
               <Boundary fail={fail}>
@@ -234,69 +254,75 @@ export default function Host({ s }: { s: Live }) {
             </ol>
           </div>
         </div>
-        <footer className="stack">
-          <Results s={s} />
-          {v.discussion.state !== "ready" && <Discussion s={s} />}
-          <Status s={s} waiting={!v.result && !v.canReveal && !v.deadline} />
-          <div className="panel row">
-            {v.result ? (
-              <button
-                className="primary"
-                disabled={disabled}
-                onClick={() => s.send({ type: "revote", round: v.round })}
-              >
-                <RotateCcw />
-                Re-vote
-              </button>
-            ) : (
-              <button
-                className="primary"
-                disabled={disabled || !v.canReveal}
-                onClick={() => s.send({ type: "reveal", round: v.round })}
-              >
-                <Eye />
-                {v.deadline ? "Revealing…" : "Reveal cards"}
-              </button>
-            )}
-            {v.discussion.state === "ready" && <Discussion s={s} />}
-            <Estimate key={v.round + v.phase} s={s} />
-            <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "summary")}>
-              View summary
-            </button>
-            <CloseRoom s={s} />
-          </div>
-        </footer>
       </div>
-      {drawer && (
-        <aside aria-label="Queue and participants" className={"stack " + css.drawer}>
-          <button ref={closeButton} onClick={close}>
-            Close queue
+      <footer className="stack">
+        <Results s={s} />
+        {v.discussion.state !== "ready" && <Discussion s={s} />}
+        <Status s={s} waiting={!v.result && !v.canReveal && !v.deadline} />
+        <div className="panel row">
+          {v.result ? (
+            <button
+              className="primary"
+              disabled={disabled}
+              onClick={() => s.send({ type: "revote", round: v.round })}
+            >
+              <RotateCcw />
+              Re-vote
+            </button>
+          ) : (
+            <button
+              className="primary"
+              disabled={disabled || !v.canReveal}
+              onClick={() => s.send({ type: "reveal", round: v.round })}
+            >
+              <Eye />
+              {v.deadline ? "Revealing…" : "Reveal cards"}
+            </button>
+          )}
+          {v.discussion.state === "ready" && <Discussion s={s} />}
+          <Estimate key={v.round + v.phase} s={s} />
+          <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "summary")}>
+            View summary
           </button>
-          <Queue s={s} />
-          <h2>Participants</h2>
-          {[...v.seats, ...v.spectators].map((p) => (
-            <div className="row" key={p.id}>
-              {p.name}
-              <button
-                aria-label={"Remove " + p.name}
-                disabled={disabled}
-                onClick={async (e) => {
-                  const row = e.currentTarget.parentElement;
-                  const next =
-                    row?.nextElementSibling?.querySelector("button") ??
-                    row?.previousElementSibling?.querySelector("button");
-                  if (!confirm("Remove this participant?")) return;
-                  const result = await s.send({ type: "remove", seat: p.id });
-                  if (result && !result.error)
-                    requestAnimationFrame(() => {
-                      (next?.isConnected ? next : closeButton.current)?.focus();
-                    });
-                }}
-              >
-                Remove
-              </button>
+          <CloseRoom s={s} />
+        </div>
+      </footer>
+      {drawer && (
+        <aside ref={sidebar} aria-label={drawer} tabIndex={-1} className={css.drawer}>
+          <div hidden={drawer !== "Queue"}>
+            <div className="stack">
+              <Queue s={s} />
             </div>
-          ))}
+          </div>
+          {drawer === "Participants" && (
+            <div className="stack">
+              <h2>Participants</h2>
+              {!v.seats.length && !v.spectators.length && <p>No participants yet</p>}
+              {[...v.seats, ...v.spectators].map((p) => (
+                <div className="row" key={p.id}>
+                  {p.name}
+                  <button
+                    aria-label={"Remove " + p.name}
+                    disabled={disabled}
+                    onClick={async (e) => {
+                      const row = e.currentTarget.parentElement;
+                      const next =
+                        row?.nextElementSibling?.querySelector("button") ??
+                        row?.previousElementSibling?.querySelector("button");
+                      if (!confirm("Remove this participant?")) return;
+                      const result = await s.send({ type: "remove", seat: p.id });
+                      if (result && !result.error)
+                        requestAnimationFrame(() => {
+                          (next?.isConnected ? next : participantsButton.current)?.focus();
+                        });
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </aside>
       )}
     </main>

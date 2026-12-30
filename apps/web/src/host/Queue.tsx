@@ -46,7 +46,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
   }
   return (
     <section className="stack">
-      <div className="row">
+      <div className={css.modes}>
         {["Issue", "Paste", "CSV"].map((m) => (
           <button
             key={m}
@@ -171,15 +171,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
 export default function Queue({ s }: { s: Live }) {
   const [open, show] = useState(false);
   const v = s.view;
-  const add = useRef<HTMLButtonElement>(null),
-    selected = useRef<HTMLLIElement>(null);
-  const restore = useRef(false);
-  useEffect(() => {
-    if (!open && restore.current) {
-      add.current?.focus();
-      restore.current = false;
-    }
-  }, [open]);
+  const selected = useRef<HTMLLIElement>(null);
   useEffect(() => {
     selected.current?.scrollIntoView({ block: "nearest" });
   }, [v.active.id, v.queueVersion]);
@@ -188,19 +180,18 @@ export default function Queue({ s }: { s: Live }) {
     <>
       <h2>Issue queue</h2>
       {open ? (
-        <Editor
-          s={s}
-          close={() => {
-            restore.current = true;
-            show(false);
-          }}
-        />
+        <Editor s={s} close={() => show(false)} />
       ) : (
-        <button ref={add} onClick={() => show(true)}>
-          Add issue
-        </button>
+        <>
+          <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "freehand")}>
+            New freehand
+          </button>
+          <button autoFocus onClick={() => show(true)}>
+            Add issue
+          </button>
+        </>
       )}
-      {!v.queue.length && <p>No issues queued yet — voting freehand</p>}
+      {!v.queue.length && <p>No issues in the queue</p>}
       <ol className={css.queue}>
         {v.queue.map((item, i) => (
           <li ref={item.id === v.active.id ? selected : null} key={item.id}>
@@ -227,9 +218,6 @@ export default function Queue({ s }: { s: Live }) {
           </li>
         ))}
       </ol>
-      <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "freehand")}>
-        New freehand
-      </button>
     </>
   );
 }

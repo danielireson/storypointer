@@ -95,7 +95,7 @@ test("host frames each roster and survives WebGL context loss", async ({ page, b
             await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
             await page.screenshot({ path: "tmp/host" + count + (drawer ? "open" : "") + ".png" });
           }
-          if (drawer) await page.getByRole("button", { name: "Close queue" }).click();
+          if (drawer) await page.getByRole("button", { name: "Queue" }).click();
         }
       }
     }

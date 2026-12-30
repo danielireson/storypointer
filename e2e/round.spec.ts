@@ -41,8 +41,16 @@ test("freehand from shared link and manual entry through closure", async ({
   const link = baseURL + "/join?room=" + code;
   if (browserName === "chromium") {
     await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    const issue = host.locator("header .panel");
+    await issue.waitFor();
+    await host.locator("header").evaluate(async (header) => {
+      await Promise.all(header.getAnimations().map((animation) => animation.finished));
+    });
+    const before = await issue.boundingBox();
+    expect(Math.abs(before!.x + before!.width / 2 - 1366 / 2)).toBeLessThan(1);
     await btn(host, "Copy join link").click();
     await expect(btn(host, "Copied")).toBeVisible();
+    expect(await issue.boundingBox()).toEqual(before);
     expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(link);
     await expect(btn(host, "Copy join link")).toBeVisible({ timeout: 6000 });
   }
@@ -63,6 +71,7 @@ test("freehand from shared link and manual entry through closure", async ({
   await btn(b, "Join session").click();
   await btn(a, "Vote 3").click();
   await btn(b, "Vote 8").click();
+  await expect(b).toHaveURL(link);
   await expect(host.getByText("2 / 2 voted")).toBeVisible({ timeout: 15000 });
   await shot(host, "table");
   await shot(a, "hand");
@@ -114,7 +123,7 @@ test("freehand from shared link and manual entry through closure", async ({
     await btn(host, "Save issue").click();
     await btn(host, "Delivery").click();
     await expect(a.getByRole("heading", { name: "Delivery" })).toBeVisible();
-    await btn(host, "Close queue").click();
+    await btn(host, "Queue").click();
     await btn(a, "Vote 5").click();
     await btn(b, "Vote 5").click();
     await expect(host.getByText("2 / 2 voted")).toBeVisible();

@@ -71,7 +71,7 @@ test("keyboard-only estimation and WCAG checks across primary views", async ({
   await press(host, "Two");
   await expect(hand.getByRole("heading", { name: "Two" })).toBeVisible();
   await audit(host, "Queue");
-  await press(host, "Close queue");
+  await press(host, "Queue");
   await press(hand, "Vote 5");
   await press(host, "Reveal cards");
   await expect(button(host, "Accept estimate")).toBeEnabled();

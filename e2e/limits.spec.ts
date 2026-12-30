@@ -23,8 +23,30 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await button(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   await button(host, "Queue").click();
-  await expect(button(host, "Close queue")).toBeFocused();
+  const add = button(host, "Add issue");
+  await expect(button(host, "Queue")).toBeInViewport();
+  await expect(button(host, "Close queue")).toHaveCount(0);
+  const quick = button(host, "New freehand");
+  await expect(quick).toBeFocused();
+  const empty = host.getByText("No issues in the queue", { exact: true });
+  await expect(empty).toBeVisible();
+  const emptyBox = (await empty.boundingBox())!;
+  expect((await add.boundingBox())!.y).toBeLessThan(emptyBox.y);
+  const quickBox = (await quick.boundingBox())!;
+  expect(quickBox.y + quickBox.height).toBeLessThanOrEqual((await add.boundingBox())!.y);
+  const participants = host.getByRole("heading", { name: "Participants", exact: true });
+  await expect(participants).toHaveCount(0);
   await button(host, "Add issue").click();
+  const issue = button(host, "Issue");
+  await expect(issue).toBeVisible();
+  const modeRow = (await issue.locator("..").boundingBox())!;
+  let left = modeRow.x;
+  for (const mode of ["Issue", "Paste", "CSV"]) {
+    const box = (await button(host, mode).boundingBox())!;
+    expect(box.x).toBeCloseTo(left);
+    expect(box.y).toBeCloseTo(modeRow.y);
+    left = box.x + box.width + 8;
+  }
   await button(host, "CSV").click();
   const title = "T".repeat(240);
   const field = host.getByLabel("CSV contents");
@@ -40,6 +62,9 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await expect(field).toBeFocused();
   await field.fill(batch);
   await button(host, "Add 100 issues").click();
+  await expect(empty).toHaveCount(0);
+  await button(host, "98").scrollIntoViewIfNeeded();
+  await expect(button(host, "98")).toBeInViewport();
   await button(host, title).click();
   await expect(button(host, title)).toHaveAttribute("aria-current", "true");
   await host.keyboard.press("Escape");

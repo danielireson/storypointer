@@ -75,7 +75,7 @@ test("players privately flag scope and a minority dependency across reveals", as
       await button(host, "Queue").click();
       await fits(host);
       await shot(host, "results");
-      await button(host, "Close queue").click();
+      await button(host, "Queue").click();
       await button(host, "Re-vote").click();
       await expect(board).toHaveCount(0);
       await Promise.all(hands.map((h) => button(h, "Vote 5").tap()));

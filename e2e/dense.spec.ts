@@ -66,7 +66,7 @@ for (const mode of ["2d", "3d"])
             return hits;
           });
           expect.soft(overlaps, size + " seats").toEqual([]);
-          await button("Close queue").click();
+          await button("Queue").click();
           await button("Re-vote").click();
           await expect(page.getByText("0 / " + size + " voted")).toBeVisible();
         }

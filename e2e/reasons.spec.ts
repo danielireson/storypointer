@@ -81,7 +81,7 @@ test("a delayed receipt cannot contradict published totals at a full table", asy
       ).toBe(true);
       if (process.env.CAPTURE)
         await page.screenshot({ path: "tmp/discussion-" + size + ".png", fullPage: true });
-      await button("Close queue").click();
+      await button("Queue").click();
       if (round === 1) await button("Re-vote").click();
     }
     page.once("dialog", (d) => d.accept());

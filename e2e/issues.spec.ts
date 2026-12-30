@@ -40,7 +40,7 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   host.once("dialog", (d) => d.accept());
   await button(host, "Improve search").click();
   await expect(p.getByRole("heading", { name: "Improve search" })).toBeVisible();
-  await button(host, "Close queue").click();
+  await button(host, "Queue").click();
   await button(p, "Vote 5").click();
   await button(host, "Reveal cards").click();
   await expect(host.getByLabel("Final estimate")).toHaveValue("5");

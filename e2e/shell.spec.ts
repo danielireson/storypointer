@@ -34,6 +34,90 @@ test("serves direct browser routes and WebSocket upgrades", async ({ page, reque
     expect((await request.get(path)).status()).toBe(404);
 });
 
+test("host toolbar keeps branding on the left and link sharing on the right", async ({ page }) => {
+  const brand = page.locator("header .brand");
+  const copy = page.getByRole("button", { name: "Copy join link" });
+  for (const path of ["/join", "/"]) {
+    await page.goto(path);
+    await expect(brand).toHaveText("StorypointerPlanning poker");
+    await expect(brand.locator("svg")).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Create session" }).click();
+  await expect(page).toHaveURL(/host\?room=/);
+  const code = new URL(page.url()).searchParams.get("room")!;
+  await expect(copy).toBeVisible();
+  await expect(brand).toHaveText("StorypointerPlanning poker");
+  await expect(page.locator("header")).not.toContainText(code);
+  await expect(copy.locator("..")).not.toHaveClass(/panel/);
+  const panel = await page.locator("header .panel").boundingBox();
+  expect((await brand.boundingBox())!.x).toBeLessThan(panel!.x);
+  expect((await copy.boundingBox())!.x).toBeGreaterThan(panel!.x + panel!.width);
+  await expect(page.getByRole("button", { name: /QR code|Invite participants/ })).toHaveCount(0);
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "View summary" }).click();
+  await expect(page.getByRole("heading", { name: /Summary/ })).toBeVisible();
+  await expect(page.locator("header .pill")).toHaveCount(0);
+  await expect(brand).toHaveCSS("text-align", "center");
+  await expect(brand).toHaveText("StorypointerPlanning poker");
+});
+
+test("landing panels align and keep extra settings behind More options", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Host a session" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Join a session" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Participant" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByRole("button", { name: "Observer" })).toBeVisible();
+  const date = await page.evaluate(() =>
+    new Date().toLocaleDateString("en-GB", { dateStyle: "medium" }),
+  );
+  await expect(page.getByLabel("Session name")).toHaveValue(date);
+  await expect(page.getByRole("group", { name: "Role" }).locator("legend")).toBeVisible();
+  await expect(page.locator("header")).toHaveCSS("text-align", "center");
+  await expect(page.locator("header .pill")).toHaveCount(0);
+  const preview = page.getByRole("group", { name: "Scale preview" });
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText("?");
+  const more = page.getByText("More options");
+  const password = page.getByLabel("Session password");
+  await expect(page.getByLabel("Estimation scale")).toBeVisible();
+  await expect(password).toBeHidden();
+  const aligned = async () => {
+    const boxes = await page
+      .locator("main .panel")
+      .evaluateAll((panels) =>
+        panels.map((panel) => [
+          panel.getBoundingClientRect().height,
+          panel.querySelector(":scope > button")!.getBoundingClientRect().bottom,
+        ]),
+      );
+    expect(boxes).toHaveLength(2);
+    expect(boxes[0]).toEqual(boxes[1]);
+  };
+  await aligned();
+  await more.click();
+  await expect(password).toBeVisible();
+  await aligned();
+  await page.getByLabel("Reveal votes automatically").check();
+  await more.click();
+  await expect(password).toBeHidden();
+  await more.click();
+  await expect(page.getByLabel("Reveal votes automatically")).toBeChecked();
+  await page.getByLabel("Allow unsure votes").uncheck();
+  await more.click();
+  await expect(preview).not.toContainText("?");
+  await page.getByRole("button", { name: "Create session" }).click();
+  await expect(page.locator("header").getByText(date, { exact: true })).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Close session" }).click();
+  await expect(page.getByText("Session has ended")).toBeVisible();
+  await expect(page.getByRole("button")).toHaveCount(1);
+  await page.getByRole("button", { name: "Back to home" }).click();
+  await expect(page).toHaveURL("/");
+});
+
 test("landing preview deals in a shuffled order, flips together and skips motion when requested", async ({
   page,
 }) => {
@@ -193,5 +277,71 @@ test("custom scale alerts fit on one line on a narrow phone", async ({ page }) =
             el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)),
         ),
     ).toBe(true);
+  }
+});
+
+test("host switches between queue and participants without losing an issue draft", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create session" }).click();
+  const queue = page.getByRole("button", { name: "Queue", exact: true });
+  const people = page.getByRole("button", { name: "Participants", exact: true });
+  const panel = page.getByRole("complementary");
+  await queue.click();
+  await expect(panel).toHaveAccessibleName("Queue");
+  await expect(panel).toHaveCSS("box-shadow", "none");
+  await expect(panel).toHaveCSS("animation-name", "none");
+  await expect(panel.getByText("Participants")).toHaveCount(0);
+  await page.getByRole("button", { name: "Add issue" }).click();
+  const field = page.getByLabel("Title", { exact: true });
+  await field.fill("Unfinished issue");
+  await people.click();
+  await expect(panel).toHaveAccessibleName("Participants");
+  await expect(panel.getByText("No participants yet")).toBeVisible();
+  await expect(field).toBeHidden();
+  await expect(queue).toHaveAttribute("aria-expanded", "false");
+  await expect(people).toHaveAttribute("aria-expanded", "true");
+  await queue.click();
+  await expect(field).toBeVisible();
+  await expect(field).toHaveValue("Unfinished issue");
+  await people.click();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(people).toBeFocused();
+});
+
+test("host footer stays centered when either sidebar opens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create session" }).click();
+  await expect(page.locator("footer .panel")).toBeVisible();
+  for (const width of [320, 768, 1040, 1041, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 720 });
+    const centered = async () => {
+      for (const selector of [
+        "header .panel",
+        "footer",
+        "footer .panel",
+        "footer > [role=status]",
+      ]) {
+        const box = (await page.locator(selector).boundingBox())!;
+        expect(Math.abs(box.x + box.width / 2 - width / 2), selector).toBeLessThan(1);
+      }
+    };
+    await centered();
+    for (const name of ["Queue", "Participants"]) {
+      const toggle = page.getByRole("button", { name, exact: true });
+      await toggle.click();
+      const sidebar = page.getByRole("complementary", { name });
+      await expect(sidebar).toHaveCSS("border-left-width", "0px");
+      await centered();
+      const side = (await sidebar.boundingBox())!;
+      expect(side.y + side.height).toBeLessThanOrEqual(
+        (await page.locator("footer").boundingBox())!.y + 1,
+      );
+      await toggle.click();
+      await centered();
+    }
   }
 });
