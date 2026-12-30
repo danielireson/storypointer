@@ -10,9 +10,9 @@ export default function Hand({ s }: { s: Live }) {
     <main className={"stack " + css.hand}>
       <header className="row">
         <Brand />
-        <b>{self?.name}</b>
-        <span role="status" className="pill">
-          {watching ? "Spectator" : "Player"}
+        <span role="status" className={css.name}>
+          {self?.name}
+          {watching && " · Observer"}
         </span>
       </header>
       <section className={"panel stack " + css.issue}>
@@ -34,7 +34,7 @@ export default function Hand({ s }: { s: Live }) {
       <Status s={s} />
       <Discussion s={s} />
       {v.phase === "summary" ? (
-        <p>Reviewing the summary on the shared table.</p>
+        <p>The host is reviewing the session summary.</p>
       ) : v.result ? (
         <>
           <Results s={s} />
@@ -58,7 +58,7 @@ export default function Hand({ s }: { s: Live }) {
         <>
           {watching ? (
             <section className={css.pick}>
-              <h2>Spectating</h2>
+              <h2>Observing</h2>
               {v.seats.map((p) => (
                 <p key={p.id}>
                   {p.name} · {p.voted ? "Voted" : "Waiting"}
@@ -120,23 +120,31 @@ export default function Hand({ s }: { s: Live }) {
           Reveal cards
         </button>
       )}
-      {v.nextRole && <small role="status">You’ll be a {v.nextRole} next round.</small>}
+      {v.nextRole && (
+        <small role="status">
+          You’ll be {v.nextRole === "spectator" ? "an observer" : "a participant"} next round.
+        </small>
+      )}
       <button
         disabled={!s.online || !!s.pending || v.phase === "summary"}
         onClick={() =>
           s.send({ type: "switch", spectator: v.nextRole ? watching : !watching, round: v.round })
         }
       >
-        {v.nextRole ? "Cancel role change" : watching ? "Play at table" : "Switch to spectator"}
+        {v.nextRole
+          ? "Cancel role change"
+          : watching
+            ? "Switch to participant"
+            : "Switch to observer"}
       </button>
       <button
         disabled={!s.online}
         onClick={() =>
-          confirm("Leave table? This releases your seat across all tabs.") &&
+          confirm("Leave session? This releases your seat across all tabs.") &&
           s.send({ type: "leave" })
         }
       >
-        Leave table
+        Leave session
       </button>
     </main>
   );

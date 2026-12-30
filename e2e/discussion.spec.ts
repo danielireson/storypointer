@@ -44,7 +44,7 @@ test("players privately flag scope and a minority dependency across reveals", as
     for (const scope of [3, 4]) {
       await expect(host.getByText("5 / 5 voted")).toBeVisible();
       await button(host, "Reveal cards").click();
-      await button(host, "Ask the table").click();
+      await button(host, "Ask the team").click();
       await expect(button(host, "Reveal reasons")).toBeDisabled();
       await button(first, "Dependencies").tap();
       await expect(button(first, "Dependencies")).toHaveAttribute("aria-pressed", "true");

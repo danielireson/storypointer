@@ -18,14 +18,12 @@ export function Discussion({ s }: { s: Live }) {
     s.send({ type: "discussion", round, action });
   if (d.state === "unavailable") return null;
   if (d.state === "ready") {
-    const enough = d.eligibleCount >= minimumResponses;
-    return enough ? (
+    if (d.eligibleCount < minimumResponses) return null;
+    return (
       <button disabled={disabled} onClick={() => control("open")}>
         <MessagesSquare />
-        Ask the table
+        Ask the team
       </button>
-    ) : (
-      <small>Ask the table needs {minimumResponses} players</small>
     );
   }
   if (d.state === "published")
@@ -45,7 +43,7 @@ export function Discussion({ s }: { s: Live }) {
   const count = d.count + (d.count === 1 ? " response" : " responses");
   if (role === "host")
     return (
-      <section aria-label="Ask the table" className={"row panel " + css.ask}>
+      <section aria-label="Ask the team" className={"row panel " + css.ask}>
         <div>
           <strong>What should we clarify first?</strong>
           <p role="status">
@@ -70,7 +68,7 @@ export function Discussion({ s }: { s: Live }) {
     );
   const pending = s.pending?.type === "reason";
   return (
-    <section aria-label="Ask the table" className={"panel " + css.choices}>
+    <section aria-label="Ask the team" className={"panel " + css.choices}>
       <h2>What should we clarify first?</h2>
       {!d.eligible ? (
         <p role="status">{count} · Waiting for the host to reveal reasons.</p>

@@ -29,6 +29,9 @@ test("protected custom table validates before entry and resumes without password
   await hand.getByRole("button", { name: "Vote M" }).click();
   await expect(hand.getByRole("button", { name: "Withdraw M" })).toBeVisible();
   await hand.reload();
+  const identity = hand.locator("header").getByRole("status");
+  await expect(identity).toHaveText("Alex");
+  await expect(identity).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(hand.getByRole("button", { name: "Withdraw M" })).toBeVisible();
   for (const p of [host, hand]) {
     expect(p.url()).not.toContain("test-only");
@@ -37,6 +40,7 @@ test("protected custom table validates before entry and resumes without password
   await host.getByRole("button", { name: "Reveal cards" }).click();
   await expect(hand.getByText("100%")).toBeVisible({ timeout: 10000 });
   await expect(hand.getByText("Average")).toHaveCount(0);
+  await expect(host.locator("footer")).not.toContainText("Ask the team");
   await hand.close();
 });
 test("two voters, spectator and host see role changes on a new round", async ({
@@ -59,17 +63,17 @@ test("two voters, spectator and host see role changes on a new round", async ({
       return page;
     }),
   );
-  await expect(c!.getByText("Spectating")).toBeVisible();
+  await expect(c!.getByText("Observing")).toBeVisible();
   await expect(c!.getByRole("button", { name: "Vote 3", exact: true })).toHaveCount(0);
   await expect(b!.getByRole("button", { name: "Vote 3", exact: true })).toBeEnabled();
   await a!.getByRole("button", { name: "Vote 3", exact: true }).click();
   await expect(a!.getByRole("button", { name: "Reveal cards" })).toBeEnabled();
   await expect(c!.getByRole("button", { name: "Reveal cards" })).toHaveCount(0);
   await c!.reload();
-  await expect(c!.getByText("Spectating")).toBeVisible();
+  await expect(c!.getByText("Observing")).toBeVisible();
   await b!.getByRole("button", { name: "Vote 8", exact: true }).click();
-  await c!.getByRole("button", { name: "Play at table" }).click();
-  await expect(c!.getByText(/player next round/)).toBeVisible();
+  await c!.getByRole("button", { name: "Switch to participant" }).click();
+  await expect(c!.getByText(/participant next round/)).toBeVisible();
   await expect(c!.getByText("5.5")).toBeVisible();
   await host.getByRole("button", { name: "Re-vote" }).click();
   await expect(c!.getByRole("button", { name: "Vote 5", exact: true })).toBeEnabled();

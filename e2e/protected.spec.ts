@@ -45,14 +45,14 @@ test("protected release rehearsal from private import to size estimate and closu
   const [a, b, c, d, spectator] = people.map((p) => p.page);
   await a!.reload();
   await expect(btn(a!, "Vote M")).toBeEnabled();
-  await btn(a!, "Switch to spectator").click();
-  await expect(btn(a!, "Play at table")).toBeEnabled();
-  await btn(a!, "Play at table").click();
+  await btn(a!, "Switch to observer").click();
+  await expect(btn(a!, "Switch to participant")).toBeEnabled();
+  await btn(a!, "Switch to participant").click();
   await expect(btn(a!, "Vote S")).toBeEnabled();
   await spectator!.locator("summary").click();
   await expect(spectator!.getByText("<b>literal</b>")).toBeVisible();
   await spectator!.reload();
-  await expect(spectator!.getByText("Spectating")).toBeVisible();
+  await expect(spectator!.getByText("Observing")).toBeVisible();
   host.once("dialog", (dlg) => dlg.accept());
   await btn(host, "Remove Nia").click();
   await expect(d!.getByText("You were removed")).toBeVisible();

@@ -5,6 +5,14 @@
   min-height: 100dvh;
   overflow-wrap: anywhere;
 }
+.name {
+  max-width: 100%;
+  padding: 6px 12px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  font-weight: 650;
+}
 .pick {
   display: flex;
   flex: 1;

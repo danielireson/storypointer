@@ -122,7 +122,7 @@ try {
       })),
     });
     p.once("dialog", (d) => d.accept());
-    await p.getByRole("button", { name: "Leave table" }).click();
+    await p.getByRole("button", { name: "Leave session" }).click();
     await p.getByText("You left the session").waitFor();
     await p.close();
   }

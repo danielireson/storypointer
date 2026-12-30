@@ -37,7 +37,7 @@ test("expiry warnings, accessible fallback and renewed seats share one room dead
       await p.getByLabel("Your name").fill(p === a ? "A" : "B");
       if (p === b) await p.getByRole("button", { name: "Spectator" }).click();
       await p.getByRole("button", { name: "Join table" }).click();
-      await expect(p.getByRole("button", { name: "Leave table" })).toBeEnabled();
+      await expect(p.getByRole("button", { name: "Leave session" })).toBeEnabled();
     }
     await a.getByRole("button", { name: "Vote 3", exact: true }).click();
     await expect(host.getByText("1 / 1 voted")).toBeVisible();

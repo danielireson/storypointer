@@ -56,7 +56,7 @@ test("a delayed receipt cannot contradict published totals at a full table", asy
       );
       await expect(page.getByText(size + " / " + size + " voted")).toBeVisible();
       await button("Reveal cards").click();
-      await button("Ask the table").click();
+      await button("Ask the team").click();
       const labels = ["scope", "dependencies", "risk", "testing", "context"] as const;
       await Promise.all(
         sockets.map((s, i) => send(s, { type: "reason", round, value: labels[i % 5]! })),
