@@ -15,12 +15,14 @@ declare global {
   }
 }
 const interactive = process.env.MEASURE_HEADED === "1";
+const native = interactive || process.env.MEASURE_NATIVE === "1";
+const muted = process.env.MEASURE_MUTED === "1";
 const browser = await chromium.launch({
   headless: !interactive,
   channel:
     process.env.PLAYWRIGHT_CHANNEL ??
     (existsSync("/Applications/Google Chrome.app") ? "chrome" : undefined),
-  args: interactive ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  args: native ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 const { app } = createApp();
 const base = await app.listen({ host: "127.0.0.1", port: 0 });
@@ -28,9 +30,11 @@ const sockets: Socket[] = [];
 const host = await browser.newPage({ viewport: { width: 1366, height: 768 } });
 const button = (name: string) => host.getByRole("button", { name, exact: true });
 async function send(socket: Socket, command: Command, instance?: string): Promise<Reply> {
-  return socket
+  const reply: Reply = await socket
     .timeout(15000)
     .emitWithAck("command", { command, id: crypto.randomUUID(), instance });
+  assert(!reply.error, `${command.type} rejected during measurement (${reply.error})`);
+  return reply;
 }
 async function measure(
   event: string,
@@ -59,7 +63,11 @@ async function measure(
       .slice(1)
       .map((time, i) => time - times[i]!)
       .sort((a, b) => a - b);
+    const stage = document.querySelector<HTMLElement>("[data-scene]");
+    const canvas = stage?.querySelector("canvas");
     return {
+      mode: stage?.dataset.scene,
+      pixelRatio: canvas?.clientWidth ? +(canvas.width / canvas.clientWidth).toFixed(2) : null,
       frames: times.length - 2,
       elapsedMs: Math.round(elapsed),
       worstFrameMs: Math.round(gaps.at(-1)!),
@@ -79,7 +87,8 @@ async function measure(
   );
 }
 try {
-  console.log({ chrome: browser.version(), interactive });
+  console.log({ chrome: browser.version(), interactive, native, muted });
+  if (muted) await host.addInitScript(() => sessionStorage.setItem("storypointer:muted", "true"));
   if (process.env.MEASURE_GL) await host.addInitScript(probeGraphics);
   await host.goto(base);
   await button("Create session").click({ timeout: 120000 });
@@ -139,7 +148,14 @@ try {
     await p.close();
   }
   await host.bringToFront();
-  await host.locator('[data-scene="3d"] canvas').waitFor();
+  const canvas = host.locator('[data-scene="3d"] canvas');
+  await canvas.waitFor({ timeout: 60000 });
+  const renderer = await canvas.evaluate((element: HTMLCanvasElement) => {
+    const gl = element.getContext("webgl2");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "unavailable";
+  });
+  console.log({ renderer });
   if (interactive) {
     console.log("Share the host window if required. Press Enter to run the synthetic rounds.");
     await new Promise<void>((resolve) => process.stdin.once("data", () => resolve()));
