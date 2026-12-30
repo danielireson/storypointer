@@ -23,13 +23,11 @@ test("a cancelled countdown, live motion preference, reload and context loss pre
   const vote = (name: string) => page.getByText(name, { exact: true });
   let instance = "";
   async function send(socket: Socket, command: Command) {
-    const reply: Reply = await socket
-      .timeout(15000)
-      .emitWithAck("command", {
-        id: crypto.randomUUID(),
-        instance: command.type === "join" ? undefined : instance,
-        command,
-      });
+    const reply: Reply = await socket.timeout(15000).emitWithAck("command", {
+      id: crypto.randomUUID(),
+      instance: command.type === "join" ? undefined : instance,
+      command,
+    });
     expect(reply.error).toBeUndefined();
     return reply;
   }
