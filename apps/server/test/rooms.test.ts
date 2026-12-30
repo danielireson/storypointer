@@ -185,3 +185,39 @@ it("limits creation per address", async () => {
   }
   expect((await client().send({ type: "create" })).error).toBe("limited");
 });
+it("accepts the transport boundary and drops oversized packets without reflecting input", async () => {
+  // Socket.IO event prefix 42, acknowledgement number, then the JSON event array.
+  for (const bytes of [65535, 65536, 65537]) {
+    const { socket } = client();
+    const message = { id: randomUUID(), command: { type: "lookup", code: "ABC234" }, extra: "" };
+    const base = Buffer.byteLength("420" + JSON.stringify(["command", message]));
+    message.extra = "x".repeat(bytes - base);
+    const result = await new Promise<unknown>((resolve) => {
+      socket.once("disconnect", () => resolve("disconnected"));
+      socket.emit("command", message, resolve);
+    });
+    expect(result).toEqual(bytes > 65536 ? "disconnected" : { id: null, error: "invalid" });
+  }
+});
+it("does not extend room life on disconnect, resume or a duplicate action", async () => {
+  const { host, a, b, credentials } = await table();
+  const id = randomUUID();
+  await a.send({ type: "pick", round: 1, value: "5" }, id);
+  time = 1499999;
+  await a.send({ type: "pick", round: 1, value: "5" }, id);
+  expect(a.current.warning).toBe(false);
+  host.socket.close();
+  a.socket.close();
+  b.socket.close();
+  await expect.poll(() => server.registry.counts().connections).toBe(0);
+  time = 1500000;
+  const tab = client();
+  await tab.send({ type: "resume", credentials });
+  expect(tab.current.warning).toBe(true);
+  expect(tab.current.expires).toBe(1800000);
+  tab.socket.close();
+  await expect.poll(() => server.registry.counts().connections).toBe(0);
+  time = 1800000;
+  expect((await client().send({ type: "resume", credentials })).error).toBe("ended");
+  expect(server.registry.counts()).toEqual({ rooms: 0, connections: 0 });
+});

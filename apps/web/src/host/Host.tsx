@@ -1,0 +1,156 @@
+import { useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { QrCode, List, RotateCcw, Eye } from "lucide-react";
+import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
+import type { Live } from "../session/useRoom.ts";
+import css from "./host.module.css";
+
+export function position(index: number, count: number) {
+  const angle = ((index + (count > 2 ? 0.5 : 0)) * Math.PI * 2) / count;
+  return { x: Math.cos(angle), y: Math.sin(angle) };
+}
+export default function Host({ s }: { s: Live }) {
+  const v = s.view;
+  const [qr, showQR] = useState<boolean>();
+  const [drawer, toggle] = useState(false);
+  const invite = location.origin + "/join?room=" + v.code;
+  const visible = qr ?? !v.seats.length;
+  const disabled = !s.online || !!s.pending;
+  const seats = v.result
+    ? v.result.votes.map((b) => ({
+        id: b.id,
+        name: b.name,
+        voted: b.value !== null,
+        online: true,
+        value: b.value,
+      }))
+    : v.seats.map((p) => ({ ...p, value: null }));
+  return (
+    <main className={css.host}>
+      <div className={css.stage}>
+        <header className={css.bar}>
+          <div className="panel row">
+            <Brand sub={v.code} />
+            <button
+              aria-label="Show QR code"
+              aria-pressed={visible}
+              onClick={() => showQR(!visible)}
+            >
+              <QrCode />
+            </button>
+            <Copy label="Copy join link" text={invite} />
+          </div>
+          <div className="panel row">
+            <strong>Freehand 1</strong>
+            <Progress s={s} />
+          </div>
+          <button aria-expanded={drawer} onClick={() => toggle(!drawer)}>
+            <List /> Queue
+          </button>
+        </header>
+        <Status s={s} />
+        <div className={css.space}>
+          <div className={css.oval}>
+            <ol aria-label="Table roster" className={css.roster}>
+              {seats.map((seat, i) => {
+                const { x, y } = position(i, seats.length);
+                const cue =
+                  seat.value && seat.value === v.result?.high
+                    ? "High"
+                    : seat.value && seat.value === v.result?.low
+                      ? "Low"
+                      : "";
+                return (
+                  <li key={seat.id}>
+                    <span
+                      className={css.name}
+                      style={{ left: 50 + x * 52 + "%", top: 50 + y * 54 + "%" }}
+                    >
+                      {seat.name}
+                      {!seat.online ? " · Offline" : ""}
+                    </span>
+                    <span
+                      className={
+                        css.card +
+                        " " +
+                        (seat.value ? css.face : seat.voted ? "back" : css.slot) +
+                        " " +
+                        (cue ? css.extreme : "")
+                      }
+                      style={{ left: 50 + x * 32 + "%", top: 50 + y * 30 + "%" }}
+                    >
+                      {seat.value ??
+                        (v.result ? "—" : seat.voted ? <span aria-label="Voted">◆</span> : null)}
+                      {cue && <small>{cue}</small>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+          {visible && (
+            <section className={"panel stack " + css.invite}>
+              <h2>Join table</h2>
+              <QRCodeSVG value={invite} size={174} title="Scan to join" />
+              <strong className="mono">{v.code}</strong>
+            </section>
+          )}
+        </div>
+        <footer className="stack">
+          <Results s={s} />
+          <div className="panel row">
+            {v.result ? (
+              <button
+                className="primary"
+                disabled={disabled}
+                onClick={() => s.send({ type: "revote", round: v.round })}
+              >
+                <RotateCcw />
+                Re-vote
+              </button>
+            ) : (
+              <button
+                className="primary"
+                disabled={disabled || !v.canReveal}
+                onClick={() => s.send({ type: "reveal", round: v.round })}
+              >
+                <Eye />
+                {v.deadline ? "Revealing…" : "Reveal cards"}
+              </button>
+            )}
+            {!v.result && !v.canReveal && !v.deadline && <small>Waiting for a vote</small>}
+            <button
+              disabled={disabled}
+              onClick={() =>
+                confirm("Close room? All history will disappear.") && s.send({ type: "close" })
+              }
+            >
+              Close room
+            </button>
+          </div>
+        </footer>
+      </div>
+      {drawer && (
+        <aside className={"stack " + css.drawer}>
+          <button onClick={() => toggle(false)}>Close queue</button>
+          <h2>Issue queue</h2>
+          <p>No issues queued yet — voting freehand</p>
+          <h2>Participants</h2>
+          {v.seats.map((p) => (
+            <div className="row" key={p.id}>
+              {p.name}
+              <button
+                disabled={disabled}
+                onClick={() =>
+                  confirm("Remove this participant?") && s.send({ type: "remove", seat: p.id })
+                }
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </aside>
+      )}
+    </main>
+  );
+}

@@ -78,7 +78,7 @@ Requires P1 package boundaries. Finish with isolated rooms that can be created, 
 
 - [x] Define Zod 4 schemas for create, public room lookup, join, credential issue, resume, leave, removal and closure. Infer types. Separate private credential replies from reusable view schemas.
 - [x] Specify stable error codes, acknowledgement IDs, room instance, revision, server time, permissions and role-specific snapshots. Permit only safe pre-join metadata. Reject malformed and unexpected fields.
-- [ ] Choose and document input, payload and in-memory rate limits. Test exact boundaries and normal shared-network join bursts. Return actionable errors without reflecting submitted secrets.
+- [x] Choose and document input, payload and in-memory rate limits. Test exact boundaries and normal shared-network join bursts. Return actionable errors without reflecting submitted secrets.
 
 ### B · Room and connection ownership
 
@@ -120,7 +120,7 @@ Requires P2 for socket integration. Pure game tests can start independently. Fin
 - [x] Exercise overlapping commands, duplicate reveal requests and out-of-order client retries. Assert one attempt, one reveal and no stale pick in the next round.
 
 
-**P2–P3 evidence.** Eleven Vitest checks including ephemeral socket clients passed, covering identity, code reuse, rate windows, private projections, retry ordering, cancellation, late swaps and results. Typecheck, lint, build and both Playwright shell tests passed. Moved the test backend away from another project on port 3100. Still verify the exact transport byte cutoff and diagnostics redaction.
+**P2–P3 evidence.** Eleven Vitest checks including ephemeral socket clients passed, covering identity, code reuse, rate windows, private projections, retry ordering, cancellation, late swaps and results. Typecheck, lint, build and both Playwright shell tests passed. Moved the test backend away from another project on port 3100. Transport cutoff verified in P6. Diagnostics audit remains open.
 
 ## P4 — Desktop entry, invitations and mobile joining
 
@@ -128,24 +128,24 @@ Requires P1 and P2. Finish with real guests joining a shared table and restoring
 
 ### A · Browser foundation
 
-- [ ] Set up `entry/`, `host/`, `controller/`, `session/` and `shared/`. Route explicitly to each experience. Keep host code out of the join entry graph.
-- [ ] Implement one session layer per experience. Validate incoming snapshots, ignore superseded revisions, distinguish connection loss from rejection and clear pending state on room replacement.
+- [x] Set up `entry/`, `host/`, `controller/`, `session/` and `shared/`. Route explicitly to each experience. Keep host code out of the join entry graph.
+- [x] Implement one session layer per experience. Validate incoming snapshots, ignore superseded revisions, distinguish connection loss from rejection and clear pending state on room replacement.
 - [ ] Store opaque credentials by room and role in local storage. Handle stale entries and unavailable storage gracefully. No names, tickets, passwords or votes in persistent storage, history state or URLs.
-- [ ] Add local Bricolage Grotesque, Inter and IBM Plex Mono with licence records. Implement shared CSS tokens, focus states, fields, buttons, status messages and accessible dialogs.
+- [x] Add local Bricolage Grotesque, Inter and IBM Plex Mono with licence records. Implement shared CSS tokens, focus states, fields, buttons, status messages and accessible dialogs.
 
 ### B · Create and join
 
-- [ ] Match the desktop entry composition with a lightweight fictional preview, consistent progress, default deck summary and adjacent join form. Make **Create table** one click with no setup required.
-- [ ] Render the empty host with code, toggleable QR and **Copy join link**. Generate links from the browser-facing origin. Provide selectable text when clipboard access fails.
-- [ ] Support manual code, copied link and scanned entry. Preselect the room, display public room and deck details, then collect a display name. Reserve settings and spectator UI for P9–P10.
+- [x] Match the desktop entry composition with a lightweight fictional preview, consistent progress, default deck summary and adjacent join form. Make **Create table** one click with no setup required.
+- [x] Render the empty host with code, toggleable QR and **Copy join link**. Generate links from the browser-facing origin. Provide selectable text when clipboard access fails.
+- [x] Support manual code, copied link and scanned entry. Preselect the room, display public room and deck details, then collect a display name. Reserve settings and spectator UI for P9–P10.
 - [ ] Preserve input after duplicate-name and validation errors. Handle missing room, closed room, retry delay, slow submission and reconnect. Prevent accidental double creation and duplicate seating.
-- [ ] Show real connected players on the host and room identity on each controller. Refresh each role and open a facilitator’s controller in a second tab without replacing host credentials.
+- [x] Show real connected players on the host and room identity on each controller. Refresh each role and open a facilitator’s controller in a second tab without replacing host credentials.
 
 ### C · Entry acceptance
 
-- [ ] Decode the QR in a browser test. Assert its destination matches the copied link and contains no facilitator credential. Join two isolated contexts by different paths.
-- [ ] Check desktop and mobile entry against references, with keyboard, narrow screen, long name, invalid code and clipboard denial. Confirm a cold join downloads no host rendering code.
-- [ ] Practise closure and reopening an invalid link. Provide a fresh-start route and verify stale local credentials are cleared without clearing unrelated rooms.
+- [x] Decode the QR in a browser test. Assert its destination matches the copied link and contains no facilitator credential. Join two isolated contexts by different paths.
+- [x] Check desktop and mobile entry against references, with keyboard, narrow screen, long name, invalid code and clipboard denial. Confirm a cold join downloads no host rendering code.
+- [x] Practise closure and reopening an invalid link. Provide a fresh-start route and verify stale local credentials are cleared without clearing unrelated rooms.
 
 ## P5 — First playable round in accessible HTML
 
@@ -153,23 +153,23 @@ Requires P3 and P4. Finish with a repeatable host and two-controller browser flo
 
 ### A · Shared host layout
 
-- [ ] Define seat positions keyed by seat identity, shared with the future 3D scene. Render a flat felt oval, readable labels, face-down backs, freehand title, progress and accessible roster.
-- [ ] Add the collapsible drawer with the freehand empty state, invitation controls and facilitator actions. Keep controls clear of near seats and available when the drawer is open.
-- [ ] Connect **Reveal cards**, **Re-vote** and confirmed **Close room** to server permissions and phase. Explain unavailable actions. Show connection and host presence changes.
+- [x] Define seat positions keyed by seat identity, shared with the future 3D scene. Render a flat felt oval, readable labels, face-down backs, freehand title, progress and accessible roster.
+- [x] Add the collapsible drawer with the freehand empty state, invitation controls and facilitator actions. Keep controls clear of near seats and available when the drawer is open.
+- [x] Connect **Reveal cards**, **Re-vote** and confirmed **Close room** to server permissions and phase. Explain unavailable actions. Show connection and host presence changes.
 
 ### B · Hand, countdown and results
 
-- [ ] Build the private sage hand with a large selection, complete deck, two-row fan, reachable utility cards and visible room, issue, role and progress. Wrap or scroll at small sizes.
-- [ ] Give immediate tap feedback, keep pending and accepted states distinct, preserve the accepted card after a failed swap and support tap-to-withdraw during voting. Reconcile rapid taps by command ID.
-- [ ] Synchronise countdown displays using the server deadline and time sample. Retain permitted swaps, show waiting status for excluded players and wait for the server result even if local time reaches zero.
-- [ ] Reveal values by seat. Replace the hand with announced results, distribution, abstentions, average, agreement and labelled extremes when applicable. Handle utility-only and solo results.
-- [ ] Re-vote without stale selections or old countdowns. Restore host and player on refresh during voting and after reveal. Close the room across all clients.
+- [x] Build the private sage hand with a large selection, complete deck, two-row fan, reachable utility cards and visible room, issue, role and progress. Wrap or scroll at small sizes.
+- [x] Give immediate tap feedback, keep pending and accepted states distinct, preserve the accepted card after a failed swap and support tap-to-withdraw during voting. Reconcile rapid taps by command ID.
+- [x] Synchronise countdown displays using the server deadline and time sample. Retain permitted swaps, show waiting status for excluded players and wait for the server result even if local time reaches zero.
+- [x] Reveal values by seat. Replace the hand with announced results, distribution, abstentions, average, agreement and labelled extremes when applicable. Handle utility-only and solo results.
+- [x] Re-vote without stale selections or old countdowns. Restore host and player on refresh during voting and after reveal. Close the room across all clients.
 
 ### C · First playable checkpoint
 
-- [ ] Automate the [freehand smoke test](DEPLOYMENT.md#freehand-smoke-test) in Playwright against the production build. Use one host and two isolated controllers. Inspect actual private traffic before and after refresh.
-- [ ] Repeat with the facilitator voting in another tab. Verify the host window and accessible tree contain no private selection. Cover a rejected swap and late join.
-- [ ] Compare the same round on host and controller against the hand, table and reveal references. Record exact local URLs and controls in the README. Keep the HTML layout usable as the permanent fallback.
+- [x] Automate the [freehand smoke test](DEPLOYMENT.md#freehand-smoke-test) in Playwright against the production build. Use one host and two isolated controllers. Inspect actual private traffic before and after refresh.
+- [x] Repeat with the facilitator voting in another tab. Verify the host window and accessible tree contain no private selection. Cover a rejected swap and late join.
+- [x] Compare the same round on host and controller against the hand, table and reveal references. Record exact local URLs and controls in the README. Keep the HTML layout usable as the permanent fallback.
 
 ## P6 — Recovery, removal and expiry
 
@@ -177,15 +177,15 @@ Requires P5. Finish with reliable behaviour through disconnects, identity change
 
 ### A · Presence and recovery
 
-- [ ] Reconnect with bounded backoff, revalidate identity and replace local state with a fresh projection. Disable unavailable actions while offline and prevent obsolete commands firing on resume.
-- [ ] Exercise two facilitator tabs, two tabs for one voter and an independent voter. Verify one tab closing does not disconnect the identity and both controller tabs converge on the last accepted pick.
+- [x] Reconnect with bounded backoff, revalidate identity and replace local state with a fresh projection. Disable unavailable actions while offline and prevent obsolete commands firing on resume.
+- [x] Exercise two facilitator tabs, two tabs for one voter and an independent voter. Verify one tab closing does not disconnect the identity and both controller tabs converge on the last accepted pick.
 - [ ] Test host absence before and during countdown. Preserve voting, block new reveals, finish an existing countdown and restore controls only to the facilitator. Check offline non-voters returning after roster freeze.
 
 ### B · Departure and idle lifecycle
 
 - [ ] Add **Leave table** with a clear all-tabs warning and a facilitator removal control. Distinguish leaving from temporary loss. Verify released names, fresh identities and immutable revealed attempts.
 - [ ] Reset activity only for accepted [deliberate actions](PRODUCT.md#privacy-recovery-and-expiry). Cover creation, joins, departures, votes and facilitator commands now. Extend the tests as roles and reactions land.
-- [ ] Follow the [room expiry rules](PRODUCT.md#privacy-recovery-and-expiry). Show the warning and **Keep room open** on all screens. Clear warnings on activity. Verify expiry even when every participant is offline.
+- [x] Follow the [room expiry rules](PRODUCT.md#privacy-recovery-and-expiry). Show the warning and **Keep room open** on all screens. Clear warnings on activity. Verify expiry even when every participant is offline.
 - [ ] Use a controlled clock to test exact boundaries, late wake-ups, reconnect during warning, duplicate retries, heartbeats and passive viewing. Refuse expired credentials before background cleanup.
 - [ ] Cancel room timers and clear sockets, receipts, history and credentials on final closure or expiry. Explain closure, expiry or restart when known. Provide fresh create and join actions.
 
@@ -194,6 +194,9 @@ Requires P5. Finish with reliable behaviour through disconnects, identity change
 - [ ] Interrupt connections before acknowledgement, during countdown and after reveal. Restore the same seat and latest accepted state. Test a missed reveal without requiring the animation.
 - [ ] Restart a local server with active clients. Reuse a code in a deterministic fixture. Prove neither old credentials nor buffered commands can act in the new room.
 - [ ] Run repeated join, leave, close and expire cycles. Check registry, listeners and scheduled work return to baseline. Inspect reconnect traffic and logs for private content.
+
+
+**P4–P6 checkpoint.** Verified local browser QR decoding, clipboard fallback, manual entry, name retry, payloads, refresh, role separation, failed swap, late join, host loss, countdown, re-vote and closure. Six production Playwright checks and a separate development failed-swap test passed. Inspected the paired 1366 × 768 host and 390 × 844 and 320 × 568 hands with synthetic data. Thirteen Vitest tests passed including idle expiry and the 64 KiB boundary. Remaining checks include interruption during acknowledgement and complete cleanup drills.
 
 ## P7 — Procedural 3D tabletop
 

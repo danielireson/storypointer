@@ -1,0 +1,87 @@
+import type { Live } from "../session/useRoom.ts";
+import { Brand, Progress, Results, Status } from "../shared/ui.tsx";
+import css from "./hand.module.css";
+export default function Hand({ s }: { s: Live }) {
+  const v = s.view;
+  const self = v.seats.find((p) => p.id === v.self);
+  return (
+    <main className={"stack " + css.hand}>
+      <header className="row">
+        <Brand sub={v.code} />
+        <b>{self?.name}</b>
+        <span className="pill">Player</span>
+      </header>
+      <section className="panel stack">
+        <Progress s={s} />
+        <h2>Freehand 1</h2>
+      </section>
+      <Status s={s} />
+      {v.result ? (
+        <>
+          <Results s={s} />
+          <ul className="stack">
+            {v.result.votes.map((b) => (
+              <li key={b.id} className="row">
+                {b.name}
+                <strong>{b.value ?? "Abstained"}</strong>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <section className={css.pick}>
+            <b>Your secret pick</b>
+            {v.pick !== null ? (
+              <strong>{v.pick}</strong>
+            ) : (
+              <h2>{v.canVote ? "Pick a card" : "You can vote next round"}</h2>
+            )}
+            <span role="status">
+              {s.pending?.type === "pick"
+                ? "Sending " + s.pending.value + "…"
+                : s.pending?.type === "withdraw"
+                  ? "Withdrawing…"
+                  : v.pick
+                    ? "Locked in · Tap another to swap"
+                    : "Only you can see your pick"}
+            </span>
+          </section>
+          {v.canVote && (
+            <section className={css.deck} aria-label="Your cards">
+              {v.deck.map((value) => {
+                const chosen = v.pick === value;
+                return (
+                  <button
+                    key={value}
+                    aria-pressed={chosen}
+                    aria-label={(chosen && !v.deadline ? "Withdraw " : "Vote ") + value}
+                    disabled={!s.online || !!s.pending || (chosen && !!v.deadline)}
+                    onClick={() =>
+                      s.send(
+                        chosen
+                          ? { type: "withdraw", round: v.round }
+                          : { type: "pick", round: v.round, value },
+                      )
+                    }
+                  >
+                    {value}
+                  </button>
+                );
+              })}
+            </section>
+          )}
+        </>
+      )}
+      <button
+        disabled={!s.online}
+        onClick={() =>
+          confirm("Leave table? This releases your seat across all tabs.") &&
+          s.send({ type: "leave" })
+        }
+      >
+        Leave table
+      </button>
+    </main>
+  );
+}

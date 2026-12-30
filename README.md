@@ -27,7 +27,13 @@ E2E_DEV=1 pnpm test:e2e
 
 Use `pnpm format` to apply formatting. Playwright uses installed Google Chrome on macOS when available. Otherwise install Chromium with `pnpm exec playwright install chromium` on a supported system or set `PLAYWRIGHT_CHANNEL`. Set `E2E_URL` to test an already running local build.
 
-Use the [freehand smoke test](docs/DEPLOYMENT.md#freehand-smoke-test) for the first playable build. The [full release checks](docs/DEPLOYMENT.md#smoke-test) also cover issues, agreed estimates and summary export.
+## Play locally
+
+Open http://127.0.0.1:5187/ and choose **Create table**. Share only the host window. Use **Copy join link** or open http://127.0.0.1:5187/join and enter the code. Use separate browser profiles for different players. A second tab in the host profile can be the facilitator’s private controller.
+
+Choose 3 and 8, then **Reveal cards**. Expect 5.5 average and 50% agreement. Choose **Re-vote**, select a card and reload to restore the same seat. Tap the selected card to withdraw before countdown. **Close room** ends the room for everyone. Restarting Fastify clears all rooms.
+
+Use the [freehand smoke test](docs/DEPLOYMENT.md#freehand-smoke-test) to repeat these checks. The [full release checks](docs/DEPLOYMENT.md#smoke-test) also cover issues, agreed estimates and summary export.
 
 ## Guides
 

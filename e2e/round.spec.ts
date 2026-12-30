@@ -1,0 +1,242 @@
+import { expect, test, type Page } from "@playwright/test";
+import { createRequire } from "node:module";
+const jsQR: typeof import("jsqr").default = createRequire(import.meta.url)("jsqr");
+import { PNG } from "pngjs";
+import type { View } from "../packages/contracts/src/index.ts";
+const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+async function shot(page: Page, name: string) {
+  if (process.env.CAPTURE) await page.screenshot({ path: "tmp/" + name + ".png", fullPage: true });
+}
+function listen(page: Page) {
+  const views: View[] = [];
+  page.on("websocket", (ws) =>
+    ws.on("framereceived", ({ payload }) => {
+      if (typeof payload === "string" && payload.startsWith('42["view",'))
+        views.push(JSON.parse(payload.slice(2))[1]);
+    }),
+  );
+  return views;
+}
+test("freehand from scanned and manual entry through closure", async ({
+  browser,
+  page: host,
+  baseURL,
+}) => {
+  test.setTimeout(60000);
+  await host.setViewportSize({ width: 1366, height: 768 });
+  const a = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const b = await browser.newPage({ viewport: { width: 320, height: 568 } });
+  const shared = listen(host),
+    alice = listen(a),
+    bob = listen(b);
+  const requests: string[] = [];
+  a.on("request", (request) => requests.push(request.url()));
+  await host.goto("/");
+  await expect(btn(host, "Create table")).toBeEnabled();
+  await shot(host, "desktop");
+  await btn(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const code = new URL(host.url()).searchParams.get("room")!;
+  const qr = PNG.sync.read(await host.locator("svg:has(title)").first().screenshot());
+  const link = jsQR(new Uint8ClampedArray(qr.data), qr.width, qr.height)?.data;
+  expect(link).toBe(baseURL + "/join?room=" + code);
+  await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await btn(host, "Copy join link").click();
+  expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(link);
+  await a.goto(link!);
+  await expect(a.getByLabel("Room code")).toHaveValue(code);
+  await expect(btn(a, "Join table")).toBeEnabled();
+  await shot(a, "join");
+  await a.getByLabel("Your name").fill("Alice");
+  await a.getByLabel("Your name").press("Enter");
+  await expect(btn(a, "Vote 3")).toBeEnabled();
+  await b.goto("/");
+  await b.getByLabel("Room code").fill(code);
+  await b.getByLabel("Your name").fill("alice");
+  await btn(b, "Join table").click();
+  await expect(b.getByRole("alert")).toContainText("already seated");
+  await expect(b.getByLabel("Your name")).toHaveValue("alice");
+  await b.getByLabel("Your name").fill("Bob");
+  await btn(b, "Join table").click();
+  await btn(a, "Vote 3").click();
+  await btn(b, "Vote 8").click();
+  await expect(host.getByText("2 / 2 voted")).toBeVisible();
+  await shot(host, "table");
+  await shot(a, "hand");
+  await shot(b, "narrow");
+  await a.reload();
+  await expect(btn(a, "Withdraw 3")).toHaveAttribute("aria-pressed", "true");
+  await host.reload();
+  await expect(btn(host, "Reveal cards")).toBeEnabled();
+  for (const [views, own] of [
+    [shared, null],
+    [alice, "3"],
+    [bob, "8"],
+  ] as const) {
+    expect(views.length).toBeGreaterThan(0);
+    for (const v of views) {
+      expect(v.pick === null || v.pick === own).toBe(true);
+      expect(v.result).toBeNull();
+      expect(v.seats.every((p) => !("pick" in p))).toBe(true);
+    }
+  }
+  expect(requests.filter((u) => /Host-|three|table3d/.test(u))).toEqual([]);
+  await btn(host, "Reveal cards").click();
+  for (const p of [host, a, b]) {
+    await expect(p.getByText("5.5", { exact: true })).toBeVisible();
+    await expect(p.getByText("50%", { exact: true })).toBeVisible();
+  }
+  await shot(host, "revealed");
+  await btn(host, "Re-vote").click();
+  await btn(a, "Vote 5").click();
+  await expect(btn(a, "Withdraw 5")).toBeVisible();
+  await a.reload();
+  await btn(a, "Withdraw 5").click();
+  await expect(btn(host, "Reveal cards")).toBeDisabled();
+  await btn(a, "Vote 8").click();
+  await btn(host, "Reveal cards").click();
+  await expect(host.getByText(/Abstained: Bob/)).toBeVisible();
+  host.once("dialog", (d) => d.accept());
+  await btn(host, "Close room").click();
+  for (const p of [host, a, b]) {
+    await expect(p.getByText("This room has ended")).toBeVisible();
+    expect(
+      await p.evaluate(() =>
+        Object.keys(localStorage).filter((k) => k.startsWith("storypointer:")),
+      ),
+    ).toEqual([]);
+  }
+  await a.goto(link!);
+  await expect(a.getByRole("alert")).toContainText("unavailable");
+  await a.close();
+  await b.close();
+});
+test("host and controller in the same browser stay separate", async ({ page: host, context }) => {
+  await host.goto("/");
+  await btn(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const hand = await context.newPage();
+  await hand.goto(host.url().replace("/host?", "/join?"));
+  await hand.getByLabel("Your name").fill("Facilitator");
+  await btn(hand, "Join table").click();
+  await btn(hand, "Vote 89").click();
+  await expect(btn(host, "Reveal cards")).toBeEnabled();
+  await host.reload();
+  await expect(btn(host, "Reveal cards")).toBeEnabled();
+  expect(await host.locator("body").ariaSnapshot()).not.toMatch(/\b89\b/);
+  await hand.reload();
+  await expect(btn(hand, "Withdraw 89")).toBeEnabled();
+});
+test("guest retry, clipboard fallback and narrow keyboard entry", async ({
+  page: host,
+  browser,
+}) => {
+  await host.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined }),
+  );
+  await host.goto("/");
+  await btn(host, "Create table").click();
+  await btn(host, "Copy join link").click();
+  const link = await host.getByRole("textbox", { name: "Copy join link" }).inputValue();
+  const hand = await browser.newPage({ viewport: { width: 320, height: 568 } });
+  await hand.goto("/join");
+  await hand.getByLabel("Room code").fill("X");
+  await hand.getByLabel("Your name").fill("M".repeat(40));
+  await btn(hand, "Join table").click();
+  await expect(hand.getByRole("alert")).toBeVisible();
+  await hand.getByLabel("Room code").fill(new URL(link).searchParams.get("room")!);
+  await hand.getByLabel("Your name").press("Enter");
+  await expect(btn(hand, "Vote 3")).toBeEnabled();
+  expect(await hand.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+  await hand.close();
+});
+test("shared tabs, offline host and a late player recover the authoritative result", async ({
+  page: host,
+  browser,
+  context,
+}) => {
+  test.setTimeout(50000);
+  await host.goto("/");
+  await btn(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const url = host.url(),
+    link = url.replace("/host?", "/join?");
+  const second = await context.newPage();
+  await second.goto(url);
+  await expect(btn(second, "Reveal cards")).toBeVisible();
+  const alice = await browser.newContext();
+  const hand = await alice.newPage();
+  await hand.goto(link);
+  await hand.getByLabel("Your name").fill("Alice");
+  await btn(hand, "Join table").click();
+  await btn(hand, "Vote 3").click();
+  await expect(btn(hand, "Withdraw 3")).toBeVisible();
+  const other = await alice.newPage();
+  await other.goto(link);
+  await btn(other, "Vote 5").click();
+  await expect(btn(hand, "Withdraw 5")).toBeVisible();
+  await host.close();
+  await other.close();
+  await expect(btn(second, "Reveal cards")).toBeEnabled();
+  await second.close();
+  await expect(hand.getByText("Waiting for the host to return")).toBeVisible();
+  await btn(hand, "Vote 8").click();
+  const back = await context.newPage();
+  await back.goto(url);
+  const bob = await browser.newPage();
+  await bob.goto(link);
+  await bob.getByLabel("Your name").fill("Bob");
+  await expect(btn(bob, "Join table")).toBeEnabled();
+  await btn(back, "Reveal cards").click();
+  await expect(btn(back, "Revealing…")).toBeVisible();
+  await back.close();
+  await btn(bob, "Join table").click();
+  await expect(bob.getByText("You can vote next round")).toBeVisible();
+  await hand.close();
+  await expect(bob.getByText("100%")).toBeVisible();
+  const recovered = await alice.newPage();
+  await recovered.goto(link);
+  await expect(recovered.getByText("100%")).toBeVisible();
+  const returned = await context.newPage();
+  await returned.goto(url);
+  await btn(returned, "Re-vote").click();
+  await expect(btn(bob, "Vote 3")).toBeEnabled();
+  await expect(btn(recovered, "Vote 3")).toBeEnabled();
+  await alice.close();
+  await bob.close();
+});
+test("failed swap retains accepted card and a transport break restores it", async ({
+  page: host,
+  browser,
+}) => {
+  const hand = await browser.newPage();
+  let drop = () => {};
+  await hand.routeWebSocket("**/socket.io/**", (ws) => {
+    const remote = ws.connectToServer();
+    drop = () => void remote.close();
+    ws.onMessage((data) => {
+      if (
+        typeof data === "string" &&
+        data.includes('"type":"pick"') &&
+        data.includes('"value":"8"')
+      ) {
+        remote.send(data.replace('"value":"8"', '"value":"bad"'));
+      } else remote.send(data);
+    });
+  });
+  await host.goto("/");
+  await btn(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  await hand.goto(host.url().replace("/host?", "/join?"));
+  await hand.getByLabel("Your name").fill("Alice");
+  await btn(hand, "Join table").click();
+  await btn(hand, "Vote 3").click();
+  await btn(hand, "Vote 8").click();
+  await expect(hand.getByText("Check your room code and details.")).toBeVisible();
+  await expect(btn(hand, "Withdraw 3")).toHaveAttribute("aria-pressed", "true");
+  drop();
+  await expect(host.getByText(/Alice · Offline/)).toBeVisible();
+  await expect(host.getByText("Alice", { exact: true })).toBeVisible({ timeout: 10000 });
+  await expect(btn(hand, "Withdraw 3")).toBeEnabled();
+  await hand.close();
+});

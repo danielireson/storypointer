@@ -1,0 +1,128 @@
+.entry,
+.join {
+  max-width: 1040px;
+  margin: auto;
+  padding: 24px;
+  display: grid;
+  gap: 28px;
+}
+.join {
+  max-width: 480px;
+  padding: 16px;
+}
+.hero {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 16px;
+}
+.hero h1 {
+  font-size: clamp(31px, 4vw, 46px);
+  letter-spacing: -0.04em;
+}
+.hero p {
+  max-width: 530px;
+  margin: 12px auto;
+}
+.preview {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 52px 0 40px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  background: radial-gradient(ellipse, #f8f7f3, white 70%);
+}
+.felt {
+  position: relative;
+  width: 58%;
+  aspect-ratio: 2.7;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #e6f0e6, var(--felt));
+  border: 13px solid var(--oak);
+  box-shadow:
+    0 6px #c4ac91,
+    0 16px 20px #30261920;
+}
+.seat {
+  position: absolute;
+  transform: translate(-50%, -62%);
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+.seat span {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.seat i {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset -3px -4px 6px #0002;
+  position: relative;
+}
+.seat i:before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 6px;
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle at 35% 30%, #d49c73, #724b32);
+  border-radius: 50%;
+}
+.forms {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+}
+.forms > *,
+.join form {
+  padding: 24px;
+  gap: 16px;
+  justify-content: space-between;
+}
+.deck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  background: var(--felt);
+  padding: 12px;
+  border-radius: 10px;
+}
+.deck b {
+  background: white;
+  border-radius: 5px;
+  padding: 8px;
+  box-shadow: var(--shadow);
+}
+.entry footer,
+.join footer {
+  text-align: center;
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  .forms {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .preview {
+    display: none;
+  }
+  .entry {
+    padding: 16px;
+  }
+  .hero h1 {
+    font-size: 28px;
+  }
+  .entry header :global(.pill) {
+    font-size: 11px;
+  }
+}

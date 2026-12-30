@@ -1,0 +1,118 @@
+.host {
+  display: flex;
+  height: 100dvh;
+}
+.stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  z-index: 2;
+}
+.bar :global(.panel),
+.stage footer :global(.panel) {
+  padding: 8px 12px;
+}
+.stage footer {
+  align-items: center;
+  z-index: 1;
+}
+.space {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  container-type: size;
+}
+.oval {
+  width: min(77cqw, 145cqh);
+  aspect-ratio: 2;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #e2efe5, var(--felt));
+  box-shadow:
+    0 8px #c5ad94,
+    0 20px 32px #482f141c,
+    inset 0 2px 5px #09241725;
+  border: clamp(10px, 2cqw, 30px) solid var(--oak);
+  position: relative;
+}
+.roster {
+  list-style: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  outline: 1px solid #59866966;
+  outline-offset: -12px;
+}
+.name,
+.card {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-shadow: var(--shadow);
+  font-weight: 650;
+}
+.name {
+  background: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  max-width: 150px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.card {
+  width: clamp(38px, 5cqw, 74px);
+  aspect-ratio: 0.72;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font: 700 clamp(19px, 2.4cqw, 34px) var(--display);
+}
+.slot {
+  border: 2px dashed #54765d55;
+  box-shadow: none;
+}
+.face {
+  background: white;
+}
+.extreme {
+  outline: 4px solid #d97706;
+}
+.card small {
+  position: absolute;
+  top: 105%;
+  font: 650 13px "Inter Variable";
+  color: var(--ink);
+}
+.invite {
+  position: absolute;
+  align-items: center;
+}
+.invite strong {
+  font-size: 24px;
+  letter-spacing: 0.09em;
+}
+.drawer {
+  padding: 20px;
+  width: 320px;
+  box-shadow: var(--shadow);
+  background: white;
+  overflow: auto;
+}
+@media (max-width: 1040px) {
+  .drawer {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 5;
+  }
+}

@@ -18,3 +18,4 @@
 **/.env*
 **/*.test.*
 tmp
+!apps/web/public/fonts/*-LICENSE.txt
