@@ -40,13 +40,15 @@ export function figures(shadow: (x: number, z: number, k: number) => void, lite:
     20,
   );
   const batches = [sphere, rounded, cap];
+  const color = new Color();
   for (const mesh of batches) {
+    // Compile the same vertex-colour variant even in an empty room.
+    mesh.setColorAt(0, color);
     mesh.count = 0;
     mesh.frustumCulled = false;
     mesh.castShadow = true;
     root.add(mesh);
   }
-  const color = new Color();
   const model = new Object3D(),
     part = new Object3D();
   const head = new Object3D();

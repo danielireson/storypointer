@@ -12,6 +12,7 @@ import {
   PerspectiveCamera,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { Prepare, type Quality } from "./Prepare.tsx";
 import { contacts } from "./shadows.ts";
 import { Surface } from "./Surface.tsx";
 import { cardPrint, sheen, imprint } from "./materials.ts";
@@ -26,7 +27,7 @@ type Props = PublicFrame & {
   high: string | null;
   low: string | null;
   onFailure: () => void;
-  onReady: () => void;
+  onReady: (ready: boolean) => void;
 };
 function cardResources() {
   const map = cardPrint(),
@@ -45,17 +46,7 @@ function cardResources() {
     green: new MeshLambertMaterial({ map, emissiveMap: glint, emissive: "#a8997c" }),
   };
 }
-function Ensemble({
-  frame,
-  reduced,
-  lite,
-  slow,
-}: {
-  frame: Props;
-  reduced: boolean;
-  lite: boolean;
-  slow: boolean;
-}) {
+function Ensemble({ frame, reduced, lite }: { frame: Props; reduced: boolean; lite: boolean }) {
   const pulse = useRef<Mesh<RingGeometry, MeshBasicMaterial>>(null);
   const shadows = useMemo(contacts, []);
   const cast = useMemo(() => figures(shadows.hand, lite), [shadows, lite]);
@@ -176,12 +167,6 @@ function Ensemble({
     cast.finish();
     shadows.finish();
     const moving = mark.moving || director.active(now) || pose.moving || agreement.moving || resize;
-    // Use a single sample during a slow deal. Spend more pixels on the
-    // final frame that stays visible for the whole discussion.
-    if (slow) {
-      const ratio = moving ? 0.7 : 1.35;
-      if (gl.getPixelRatio() !== ratio) gl.setPixelRatio(ratio);
-    }
     if (moving) invalidate();
   });
   return (
@@ -208,47 +193,48 @@ function Ensemble({
     </>
   );
 }
-function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () => void }) {
+function Stage(
+  props: Props & {
+    start: number;
+    lite: boolean;
+    quality: Quality;
+    setQuality: (level: Quality) => void;
+  },
+) {
   const { gl } = useThree();
   const { seats, onFailure, onReady } = props;
+  const preparing = props.quality === "starting";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Measure work inside a demand frame, excluding idle time between draws.
   // A busy WebGL driver can block the main thread and delay socket events.
   const stalled = useRef(-Infinity);
   useFrame(() => {
-    if (document.hidden) return;
+    if (preparing || document.hidden) return;
     const start = performance.now();
     queueMicrotask(() => {
       if (document.hidden || !gl.domElement.isConnected) return;
       const end = performance.now();
       const cost = end - start;
-      if (!props.slow) {
-        if (cost > 150) props.reduceQuality();
+      if (props.quality !== "slow") {
+        if (cost > 150) props.setQuality("slow");
       } else if (cost > 1000 && seats.length) {
         if (cost > 3000 || end - stalled.current < 30000) onFailure();
         stalled.current = end;
       }
     });
   });
-  // Also catch delayed presentation at startup. Keep text at native resolution.
-  useEffect(() => {
-    if (props.lite) return;
-    const start = performance.now();
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        if (performance.now() - start > 150) props.reduceQuality();
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [props.lite, props.reduceQuality]);
   useEffect(() => {
     const canvas = gl.domElement;
     canvas.addEventListener("webglcontextlost", onFailure);
-    onReady();
-    return () => canvas.removeEventListener("webglcontextlost", onFailure);
-  }, [gl, onReady, onFailure]);
+    if (!preparing) onReady(true);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", onFailure);
+      if (!preparing) onReady(false);
+    };
+  }, [gl, onReady, onFailure, preparing]);
   return (
     <>
+      {preparing && <Prepare start={props.start} setQuality={props.setQuality} fail={onFailure} />}
       <hemisphereLight intensity={1.48} color="#fffdf8" groundColor="#ffe3c9" />
       <directionalLight
         position={[-5, 9, 4]}
@@ -264,13 +250,13 @@ function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () 
       />
       <directionalLight position={[3, 4, -6]} intensity={0.67} color="#e8f5ff" />
       <Surface lite={props.lite} />
-      <Ensemble frame={props} reduced={reduced} lite={props.lite} slow={props.slow} />
+      <Ensemble frame={props} reduced={reduced || preparing} lite={props.lite} />
     </>
   );
 }
 function Scene(props: Props) {
-  const [slow, setSlow] = useState(false);
-  const reduceQuality = useMemo(() => () => setSlow(true), []);
+  const [start] = useState(() => performance.now());
+  const [quality, setQuality] = useState<Quality>("starting");
   const [motion] = useState(() => matchMedia("(prefers-reduced-motion: reduce)"));
   const [reduced, reduce] = useState(motion.matches);
   useEffect(() => {
@@ -278,17 +264,17 @@ function Scene(props: Props) {
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
   }, [motion]);
-  const lite = slow || props.seats.length > 10 || reduced;
+  const lite = quality !== "full" || props.seats.length > 10 || reduced;
   return (
     <Canvas
       aria-hidden="true"
       resize={{ debounce: 0 }}
       frameloop="demand"
       shadows={lite ? false : "percentage"}
-      dpr={slow ? 0.7 : lite ? 1.25 : 1.5}
+      dpr={quality !== "full" ? 1 : lite ? 1.25 : 1.5}
       gl={{ alpha: true, antialias: false }}
     >
-      <Stage {...props} lite={lite} slow={slow} reduceQuality={reduceQuality} />
+      <Stage {...props} start={start} lite={lite} quality={quality} setQuality={setQuality} />
     </Canvas>
   );
 }

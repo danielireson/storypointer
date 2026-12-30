@@ -62,7 +62,7 @@ export default function Host({ s }: { s: Live }) {
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const fail = useCallback(() => setFailed(true), []);
-  const loaded = useCallback(() => setReady(true), []);
+
   const [drawer, toggle] = useState<"Queue" | "Participants" | null>(null);
   const queueButton = useRef<HTMLButtonElement>(null);
   const participantsButton = useRef<HTMLButtonElement>(null);
@@ -193,7 +193,7 @@ export default function Host({ s }: { s: Live }) {
       <div className={css.stage} inert={narrow && !!drawer}>
         <div data-scene={active ? "3d" : compact ? "compact" : "2d"} className={css.space}>
           {renderScene && (
-            <div className={css.canvas}>
+            <div className={css.canvas} data-canvas>
               <Boundary fail={fail}>
                 <Suspense fallback={null}>
                   <Scene
@@ -209,7 +209,7 @@ export default function Host({ s }: { s: Live }) {
                     revealed={!!v.result}
                     round={v.round}
                     onFailure={fail}
-                    onReady={loaded}
+                    onReady={setReady}
                   />
                 </Suspense>
               </Boundary>

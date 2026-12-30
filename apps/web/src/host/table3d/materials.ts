@@ -6,7 +6,7 @@ function texture(width: number, height: number, paint: (ctx: CanvasRenderingCont
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  paint(canvas.getContext("2d")!);
+  paint(canvas.getContext("2d", { willReadFrequently: true })!);
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
   return map;
