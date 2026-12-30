@@ -115,7 +115,10 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
   await page.locator("aside li button").filter({ hasText: "First" }).first().click();
   await expect(hand.getByText("Accepted · 5")).toBeVisible();
   await button(mirror, "View summary").click();
-  await expect(mirror.getByText("First", { exact: true })).toBeVisible();
-  await expect(mirror.getByText(/2 reveals/)).toBeVisible();
+  const first = mirror
+    .locator("summary")
+    .filter({ has: mirror.getByText("First", { exact: true }) });
+  await expect(first).toBeVisible();
+  await expect(first).toContainText("2 reveals");
   await hand.close();
 });
