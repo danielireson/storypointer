@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { io, type Socket } from "socket.io-client";
 import { reply, snapshot, type Command, type View } from "@storypointer/contracts";
 import { createApp } from "../src/app.ts";
@@ -220,4 +220,48 @@ it("does not extend room life on disconnect, resume or a duplicate action", asyn
   time = 1800000;
   expect((await client().send({ type: "resume", credentials })).error).toBe("ended");
   expect(server.registry.counts()).toEqual({ rooms: 0, connections: 0 });
+});
+it("releases live ownership across repeated terminal transitions", async () => {
+  for (let iteration = 0; iteration < 10; iteration++) {
+    const host = client();
+    const ticket = (await host.send({ type: "create" })).credentials!;
+    const guest = client();
+    await guest.send({ type: "join", code: ticket.code, name: "Guest" });
+    await guest.send({ type: "pick", value: "21", round: 1 });
+    await host.send({ type: "reveal", round: 1 });
+    if (iteration % 2 === 0) {
+      await guest.send({ type: "leave" });
+      await host.send({ type: "close" });
+    } else {
+      time += 1800000;
+      expect((await host.send({ type: "keep" })).error).toBe("ended");
+    }
+    expect(server.registry.counts()).toEqual({ rooms: 0, connections: 0 });
+    expect((await guest.send({ type: "resume", credentials: ticket })).error).toBe("ended");
+    guest.socket.close();
+    host.socket.close();
+  }
+});
+it("never includes raw user data in transport errors or diagnostics", async () => {
+  const logs = [
+    vi.spyOn(server.app.log, "info"),
+    vi.spyOn(server.app.log, "warn"),
+    vi.spyOn(server.app.log, "error"),
+  ];
+  const { a, credentials } = await table();
+  const rejected = await a.socket.emitWithAck("command", {
+    id: randomUUID(),
+    command: {
+      type: "join",
+      code: credentials.code,
+      name: "Sensitive test marker",
+      token: credentials.token,
+    },
+  });
+  expect(rejected).toEqual({ id: null, error: "invalid" });
+  for (const log of logs) {
+    expect(log.mock.calls).toHaveLength(0);
+    log.mockRestore();
+  }
+  expect(Object.keys(server.registry.counts()).sort()).toEqual(["connections", "rooms"]);
 });

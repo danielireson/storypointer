@@ -92,7 +92,7 @@ Requires P1 package boundaries. Finish with isolated rooms that can be created, 
 
 - [x] Start a real ephemeral server with isolated clients in Vitest. Provide reusable create, join, disconnect, resume, event capture and teardown helpers with deterministic time.
 - [x] Verify one host, two players, a duplicate tab and a separate room. Assert that a player cannot remove another participant or close a room. Check wrong-room credentials fail.
-- [ ] Inspect success, error and reconnect payloads for leaked credentials. Check logs and test failure output use redacted synthetic data. Confirm closed rooms release listeners and registry entries.
+- [x] Inspect success, error and reconnect payloads for leaked credentials. Check logs and test failure output use redacted synthetic data. Confirm closed rooms release listeners and registry entries.
 
 ## P3 — Authoritative freehand rounds
 
@@ -120,7 +120,7 @@ Requires P2 for socket integration. Pure game tests can start independently. Fin
 - [x] Exercise overlapping commands, duplicate reveal requests and out-of-order client retries. Assert one attempt, one reveal and no stale pick in the next round.
 
 
-**P2–P3 evidence.** Eleven Vitest checks including ephemeral socket clients passed, covering identity, code reuse, rate windows, private projections, retry ordering, cancellation, late swaps and results. Typecheck, lint, build and both Playwright shell tests passed. Moved the test backend away from another project on port 3100. Transport cutoff verified in P6. Diagnostics audit remains open.
+**P2–P3 evidence.** Eleven Vitest checks including ephemeral socket clients passed, covering identity, code reuse, rate windows, private projections, retry ordering, cancellation, late swaps and results. Typecheck, lint, build and both Playwright shell tests passed. Moved the test backend away from another project on port 3100. Transport cutoff verified in P6. Checked silent Fastify request logging and rejected payloads. Full operational audit remains under P17.
 
 ## P4 — Desktop entry, invitations and mobile joining
 
@@ -179,24 +179,24 @@ Requires P5. Finish with reliable behaviour through disconnects, identity change
 
 - [x] Reconnect with bounded backoff, revalidate identity and replace local state with a fresh projection. Disable unavailable actions while offline and prevent obsolete commands firing on resume.
 - [x] Exercise two facilitator tabs, two tabs for one voter and an independent voter. Verify one tab closing does not disconnect the identity and both controller tabs converge on the last accepted pick.
-- [ ] Test host absence before and during countdown. Preserve voting, block new reveals, finish an existing countdown and restore controls only to the facilitator. Check offline non-voters returning after roster freeze.
+- [x] Test host absence before and during countdown. Preserve voting, block new reveals, finish an existing countdown and restore controls only to the facilitator. Check offline non-voters returning after roster freeze.
 
 ### B · Departure and idle lifecycle
 
-- [ ] Add **Leave table** with a clear all-tabs warning and a facilitator removal control. Distinguish leaving from temporary loss. Verify released names, fresh identities and immutable revealed attempts.
+- [x] Add **Leave table** with a clear all-tabs warning and a facilitator removal control. Distinguish leaving from temporary loss. Verify released names, fresh identities and immutable revealed attempts.
 - [ ] Reset activity only for accepted [deliberate actions](PRODUCT.md#privacy-recovery-and-expiry). Cover creation, joins, departures, votes and facilitator commands now. Extend the tests as roles and reactions land.
 - [x] Follow the [room expiry rules](PRODUCT.md#privacy-recovery-and-expiry). Show the warning and **Keep room open** on all screens. Clear warnings on activity. Verify expiry even when every participant is offline.
-- [ ] Use a controlled clock to test exact boundaries, late wake-ups, reconnect during warning, duplicate retries, heartbeats and passive viewing. Refuse expired credentials before background cleanup.
-- [ ] Cancel room timers and clear sockets, receipts, history and credentials on final closure or expiry. Explain closure, expiry or restart when known. Provide fresh create and join actions.
+- [x] Use a controlled clock to test exact boundaries, late wake-ups, reconnect during warning, duplicate retries, heartbeats and passive viewing. Refuse expired credentials before background cleanup.
+- [x] Cancel room timers and clear sockets, receipts, history and credentials on final closure or expiry. Explain closure, expiry or restart when known. Provide fresh create and join actions.
 
 ### C · Failure drills
 
 - [ ] Interrupt connections before acknowledgement, during countdown and after reveal. Restore the same seat and latest accepted state. Test a missed reveal without requiring the animation.
 - [ ] Restart a local server with active clients. Reuse a code in a deterministic fixture. Prove neither old credentials nor buffered commands can act in the new room.
-- [ ] Run repeated join, leave, close and expire cycles. Check registry, listeners and scheduled work return to baseline. Inspect reconnect traffic and logs for private content.
+- [x] Run repeated join, leave, close and expire cycles. Check registry, listeners and scheduled work return to baseline. Inspect reconnect traffic and logs for private content.
 
 
-**P4–P6 checkpoint.** Verified local browser QR decoding, clipboard fallback, manual entry, name retry, payloads, refresh, role separation, failed swap, late join, host loss, countdown, re-vote and closure. Six production Playwright checks and a separate development failed-swap test passed. Inspected the paired 1366 × 768 host and 390 × 844 and 320 × 568 hands with synthetic data. Thirteen Vitest tests passed including idle expiry and the 64 KiB boundary. Remaining checks include interruption during acknowledgement and complete cleanup drills.
+**P4–P6 checkpoint.** Verified local browser QR decoding, clipboard fallback, manual entry, name retry, payloads, refresh, role separation, failed swap, late join, host loss, countdown, re-vote and closure. Six production Playwright checks and a separate development failed-swap test passed. Inspected the paired 1366 × 768 host and 390 × 844 and 320 × 568 hands with synthetic data. Thirteen Vitest tests passed including idle expiry and the 64 KiB boundary. Verified repeated close and expiry cycles, registry cleanup, rejected payloads and silent request diagnostics in the socket harness. Interruption during acknowledgement is still pending.
 
 ## P7 — Procedural 3D tabletop
 
