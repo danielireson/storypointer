@@ -1,4 +1,5 @@
 .host {
+  overflow-x: clip;
   display: flex;
   height: 100dvh;
 }
@@ -114,5 +115,111 @@
     position: absolute;
     inset: 0 0 0 auto;
     z-index: 5;
+  }
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.space[data-scene="3d"] .oval,
+.space[data-scene="compact"] .oval {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+.space[data-scene="3d"] .roster,
+.space[data-scene="compact"] .roster {
+  outline: none;
+}
+.space[data-scene="3d"] .name {
+  left: var(--namex) !important;
+  top: var(--namey) !important;
+}
+.space[data-scene="3d"] .card {
+  left: var(--cardx) !important;
+  top: var(--cardy) !important;
+  background: none;
+  border: none;
+  box-shadow: none;
+  width: min(5cqw, 8cqh);
+  font-size: clamp(15px, 3.8cqh, 30px);
+}
+.space[data-scene="3d"] .card:not(.face) {
+  opacity: 0;
+}
+.space[data-scene="3d"] .face {
+  animation: show 0.42s ease-out;
+}
+@keyframes show {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.space[data-scene="compact"] .roster {
+  border-radius: 24px;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 20px;
+  background: var(--felt);
+  grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+}
+.space[data-scene="compact"] li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 76px;
+}
+.space[data-scene="compact"] .name,
+.space[data-scene="compact"] .card {
+  position: static;
+  transform: none;
+  box-shadow: none;
+}
+.space[data-scene="compact"] .name {
+  padding: 0;
+}
+.space[data-scene="compact"] .card {
+  height: 42px;
+  width: 38px;
+  font-size: 16px;
+  position: relative;
+  top: auto !important;
+  left: auto !important;
+  flex-shrink: 0;
+}
+.roster:has(li:nth-child(11)):not(:has(li:nth-child(21))) .name {
+  font-size: 12px;
+  max-width: 88px;
+  padding: 4px 6px;
+}
+.roster:has(li:nth-child(11)):not(:has(li:nth-child(21))) .card {
+  width: min(3.5cqw, 5.5cqh);
+  font-size: 16px;
+}
+.drawer {
+  animation: drawer 0.26s ease-out;
+}
+@keyframes drawer {
+  from {
+    opacity: 0;
+    transform: translateX(12%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

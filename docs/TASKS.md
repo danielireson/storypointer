@@ -204,23 +204,23 @@ Requires P5 public view and seat model. Finish with a recognisable, readable hos
 
 ### A · Scene boundary and camera
 
-- [ ] Lazy-load Three.js and React Three Fiber inside `host/table3d/`. Feed the scene only the public table view. Keep DOM controls, roster and results usable while rendering loads.
-- [ ] Frame an elevated three-quarter camera with gentle perspective. Compute safe bounds from the actual stage, near controls, labels and drawer width. Reframe on resize and drawer changes.
+- [x] Lazy-load Three.js and React Three Fiber inside `host/table3d/`. Feed the scene only the public table view. Keep DOM controls, roster and results usable while rendering loads.
+- [x] Frame an elevated three-quarter camera with gentle perspective. Compute safe bounds from the actual stage, near controls, labels and drawer width. Reframe on resize and drawer changes.
 - [ ] Handle missing WebGL, failed scene load and context loss by switching to the HTML layout without rejoining, resetting the vote or replaying events.
 
 ### B · Materials, seats and cards
 
-- [ ] Build a bevelled oval, oak rim, pale sage felt, subtle grain, bright white stage, warm light and soft contact shadows using the [table guidance](DESIGN.md#3d-tabletop).
-- [ ] Add simple rounded seated figures with varied clothing and skin tones. Keep their appearance and seat identity stable through votes, reconnect and discussion.
-- [ ] Build thin white cards with emerald patterned backs. Keep faces upright toward the viewer. Never assign hidden values to meshes, labels, textures or scene metadata.
+- [x] Build a bevelled oval, oak rim, pale sage felt, subtle grain, bright white stage, warm light and soft contact shadows using the [table guidance](DESIGN.md#3d-tabletop).
+- [x] Add simple rounded seated figures with varied clothing and skin tones. Keep their appearance and seat identity stable through votes, reconnect and discussion.
+- [x] Build thin white cards with emerald patterned backs. Keep faces upright toward the viewer. Never assign hidden values to meshes, labels, textures or scene metadata.
 - [ ] Anchor HTML name tags and status to projected seats. Preserve legibility through perspective and long names. Prevent overlap with cards, QR, issue title and bottom actions.
 - [ ] Share geometry and materials, batch repeated meshes and release resources on unmount. Reduce shadows and pixel density before sacrificing readable text.
 
 ### C · Composition review
 
-- [ ] Compare empty, solo, pair, five and ten seats against the host reference at 1366 × 768 with the drawer open and closed. Iterate framing, proportions, shadows and type.
-- [ ] Drive the same live round through WebGL and forced fallback. Check identical ownership, progress, reveal and controls. Test scene recovery during a round.
-- [ ] Inspect production chunks and browser network requests on entry, join and controller refresh. Fail a regression check if a controller fetches the renderer or scene assets.
+- [x] Compare empty, solo, pair, five and ten seats against the host reference at 1366 × 768 with the drawer open and closed. Iterate framing, proportions, shadows and type.
+- [x] Drive the same live round through WebGL and forced fallback. Check identical ownership, progress, reveal and controls. Test scene recovery during a round.
+- [x] Inspect production chunks and browser network requests on entry, join and controller refresh. Fail a regression check if a controller fetches the renderer or scene assets.
 
 ## P8 — Motion, responsive seating and freehand polish
 
@@ -228,14 +228,14 @@ Requires P7. Finish the polished freehand experience before expanding the workfl
 
 ### A · Stable layouts
 
-- [ ] Implement every [seat range](DESIGN.md#3d-tabletop), including three and four players, staggered labels for 11–20 and compact grouped seating with scrollable roster from 21.
-- [ ] Exercise 0, 1, 2, 3, 4, 5, 10, 11, 20, 21, 50 and 51 synthetic seats. Keep totals, ownership and extremes visible. Verify no hard cutoff at 50.
+- [x] Implement every [seat range](DESIGN.md#3d-tabletop), including three and four players, staggered labels for 11–20 and compact grouped seating with scrollable roster from 21.
+- [x] Exercise 0, 1, 2, 3, 4, 5, 10, 11, 20, 21, 50 and 51 synthetic seats. Keep totals, ownership and extremes visible. Verify no hard cutoff at 50.
 - [ ] Check late joins, removals, long names, orientation and drawer transitions. Keep eligible seats stable through reveal and preserve focus in the roster.
 
 ### B · Motion and visual refinement
 
-- [ ] Deal on the first accepted vote, remove on withdrawal and keep private swaps visually indistinguishable on the host. Follow the [motion guidelines](DESIGN.md#motion--micro-interaction) for deals and coordinated reveals.
-- [ ] Begin the flip on server reveal, adjust the camera subtly, lift and ring every extreme in amber with High and Low text. Avoid false highlights for one ordinary value.
+- [x] Deal on the first accepted vote, remove on withdrawal and keep private swaps visually indistinguishable on the host. Follow the [motion guidelines](DESIGN.md#motion--micro-interaction) for deals and coordinated reveals.
+- [x] Begin the flip on server reveal, adjust the camera subtly, lift and ring every extreme in amber with High and Low text. Avoid false highlights for one ordinary value.
 - [ ] Implement HUD transitions and drawer motion. Restrict DOM animation to transform and opacity. Cancel obsolete effects on re-vote, reconnect or rapid navigation.
 - [ ] Replace flips and camera moves with immediate cues under reduced motion. Keep all voting paths available when the scene is busy or unavailable.
 - [ ] Polish the mobile hand at 320 × 568, 390 × 844 and desktop-tab sizes. Check thumb reach, safe areas, keyboard focus, selected card, rapid tapping and live progress.
@@ -245,6 +245,9 @@ Requires P7. Finish the polished freehand experience before expanding the workfl
 - [ ] Inspect the host at 1920 × 1080, 1366 × 768 and 1280 × 720 with both drawer states. Check tablet controls. Compare host and controller captures for the same round before and after reveal.
 - [ ] Run repeated rounds with slow acknowledgements, interrupted flips and immediate re-votes. Verify no stale effects, hidden value flashes or duplicate attempts.
 - [ ] Repeat the freehand smoke test in the production image. Record measured frame rates and remaining visual discrepancies, with separate notes for unavailable physical checks.
+
+
+**P7–P8 evidence.** Chrome with SwiftShader passed the seat matrix through 51 seats at all three host sizes with and without the drawer. Compared synthetic reference captures including the corrected drawer frame and settled reveal. The local Docker image passed the freehand, failed swap and in-round WebGL loss flows. The host scene is a separate ~932 kB minified chunk. Vite warns about size. Controller traffic checks passed. Slow software rendering exposed transient test assumptions, now checked through socket events and explicit layout readiness. Real-device FPS and screen-share evidence remain outstanding.
 
 ## P9 — Room configuration and decks
 

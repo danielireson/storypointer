@@ -1,16 +1,30 @@
-import { useState } from "react";
+import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { QrCode, List, RotateCcw, Eye } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
 import type { Live } from "../session/useRoom.ts";
 import css from "./host.module.css";
 
-export function position(index: number, count: number) {
-  const angle = ((index + (count > 2 ? 0.5 : 0)) * Math.PI * 2) / count;
-  return { x: Math.cos(angle), y: Math.sin(angle) };
+import { position } from "./layout.ts";
+const Scene = lazy(() => import("./table3d/Scene.tsx"));
+class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.fail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 export default function Host({ s }: { s: Live }) {
   const v = s.view;
+  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const fail = useCallback(() => setFailed(true), []);
+  const loaded = useCallback(() => setReady(true), []);
   const [qr, showQR] = useState<boolean>();
   const [drawer, toggle] = useState(false);
   const invite = location.origin + "/join?room=" + v.code;
@@ -25,6 +39,9 @@ export default function Host({ s }: { s: Live }) {
         value: b.value,
       }))
     : v.seats.map((p) => ({ ...p, value: null }));
+  const compact = seats.length > 20;
+  const renderScene = !failed && !compact;
+  const active = renderScene && ready;
   return (
     <main className={css.host}>
       <div className={css.stage}>
@@ -41,7 +58,7 @@ export default function Host({ s }: { s: Live }) {
             <Copy label="Copy join link" text={invite} />
           </div>
           <div className="panel row">
-            <strong>Freehand 1</strong>
+            <strong>{v.title || "Freehand 1"}</strong>
             <Progress s={s} />
           </div>
           <button aria-expanded={drawer} onClick={() => toggle(!drawer)}>
@@ -49,7 +66,24 @@ export default function Host({ s }: { s: Live }) {
           </button>
         </header>
         <Status s={s} />
-        <div className={css.space}>
+        <div data-scene={active ? "3d" : compact ? "compact" : "2d"} className={css.space}>
+          {renderScene && (
+            <div className={css.canvas}>
+              <Boundary fail={fail}>
+                <Suspense fallback={null}>
+                  <Scene
+                    seats={seats}
+                    high={v.result?.high ?? null}
+                    low={v.result?.low ?? null}
+                    revealed={!!v.result}
+                    round={v.round}
+                    onFailure={fail}
+                    onReady={loaded}
+                  />
+                </Suspense>
+              </Boundary>
+            </div>
+          )}
           <div className={css.oval}>
             <ol aria-label="Table roster" className={css.roster}>
               {seats.map((seat, i) => {
@@ -61,9 +95,10 @@ export default function Host({ s }: { s: Live }) {
                       ? "Low"
                       : "";
                 return (
-                  <li key={seat.id}>
+                  <li key={seat.id} data-seat={seat.id}>
                     <span
                       className={css.name}
+                      title={seat.name}
                       style={{ left: 50 + x * 52 + "%", top: 50 + y * 54 + "%" }}
                     >
                       {seat.name}
@@ -136,7 +171,7 @@ export default function Host({ s }: { s: Live }) {
           <h2>Issue queue</h2>
           <p>No issues queued yet — voting freehand</p>
           <h2>Participants</h2>
-          {v.seats.map((p) => (
+          {[...v.seats, ...v.spectators].map((p) => (
             <div className="row" key={p.id}>
               {p.name}
               <button

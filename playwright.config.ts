@@ -4,9 +4,12 @@ const dev = process.env.E2E_DEV === "1";
 const baseURL = process.env.E2E_URL ?? "http://127.0.0.1:" + (dev ? 5188 : 32180);
 export default defineConfig({
   testDir: "e2e",
+  timeout: 90000,
+  expect: { timeout: 15000 },
   workers: 1,
   use: {
     baseURL,
+    launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
     channel:
       process.env.PLAYWRIGHT_CHANNEL ??
       (existsSync("/Applications/Google Chrome.app") ? "chrome" : undefined),

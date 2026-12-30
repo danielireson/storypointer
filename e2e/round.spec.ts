@@ -22,7 +22,7 @@ test("freehand from scanned and manual entry through closure", async ({
   page: host,
   baseURL,
 }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000);
   await host.setViewportSize({ width: 1366, height: 768 });
   const a = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const b = await browser.newPage({ viewport: { width: 320, height: 568 } });
@@ -60,7 +60,7 @@ test("freehand from scanned and manual entry through closure", async ({
   await btn(b, "Join table").click();
   await btn(a, "Vote 3").click();
   await btn(b, "Vote 8").click();
-  await expect(host.getByText("2 / 2 voted")).toBeVisible();
+  await expect(host.getByText("2 / 2 voted")).toBeVisible({ timeout: 15000 });
   await shot(host, "table");
   await shot(a, "hand");
   await shot(b, "narrow");
@@ -80,12 +80,16 @@ test("freehand from scanned and manual entry through closure", async ({
       expect(v.seats.every((p) => !("pick" in p))).toBe(true);
     }
   }
-  expect(requests.filter((u) => /Host-|three|table3d/.test(u))).toEqual([]);
+  expect(requests.filter((u) => /Host-|Scene-|three|table3d/.test(u))).toEqual([]);
   await btn(host, "Reveal cards").click();
   for (const p of [host, a, b]) {
     await expect(p.getByText("5.5", { exact: true })).toBeVisible();
     await expect(p.getByText("50%", { exact: true })).toBeVisible();
   }
+  await host.evaluate(async () => {
+    await Promise.all(document.getAnimations().map((a) => a.finished));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
   await shot(host, "revealed");
   await btn(host, "Re-vote").click();
   await btn(a, "Vote 5").click();
@@ -155,7 +159,7 @@ test("shared tabs, offline host and a late player recover the authoritative resu
   browser,
   context,
 }) => {
-  test.setTimeout(50000);
+  test.setTimeout(100000);
   await host.goto("/");
   await btn(host, "Create table").click();
   await expect(host).toHaveURL(/host\?room=/);
@@ -210,6 +214,7 @@ test("failed swap retains accepted card and a transport break restores it", asyn
   browser,
 }) => {
   const hand = await browser.newPage();
+  const events = listen(host);
   let drop = () => {};
   await hand.routeWebSocket("**/socket.io/**", (ws) => {
     const remote = ws.connectToServer();
@@ -235,7 +240,11 @@ test("failed swap retains accepted card and a transport break restores it", asyn
   await expect(hand.getByText("Check your room code and details.")).toBeVisible();
   await expect(btn(hand, "Withdraw 3")).toHaveAttribute("aria-pressed", "true");
   drop();
-  await expect(host.getByText(/Alice · Offline/)).toBeVisible();
+  await expect
+    .poll(() => events.some((v) => v.seats.some((p) => p.name === "Alice" && !p.online)), {
+      timeout: 15000,
+    })
+    .toBe(true);
   await expect(host.getByText("Alice", { exact: true })).toBeVisible({ timeout: 10000 });
   await expect(btn(hand, "Withdraw 3")).toBeEnabled();
   await hand.close();
