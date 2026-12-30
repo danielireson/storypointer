@@ -77,8 +77,8 @@ export function projection() {
     // the card turns, so only print on its outward-facing half.
     point.set(0, -0.03, 0).applyMatrix4(card.matrix).project(camera);
     edge.set(-0.32, -0.03, 0).applyMatrix4(card.matrix).project(camera);
-    style.setProperty("--cardx", 50 * (1 + point.x) + "%");
-    style.setProperty("--cardy", 50 * (1 - point.y) + "%");
+    style.setProperty("--cardx", width * 0.5 * (1 + point.x) + "px");
+    style.setProperty("--cardy", height * 0.5 * (1 - point.y) + "px");
     if (seat.value === null) {
       style.setProperty("--print", "0");
       return;
@@ -94,12 +94,19 @@ export function projection() {
     );
     edge.set(0, -0.03, 0.5).applyMatrix4(card.matrix).project(camera);
     const h = Math.max(1, (point.y - edge.y) * height);
-    const skew = ((edge.x - point.x) * width) / h;
+    // Keep the text layout on whole pixels. Apply fractional movement,
+    // scale and perspective to the entire face in the same transform.
+    const boxWidth = Math.round(w);
+    const boxHeight = Math.round(h);
+    const skew = ((edge.x - point.x) * width) / boxHeight;
     style.setProperty("--print", turn > 0.5 ? "1" : "0");
     style.setProperty("--emphasis", emphasis * 2 + "px");
-    style.setProperty("--plane", "matrix(" + [dx / w, dy / w, skew, 1, 0, 0].join(",") + ")");
-    style.setProperty("--stock-width", w + "px");
-    style.setProperty("--stock-height", h + "px");
+    style.setProperty(
+      "--plane",
+      "matrix(" + [dx / boxWidth, dy / boxWidth, skew, h / boxHeight, 0, 0].join(",") + ")",
+    );
+    style.setProperty("--stock-width", boxWidth + "px");
+    style.setProperty("--stock-height", boxHeight + "px");
   }
   return { bind, frame, project };
 }
