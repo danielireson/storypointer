@@ -103,3 +103,10 @@ export function projection() {
   }
   return { bind, frame, project };
 }
+
+// At half turn, a card's plane should contain the eye of the camera.
+// Without this small yaw, one side of the table shows a sliver of the
+// back while the other has already exposed the front.
+export function edgeYaw(x: number, z: number, cameraZ: number, turn: number) {
+  return Math.atan2(-x, cameraZ - z) * Math.sin(Math.PI * turn);
+}

@@ -17,7 +17,7 @@ import { Surface } from "./Surface.tsx";
 import { cardPrint, sheen, imprint } from "./materials.ts";
 import { figures } from "./figures.ts";
 import { anchor, createDirector, deal, smooth, type PublicFrame } from "./motion.ts";
-import { projection } from "./projection.ts";
+import { projection, edgeYaw } from "./projection.ts";
 import { revealPose, celebration, impression } from "./reveal.ts";
 type Props = PublicFrame & {
   consensus: boolean;
@@ -150,7 +150,13 @@ function Ensemble({
           (high ? 0.12 * pose.emphasis : 0),
         a.startZ - sin * path.x + cos * path.z,
       );
-      card.rotation.set(0, path.yaw * (1 - turn) * (1 - lift), path.roll + turn * Math.PI, "YXZ");
+      card.rotation.set(
+        0,
+        path.yaw * (1 - turn) * (1 - lift) +
+          edgeYaw(card.position.x, card.position.z, camera.position.z, turn),
+        path.roll + turn * Math.PI,
+        "YXZ",
+      );
       card.scale.setScalar(path.size * a.cardScale);
       card.updateMatrix();
       if (t > 0) {
