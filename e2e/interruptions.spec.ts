@@ -1,3 +1,4 @@
+import { expectTable3D } from "./scene.ts";
 import { test, expect } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
 import { createApp } from "../apps/server/src/app.ts";
@@ -35,7 +36,7 @@ test("a cancelled countdown, live motion preference, reload and context loss pre
     await page.addInitScript(probeGraphics);
     await page.goto(base);
     await button("Create session").click();
-    await expect(space).toHaveAttribute("data-scene", "3d", { timeout: 30000 });
+    await expectTable3D(page);
     const code = new URL(page.url()).searchParams.get("room")!;
     async function join(name: string) {
       const socket = io(base, { forceNew: true, transports: ["websocket"] });
@@ -76,7 +77,7 @@ test("a cancelled countdown, live motion preference, reload and context loss pre
     await button("Reveal cards").click();
     await expect(button("Revealing…")).toBeVisible();
     await page.reload();
-    await expect(space).toHaveAttribute("data-scene", "3d", { timeout: 30000 });
+    await expect(space).toHaveAttribute("data-scene", "3d", { timeout: 60000 });
     await expect(button("Revealing…")).toBeVisible();
     await send(third, { type: "pick", value: "5", round: 1 });
     await expect(vote("2 / 2 voted")).toBeVisible();

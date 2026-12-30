@@ -1,3 +1,4 @@
+import { expectTable3D } from "./scene.ts";
 import { test, expect } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
 import type { Reply } from "../packages/contracts/src/index.ts";
@@ -15,7 +16,8 @@ for (const mode of ["2d", "3d"])
       if (mode === "2d") await blockScene(page);
       await page.goto("/");
       await button("Create session").click();
-      await expect(page.locator('[data-scene="' + mode + '"]')).toBeVisible();
+      if (mode === "3d") await expectTable3D(page);
+      else await expect(page.locator('[data-scene="2d"]')).toBeVisible();
       const code = new URL(page.url()).searchParams.get("room")!;
       try {
         let round = 0;

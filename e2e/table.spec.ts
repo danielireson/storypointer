@@ -1,3 +1,4 @@
+import { expectTable3D } from "./scene.ts";
 import { expect, test } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
 import { randomUUID } from "node:crypto";
@@ -10,7 +11,7 @@ test("host frames each roster and survives WebGL context loss", async ({ page, b
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await page.getByRole("button", { name: "Create session" }).click();
-  await expect(space).toHaveAttribute("data-scene", "3d", { timeout: 20000 });
+  await expectTable3D(page);
   const code = new URL(page.url()).searchParams.get("room")!;
   try {
     for (const count of [0, 1, 2, 3, 4, 5, 10, 11, 20, 21, 50, 51]) {
@@ -107,7 +108,7 @@ test("host frames each roster and survives WebGL context loss", async ({ page, b
     await expect(page.locator("[data-seat]")).toHaveCount(51);
     await page.goto("/");
     await page.getByRole("button", { name: "Create session" }).click();
-    await expect(space).toHaveAttribute("data-scene", "3d", { timeout: 15000 });
+    await expectTable3D(page);
     const url = page.url();
     await page.locator("canvas").evaluate((c) => c.dispatchEvent(new Event("webglcontextlost")));
     await expect(space).toHaveAttribute("data-scene", "2d");
@@ -125,7 +126,7 @@ test("context loss keeps private picks, controls and revealed results in HTML", 
   await page.goto("/");
   await page.getByRole("button", { name: "Create session" }).click();
   const space = page.locator("[data-scene]");
-  await expect(space).toHaveAttribute("data-scene", "3d");
+  await expectTable3D(page);
   const code = new URL(page.url()).searchParams.get("room")!;
   const guest = io(baseURL, { forceNew: true, transports: ["websocket"] });
   try {

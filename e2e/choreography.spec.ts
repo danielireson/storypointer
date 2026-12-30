@@ -1,3 +1,4 @@
+import { expectTable3D } from "./scene.ts";
 import { test, expect } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
 import type { Command, Reply } from "../packages/contracts/src/index.ts";
@@ -18,7 +19,7 @@ test("six seats deal, reveal a split and agree on the second attempt", async ({
   await page.goto("/");
   await page.getByLabel("Session name").fill("Refinement");
   await button("Create session").click();
-  await expect(page.locator('[data-scene="3d"] canvas')).toBeVisible();
+  await expectTable3D(page);
   const code = new URL(page.url()).searchParams.get("room")!;
   let instance = "";
   async function send(socket: Socket, command: Command) {
