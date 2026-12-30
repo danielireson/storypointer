@@ -4,11 +4,11 @@ Deploy the `storypointer` app at [storypointer.apps.danireson.com](https://story
 
 ## Runtime
 
-Serve the built frontend, health endpoint and WebSocket connections from one web process behind Dokku nginx. Bind to `0.0.0.0` on `PORT`, defaulting to 3000. Use a multi-stage Dockerfile with a non-root production runtime and expose port 3000. Exclude secrets, local references and development output via `.dockerignore`. Record required environment variable names here during scaffolding.
+Serve the built frontend, health endpoint and WebSocket connections from one web process behind Dokku nginx. Bind to `0.0.0.0` on `PORT`, defaulting to 3000. Use a multi-stage Dockerfile with a non-root production runtime and expose port 3000. Exclude secrets, local references and development output via `.dockerignore`. The image accepts the optional build argument `GIT_REVISION` (defaults to `local`) and sets `NODE_ENV=production`. No runtime secrets are required.
 
 Keep one owner for all in-memory rooms. A restart, replacement or rollback ends those rooms and loses their history. Deploy between sessions. Keep user data, ticket content and credentials out of logs and reports.
 
-Generate invites and QR codes from the browser-facing origin for the environment under test. Connect Socket.IO on the same origin using WebSocket transport. In production use the public HTTPS hostname and WSS. Route `/socket.io/` upgrades through Vite during development and through CloudFront and Dokku nginx in production. Verify the configured path during scaffolding. Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses. Check WebSocket upgrades through CloudFront and Dokku nginx.
+Generate invites and QR codes from the browser-facing origin for the environment under test. Connect Socket.IO on the same origin using WebSocket transport. In production use the public HTTPS hostname and WSS. Route `/socket.io/` upgrades through Vite during development and through CloudFront and Dokku nginx in production. The development frontend uses `WEB_PORT` (default 5187). Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses. Check WebSocket upgrades through CloudFront and Dokku nginx.
 
 ### Release identity and active rooms
 

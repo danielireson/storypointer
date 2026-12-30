@@ -1,0 +1,17 @@
+{
+  "name": "@storypointer/game",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "development": "./src/index.ts",
+    "types": "./src/index.ts",
+    "default": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@storypointer/contracts": "workspace:*"
+  }
+}

@@ -44,29 +44,31 @@ Failed or blocked checks / attempts / what would unblock them
 Longest playable flow / local URL and controls / next actionable task
 ```
 
+**P1 A–C verified** from 3a316c1 with Node 26.15.1, pnpm 12.30.1 and Docker 20.10.8. The README checks passed, including boundary fixtures and Chrome route, transport and reconnect tests in development and production. The local image ran as node on 3000 and 3456 with health revision, cache headers and browser upgrades checked. Bundled Chromium installation failed on macOS 13, so Playwright used installed Chrome. Vite uses 5187 because 5173 was occupied.
+
 ## P1 — Workspace and production shell
 
 Start from the specifications. Finish with a clean install, a browser connected to Fastify and a reproducible container.
 
 ### A · Toolchain and ownership
 
-- [ ] Inspect local Node, package manager, Docker and browser availability. Pin compatible Node 26 and pnpm versions consistently for development and Docker. Record prerequisites.
-- [ ] Create `apps/web`, `apps/server`, `packages/contracts` and `packages/game` with workspace exports, strict TypeScript 6, ESM and one root lockfile. Build dependencies in order.
-- [ ] Configure Oxlint, Oxfmt, Vitest and Playwright. Add a TypeScript import check with positive and negative fixtures for forbidden direct, indirect and re-exported dependencies. Allow the host-only renderer boundary.
+- [x] Inspect local Node, package manager, Docker and browser availability. Pin compatible Node 26 and pnpm versions consistently for development and Docker. Record prerequisites.
+- [x] Create `apps/web`, `apps/server`, `packages/contracts` and `packages/game` with workspace exports, strict TypeScript 6, ESM and one root lockfile. Build dependencies in order.
+- [x] Configure Oxlint, Oxfmt, Vitest and Playwright. Add a TypeScript import check with positive and negative fixtures for forbidden direct, indirect and re-exported dependencies. Allow the host-only renderer boundary.
 
 ### B · Development and production serving
 
-- [ ] Add root install instructions and scripts for dev, build, start, lint, format, format checking, typecheck, unit/integration tests and end-to-end tests. Resolve aliases consistently across tools.
-- [ ] Serve a React 19 shell with Vite 8. Verify direct navigation and refresh for entry, host and join paths. Keep missing assets and unknown API paths out of the HTML fallback.
-- [ ] Bind Fastify 5 to `0.0.0.0` on `PORT` or 3000. Attach Socket.IO 4 to the same HTTP server with WebSocket transport. Proxy API and socket paths in development.
-- [ ] Serve the production build with HTML revalidation, long-lived fingerprinted assets, uncached session responses and uncached `GET /api/health` returning `{"ok":true}`. Include the revision header.
-- [ ] Prove a real browser connects in both modes and reconnects after a local server restart. Keep diagnostic test connections out of the shipped entry screen.
+- [x] Add root install instructions and scripts for dev, build, start, lint, format, format checking, typecheck, unit/integration tests and end-to-end tests. Resolve aliases consistently across tools.
+- [x] Serve a React 19 shell with Vite 8. Verify direct navigation and refresh for entry, host and join paths. Keep missing assets and unknown API paths out of the HTML fallback.
+- [x] Bind Fastify 5 to `0.0.0.0` on `PORT` or 3000. Attach Socket.IO 4 to the same HTTP server with WebSocket transport. Proxy API and socket paths in development.
+- [x] Serve the production build with HTML revalidation, long-lived fingerprinted assets, uncached session responses and uncached `GET /api/health` returning `{"ok":true}`. Include the revision header.
+- [x] Prove a real browser connects in both modes and reconnects after a local server restart. Keep diagnostic test connections out of the shipped entry screen.
 
 ### C · Reproducible build
 
-- [ ] Add a multi-stage Dockerfile, frozen install, non-root runtime, port 3000 and `GIT_REVISION` build argument. Exclude secrets, local exports, test output, Git metadata and host dependencies.
-- [ ] Build and run the image. Check process user, health body, revision header, cache headers, direct routes, asset loading and WebSocket upgrade. Repeat with a different runtime port.
-- [ ] Verify clean install and all root commands. Record working commands and URLs in [README](../README.md) and runtime variables and socket path in [Deployment](DEPLOYMENT.md). Use these commands for subsequent checks.
+- [x] Add a multi-stage Dockerfile, frozen install, non-root runtime, port 3000 and `GIT_REVISION` build argument. Exclude secrets, local exports, test output, Git metadata and host dependencies.
+- [x] Build and run the image. Check process user, health body, revision header, cache headers, direct routes, asset loading and WebSocket upgrade. Repeat with a different runtime port.
+- [x] Verify clean install and all root commands. Record working commands and URLs in [README](../README.md) and runtime variables and socket path in [Deployment](DEPLOYMENT.md). Use these commands for subsequent checks.
 
 ## P2 — Room identity and live connections
 

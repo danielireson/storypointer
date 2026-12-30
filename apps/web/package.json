@@ -1,0 +1,22 @@
+{
+  "name": "@storypointer/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@storypointer/contracts": "workspace:*",
+    "react": "^19",
+    "react-dom": "^19",
+    "socket.io-client": "^4"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "vite": "^8"
+  }
+}

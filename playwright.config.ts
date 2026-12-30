@@ -1,0 +1,22 @@
+import { defineConfig } from "@playwright/test";
+import { existsSync } from "node:fs";
+const dev = process.env.E2E_DEV === "1";
+const baseURL = process.env.E2E_URL ?? "http://127.0.0.1:" + (dev ? 5188 : 3100);
+export default defineConfig({
+  testDir: "e2e",
+  workers: 1,
+  use: {
+    baseURL,
+    channel:
+      process.env.PLAYWRIGHT_CHANNEL ??
+      (existsSync("/Applications/Google Chrome.app") ? "chrome" : undefined),
+  },
+  webServer: process.env.E2E_URL
+    ? undefined
+    : {
+        command: dev ? "pnpm dev" : "pnpm start",
+        env: { PORT: dev ? "3101" : "3100", WEB_PORT: "5188" },
+        stdout: "pipe",
+        url: baseURL + "/api/health",
+      },
+});

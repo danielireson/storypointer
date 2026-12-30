@@ -1,0 +1,17 @@
+{
+  "name": "@storypointer/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "node --watch --conditions=development src/index.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "^9",
+    "@storypointer/contracts": "workspace:*",
+    "@storypointer/game": "workspace:*",
+    "fastify": "^5",
+    "socket.io": "^4"
+  }
+}

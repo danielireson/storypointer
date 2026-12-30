@@ -1,0 +1,29 @@
+{
+  "name": "storypointer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @storypointer/server --filter @storypointer/web dev",
+    "start": "node apps/server/dist/index.js",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck && tsc --noEmit",
+    "lint": "oxlint apps packages scripts e2e && node scripts/boundaries.ts",
+    "format": "oxfmt --write apps packages scripts e2e *.ts *.json",
+    "format:check": "oxfmt --check apps packages scripts e2e *.ts *.json",
+    "test": "vitest run apps packages scripts",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "@types/node": "^26",
+    "oxfmt": "latest",
+    "oxlint": "^1",
+    "socket.io-client": "^4",
+    "typescript": "^6",
+    "vitest": "^4"
+  },
+  "engines": {
+    "node": "26.x"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

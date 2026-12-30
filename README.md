@@ -6,7 +6,26 @@ Play planning poker together over a video call. Share a 3D table, vote privately
 
 The [v1 architecture](AGENTS.md#stack-and-boundaries) uses one pnpm workspace and one Fastify process serving a React client and live Socket.IO sessions. The host loads the 3D table. Private controllers stay entirely 2D.
 
-This repository currently contains specifications only. Setup and build commands will follow once verified during scaffolding. The first playable milestone is a replayable freehand round with one host and two private controllers. Prove the flow with the accessible 2D layout, then add the 3D host table before expanding the estimation workflow.
+Use Node 26.15.1 (see `.nvmrc`) and pnpm 12.30.1. Run from the repository root.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open http://127.0.0.1:5187/ for development. Vite proxies the API and live connections to Fastify on port 3000. Override these ports with `WEB_PORT` and `PORT`. For production run `pnpm build` then `pnpm start` and open http://127.0.0.1:3000/.
+
+```sh
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:e2e
+E2E_DEV=1 pnpm test:e2e
+```
+
+Use `pnpm format` to apply formatting. Playwright uses installed Google Chrome on macOS when available. Otherwise install Chromium with `pnpm exec playwright install chromium` on a supported system or set `PLAYWRIGHT_CHANNEL`. Set `E2E_URL` to test an already running local build.
 
 Use the [freehand smoke test](docs/DEPLOYMENT.md#freehand-smoke-test) for the first playable build. The [full release checks](docs/DEPLOYMENT.md#smoke-test) also cover issues, agreed estimates and summary export.
 
