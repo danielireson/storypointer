@@ -45,6 +45,16 @@ Build a thin working flow across server, host and phone first. P19 and P20 form 
 - [ ] **Run the checks.** Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. Run the new browser test plus `pnpm test:e2e round.spec issues.spec history.spec accessibility.spec recovery.spec`, then the full built suite if feasible. Prioritise privacy and the end-to-end demo over stretch work.
 - [ ] **Record the result.** Update product and design rules for verified behaviour and link [verification evidence](VERIFICATION.md). Commit coherent verified changes. Report failures, skipped checks, provisional work and next steps. Keep the current release distinct from local work. No deployment, external services, participant outreach or persistent data.
 
+## P23 · Make the whole app work better on mobile
+
+**User-reported issue** — The current app is difficult to use on mobile. Prioritise improvements across the actual product after P22, ahead of the experimental backlog. The existing device checks below are evidence for this work. Passing those checks alone does not address the usability concern.
+
+- [ ] **Find and reproduce friction.** Walk through entry, creating a room, joining by link or code, private voting, reveal, discussion, queue editing, summary and recovery on phones. Record concrete failures and before/after views using synthetic rooms. Check widths of 320, 375, 390 and 430 CSS pixels, short landscape, zoom, browser chrome and the on-screen keyboard.
+- [ ] **Make entry and joining phone-first.** Keep the main action, room code, name, password and validation messages easy to reach. Avoid clipped controls or fields obscured by the keyboard. Test pasted codes, returning from another app and opening an invite in a new tab.
+- [ ] **Improve the private hand.** Prioritise the current issue, selected card and vote status. Keep swap, withdrawal, reasons and clear actions reachable with one hand. Test long decks, long titles, larger text, screen rotation and safe areas. Preserve the accepted vote across backgrounding and reconnects.
+- [ ] **Make hosting practical on a phone.** Adapt the table, invitation, queue, issue editor, results and summary for narrow screens. Preserve access to reveal, timer, re-vote and acceptance without overlapping the roster. Ensure drawers can be dismissed by touch and keyboard. Keep the host and private hand separate.
+- [ ] **Prove the fixes.** Add Playwright regressions for the failures found. Check for horizontal overflow, clipped text, unreachable controls, accidental taps and touch targets of at least 44 × 44 CSS pixels for primary actions. Check desktop layouts too. Record real iOS Safari and Android Chrome results separately from emulation. Keep unsupported device claims open.
+
 ## Bigger bets after this session
 
 | Direction              | First playable version                                                                                                                                      | Question to test                                                                  |
