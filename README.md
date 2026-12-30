@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open http://127.0.0.1:5187/ for development. Vite proxies the API and live connections to Fastify on port 3000. Override these ports with `WEB_PORT` and `PORT`. For production run `pnpm build` then `pnpm start` and open http://127.0.0.1:3000/.
+Open http://127.0.0.1:5187/ for development. Vite proxies the API and live connections to Fastify on port 3187. Override these ports with `WEB_PORT` and `PORT`. For production run `pnpm build` then `pnpm start` and open http://127.0.0.1:3000/.
 
 ```sh
 pnpm format:check

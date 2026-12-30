@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-const target = "http://127.0.0.1:" + (process.env.PORT ?? 3000);
+const target = "http://127.0.0.1:" + (process.env.PORT ?? 3187);
 export default defineConfig({
   appType: "mpa",
   plugins: [
