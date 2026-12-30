@@ -44,7 +44,7 @@ test("expiry warnings, accessible fallback and renewed seats share one room dead
     await expect(host.locator('[data-scene="2d"]')).toBeVisible();
     time = 1500000;
     await check();
-    const keep = (p: typeof host) => p.getByRole("button", { name: /Keep room open/ });
+    const keep = (p: typeof host) => p.getByRole("button", { name: /Keep session open/ });
     for (const page of [a, b, host]) await expect(keep(page)).toBeVisible();
     await keep(b).click();
     for (const page of [a, b, host]) await expect(keep(page)).toHaveCount(0);

@@ -1,10 +1,13 @@
+.timer {
+  position: relative;
+}
 .controls {
   display: flex;
   gap: 4px;
-  position: relative;
 }
 .controls button {
   padding: 6px;
+  white-space: nowrap;
 }
 .settings {
   position: absolute;
@@ -53,5 +56,11 @@
     right: auto;
     left: 0;
     z-index: 2;
+  }
+}
+
+@media (max-width: 429px) {
+  .controls button:first-child svg {
+    display: none;
   }
 }

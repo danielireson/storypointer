@@ -91,11 +91,17 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
   await progress(2);
   expect((await probe()).starts).toBe(0);
   await host.evaluate(() => (window.probe.hidden = false));
-  await press("Mute");
+  const toggleSounds = async () => {
+    const settings = host.getByRole("button", { name: "Set discussion timer" });
+    await settings.click();
+    await host.getByRole("checkbox", { name: "Table sounds" }).click();
+    await settings.click();
+  };
+  await toggleSounds();
   await vote(1, "Withdraw 3");
   await progress(1);
   expect((await probe()).starts).toBe(0);
-  await press("Unmute");
+  await toggleSounds();
   await vote(1);
   await expect.poll(async () => (await probe()).starts).toBe(1);
   await press("Reveal cards");
@@ -112,4 +118,61 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
   await press("Close session");
   await expect.poll(async () => (await probe()).closed).toBe(3);
   await Promise.all(guests.map((g) => g.close()));
+});
+
+test("the host chimes once on timer expiry and respects the sound setting", async ({ page }) => {
+  await blockScene(page);
+  await page.addInitScript(() => {
+    const played: number[] = [];
+    Object.defineProperty(window, "AudioContext", {
+      value: class {
+        state = "running";
+        sampleRate = 44100;
+        createBuffer(_channels: number, length: number) {
+          const samples = new Float32Array(length);
+          return { getChannelData: () => samples };
+        }
+        createBufferSource() {
+          return {
+            buffer: null as null | { getChannelData: () => Float32Array },
+            connect() {},
+            start() {
+              const samples = this.buffer!.getChannelData();
+              if (samples.some((v) => Math.abs(v) > 0.01)) played.push(samples.length);
+              document.body.dataset.sounds = JSON.stringify(played);
+            },
+          };
+        }
+        async close() {}
+      },
+    });
+  });
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  const edit = () => page.getByRole("button", { name: "Set discussion timer" }).click();
+  const expiry = page.getByText("Discussion time is up");
+  await page.goto("/");
+  await press("Create session");
+  await expect(page).toHaveURL(/host\?room=/);
+  await expect(page.getByRole("button", { name: /mute|volume/i })).toHaveCount(0);
+  await edit();
+  await page.getByLabel("Discussion seconds").fill("1");
+  await press("Set timer");
+  await press("Start timer");
+  await expect(expiry).toBeVisible();
+  const played = JSON.stringify([Math.ceil(44100 * 0.65)]);
+  await expect(page.locator("body")).toHaveAttribute("data-sounds", played);
+  await edit();
+  await page.getByLabel("Table sounds").uncheck();
+  await press("Set timer");
+  await expect(expiry).toHaveCount(0);
+  await press("Start timer");
+  await expect(expiry).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-sounds", played);
+  await page.reload();
+  await edit();
+  await expect(expiry).toHaveCount(0);
+  await expect(page.getByLabel("Table sounds")).not.toBeChecked();
+  await page.getByLabel("Table sounds").check();
+  await edit();
+  await expect(page.locator("body")).not.toHaveAttribute("data-sounds", /.+/);
 });

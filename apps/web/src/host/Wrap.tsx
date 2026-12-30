@@ -44,7 +44,7 @@ export function CloseRoom({ s }: { s: Live }) {
     </button>
   );
 }
-export function Wrap({ s, children }: { s: Live; children: React.ReactNode }) {
+export function Wrap({ s }: { s: Live }) {
   const { summary, title } = s.view;
   if (!summary) return null;
   const { items, consensus, total, text } = summary;
@@ -106,7 +106,6 @@ export function Wrap({ s, children }: { s: Live; children: React.ReactNode }) {
       </section>
       <footer className="row">
         <p>Copy your summary before closing. This session won’t be saved.</p>
-        {children}
         <CloseRoom s={s} />
       </footer>
     </main>

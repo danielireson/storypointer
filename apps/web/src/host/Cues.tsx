@@ -1,15 +1,27 @@
 import { useEffect, useRef, useState } from "react";
-import { Clock3, Play, Pause, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { Clock3, Play, Pause, RotateCcw } from "lucide-react";
 import type { Live } from "../session/useRoom.ts";
 import { Remaining } from "../shared/ui.tsx";
 import css from "./cues.module.css";
 
-function sound(context: AudioContext, cue: "deal" | "reveal" | "agreement") {
+function sound(context: AudioContext, cue: "deal" | "reveal" | "agreement" | "timer") {
   if (context.state !== "running" || document.hidden) return;
-  const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * 0.15), context.sampleRate);
+  const buffer = context.createBuffer(
+    1,
+    Math.ceil(context.sampleRate * (cue === "timer" ? 0.65 : 0.15)),
+    context.sampleRate,
+  );
   const samples = buffer.getChannelData(0);
   for (let i = 0; i < samples.length; i++) {
     const t = i / context.sampleRate;
+    if (cue === "timer") {
+      const envelope = Math.min(1, t * 180) * Math.exp(-8 * t);
+      samples[i] =
+        0.16 *
+        envelope *
+        (Math.sin(2 * Math.PI * 880 * t) + 0.3 * Math.sin(2 * Math.PI * 1760 * t));
+      continue;
+    }
     samples[i] =
       cue === "agreement"
         ? Math.sin(t * 5000) * Math.exp(-22 * t) * 0.09
@@ -64,8 +76,11 @@ export function useCues(s: Live) {
     const v = s.view,
       old = previous.current;
     previous.current = v;
-    if (!s.online || old.revision + 1 !== v.revision || v.round !== old.round || document.hidden)
-      return;
+    if (!s.online || document.hidden || v.instance !== old.instance) return;
+    // A timer can span several rounds. Only a live running-to-expired transition rings.
+    if (old.timer.end !== null && v.timer.expired && ctx.current && !muted)
+      sound(ctx.current, "timer");
+    if (old.revision + 1 !== v.revision || v.round !== old.round) return;
     if (v.result && !old.result) {
       if (v.result.consensus) set(v.round);
       if (ctx.current && !muted) sound(ctx.current, v.result.consensus ? "agreement" : "reveal");
@@ -110,46 +125,41 @@ export function Confetti() {
     </div>
   );
 }
-export function Mute({ cues }: { cues: ReturnType<typeof useCues> }) {
-  return (
-    <button onClick={cues.toggle} aria-label={cues.muted ? "Unmute" : "Mute"}>
-      {cues.muted ? <VolumeX /> : <Volume2 />}
-    </button>
-  );
-}
-export function Timer({ s }: { s: Live }) {
+export function Timer({ s, cues }: { s: Live; cues: ReturnType<typeof useCues> }) {
   const timer = s.view.timer;
   const [editing, edit] = useState(false);
   const [seconds, set] = useState(String(timer.duration / 1000));
   const disabled = !s.online || !!s.pending;
   const left = Math.ceil(timer.remaining / 1000);
   return (
-    <div className={css.controls}>
-      <button title="Set discussion timer" aria-expanded={editing} onClick={() => edit(!editing)}>
-        <span className="visually-hidden">Set discussion timer </span>
-        <Clock3 />
-        {timer.end !== null ? (
-          <Remaining session={s} end={timer.end} />
-        ) : (
-          <span className="mono">
-            {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
-          </span>
-        )}
-      </button>
-      <button
-        disabled={disabled}
-        aria-label={timer.end === null ? "Start timer" : "Pause timer"}
-        onClick={() => s.send({ type: "timer", action: timer.end === null ? "start" : "pause" })}
-      >
-        {timer.end === null ? <Play /> : <Pause />}
-      </button>
-      <button
-        disabled={disabled}
-        aria-label="Reset timer"
-        onClick={() => s.send({ type: "timer", action: "reset" })}
-      >
-        <RotateCcw />
-      </button>
+    <div className={css.timer}>
+      <div className={css.controls}>
+        <button title="Set discussion timer" aria-expanded={editing} onClick={() => edit(!editing)}>
+          <span className="visually-hidden">Set discussion timer </span>
+          <Clock3 />
+          {timer.end !== null ? (
+            <Remaining session={s} end={timer.end} />
+          ) : (
+            <span className="mono">
+              {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+            </span>
+          )}
+        </button>
+        <button
+          disabled={disabled}
+          aria-label={timer.end === null ? "Start timer" : "Pause timer"}
+          onClick={() => s.send({ type: "timer", action: timer.end === null ? "start" : "pause" })}
+        >
+          {timer.end === null ? <Play /> : <Pause />}
+        </button>
+        <button
+          disabled={disabled}
+          aria-label="Reset timer"
+          onClick={() => s.send({ type: "timer", action: "reset" })}
+        >
+          <RotateCcw />
+        </button>
+      </div>
       {editing && (
         <form
           onKeyDown={(e) => {
@@ -175,6 +185,10 @@ export function Timer({ s }: { s: Live }) {
               value={seconds}
               onChange={(e) => set(e.target.value)}
             />
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={!cues.muted} onChange={cues.toggle} />
+            Table sounds
           </label>
           <button disabled={disabled}>Set timer</button>
         </form>

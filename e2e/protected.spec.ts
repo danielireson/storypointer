@@ -64,7 +64,6 @@ test("protected release rehearsal from private import to size estimate and closu
   await btn(d!, "Back to home").click();
   await expect(d!).toHaveURL(new URL("/", link).href);
   await btn(host, "Close queue").click();
-  await btn(host, "Mute").click();
   await btn(host, "Start timer").click();
   for (const [index, value] of ["S", "M", "M", "L"].entries())
     await btn(people[index]!.page, "Vote " + value).click();

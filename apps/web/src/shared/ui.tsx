@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Copy as CopyIcon, Check, CircleAlert } from "lucide-react";
 import type { Live } from "../session/useRoom.ts";
 export function InlineAlert({ children, id }: { children: ReactNode; id?: string }) {
@@ -54,17 +54,34 @@ export function Remaining({ end, session }: { end: number; session: Live }) {
     </span>
   );
 }
-export function Status({ s }: { s: Live }) {
+function useTimerNotice(s: Live) {
+  const { view, online } = s;
+  const { timer, round, phase } = view;
+  const previousEnd = useRef(timer.end);
+  const [visible, show] = useState(false);
+  useEffect(() => {
+    const finished = previousEnd.current !== null && timer.expired;
+    previousEnd.current = timer.end;
+    show(finished && online && phase !== "summary");
+    if (!finished) return;
+    const timeout = window.setTimeout(() => show(false), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [timer.end, timer.expired, round, phase, online]);
+  return visible;
+}
+
+export function Status({ s, waiting = false }: { s: Live; waiting?: boolean }) {
   const { view: v } = s;
+  const expired = useTimerNotice(s);
+  const notice = !s.online
+    ? "Reconnecting…"
+    : s.error || (!v.hostPresent ? "Waiting for the host to return" : "");
   return (
     <div role="status" className="status">
-      {!s.online
-        ? "Reconnecting…"
-        : s.error || (!v.hostPresent ? "Waiting for the host to return" : "")}
-      {v.timer.expired && <b>Discussion time is up</b>}
+      {notice || (expired ? "Discussion time is up" : waiting && <span>Waiting for a vote</span>)}
       {v.warning && (
         <button onClick={() => s.send({ type: "keep" })}>
-          Keep room open · <Remaining session={s} end={v.expires} />
+          Keep session open · <Remaining session={s} end={v.expires} />
         </button>
       )}
     </div>

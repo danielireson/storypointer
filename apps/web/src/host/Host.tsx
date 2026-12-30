@@ -1,5 +1,5 @@
 import { Discussion } from "../shared/Discussion.tsx";
-import { Confetti, Timer, Mute, useCues } from "./Cues.tsx";
+import { Confetti, Timer, useCues } from "./Cues.tsx";
 import Queue, { navigate } from "./Queue.tsx";
 import { Estimate, Wrap, CloseRoom } from "./Wrap.tsx";
 import {
@@ -108,12 +108,7 @@ export default function Host({ s }: { s: Live }) {
     slot: indices?.get(p.id) ?? i,
     places: indices?.size ?? participants.length,
   }));
-  if (v.summary)
-    return (
-      <Wrap s={s}>
-        <Mute cues={cues} />
-      </Wrap>
-    );
+  if (v.summary) return <Wrap s={s} />;
   const places = indices?.size ?? seats.length;
   const wide = seats.some((p) => (p.value?.length ?? 0) > 3);
   const compact = phone || places > 20 || wide;
@@ -150,8 +145,7 @@ export default function Host({ s }: { s: Live }) {
             <Progress s={s} />
           </div>
           <div className="row">
-            <Timer s={s} />
-            <Mute cues={cues} />
+            <Timer s={s} cues={cues} />
             <button
               ref={queueButton}
               aria-expanded={drawer}
@@ -161,7 +155,6 @@ export default function Host({ s }: { s: Live }) {
             </button>
           </div>
         </header>
-        <Status s={s} />
         <div
           data-scene={active ? "3d" : compact ? "compact" : "2d"}
           className={css.space}
@@ -244,6 +237,7 @@ export default function Host({ s }: { s: Live }) {
         <footer className="stack">
           <Results s={s} />
           {v.discussion.state !== "ready" && <Discussion s={s} />}
+          <Status s={s} waiting={!v.result && !v.canReveal && !v.deadline} />
           <div className="panel row">
             {v.result ? (
               <button
@@ -264,7 +258,6 @@ export default function Host({ s }: { s: Live }) {
                 {v.deadline ? "Revealing…" : "Reveal cards"}
               </button>
             )}
-            {!v.result && !v.canReveal && !v.deadline && <small>Waiting for a vote</small>}
             {v.discussion.state === "ready" && <Discussion s={s} />}
             <Estimate key={v.round + v.phase} s={s} />
             <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "summary")}>
