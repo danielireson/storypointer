@@ -31,8 +31,8 @@ export function Surface({ lite }: { lite: boolean }) {
   );
   return (
     <group>
-      <mesh position={[0.09, -0.922, 0.12]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[13.1, 9.4]} />
+      <mesh scale={[6.55, 4.7, 1]} position={[0.09, -0.922, 0.12]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1, 48]} />
         <meshBasicMaterial
           map={maps.shadow}
           color="#633e28"
@@ -57,7 +57,11 @@ export function Surface({ lite }: { lite: boolean }) {
       </mesh>
       <mesh scale={[4.47, 3.055, 1]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[1, 128]} />
-        <meshLambertMaterial map={maps.felt} />
+        {lite ? (
+          <meshBasicMaterial map={maps.felt} color="#f8f6f2" />
+        ) : (
+          <meshLambertMaterial map={maps.felt} />
+        )}
       </mesh>
     </group>
   );

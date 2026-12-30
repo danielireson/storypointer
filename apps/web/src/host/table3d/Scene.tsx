@@ -2,6 +2,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   Group,
+  InstancedMesh,
   type Mesh,
   type RingGeometry,
   type MeshBasicMaterial,
@@ -31,8 +32,8 @@ function cardResources() {
   const map = cardPrint(),
     glint = sheen();
   return {
-    front: new RoundedBoxGeometry(0.64, 0.055, 1, 2, 0.027),
-    back: new PlaneGeometry(0.595, 0.955),
+    front: new RoundedBoxGeometry(0.64, 0.055, 1, 1, 0.027),
+    back: new PlaneGeometry(0.595, 0.955).rotateX(-Math.PI / 2).translate(0, 0.032, 0),
     map,
     glint,
     white: new MeshPhongMaterial({
@@ -44,13 +45,15 @@ function cardResources() {
     green: new MeshLambertMaterial({ map, emissiveMap: glint, emissive: "#a8997c" }),
   };
 }
-function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
+function Ensemble({ frame, reduced, lite }: { frame: Props; reduced: boolean; lite: boolean }) {
   const pulse = useRef<Mesh<RingGeometry, MeshBasicMaterial>>(null);
   const shadows = useMemo(contacts, []);
-  const cast = useMemo(() => figures(shadows.hand), [shadows]);
+  const cast = useMemo(() => figures(shadows.hand, lite), [shadows, lite]);
   const director = useMemo(createDirector, []);
   const geometry = useMemo(cardResources, []);
-  const hands = useRef(new Map<string, Group>());
+  const card = useMemo(() => new Group(), []);
+  const stocks = useRef<InstancedMesh>(null),
+    backs = useRef<InstancedMesh>(null);
   const { gl, size, camera, invalidate } = useThree();
   const view = useMemo(projection, []);
   useLayoutEffect(() => {
@@ -64,13 +67,13 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
     () => frame.seats.map((seat) => ({ seat, a: anchor(seat, frame.round) })),
     [frame.seats, frame.round],
   );
+  useEffect(() => () => cast.dispose(), [cast]);
   useEffect(
     () => () => {
-      cast.dispose();
       shadows.dispose();
       for (const item of Object.values(geometry)) item.dispose();
     },
-    [cast, geometry, shadows],
+    [geometry, shadows],
   );
   useLayoutEffect(() => {
     const snap = () => {
@@ -95,6 +98,9 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
     ring.material.opacity = agreement.light;
     const resize = view.frame(camera, size.width, size.height, pose, now, !reduced);
 
+    const paper = stocks.current!,
+      print = backs.current!;
+    paper.count = print.count = 0;
     cast.begin();
     shadows.begin(pose.height);
     geometry.glint.offset.x = frame.revealed ? -0.12 - pose.turn * 2 : 1 - pose.lift * 1.12;
@@ -102,8 +108,6 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
       const t = director.elapsed(seat, now);
       shadows.seat(a);
       cast.draw(a, seat.id, t, pose.lean, agreement.cheer);
-      const card = hands.current.get(seat.id)!;
-      card.visible = t > 0;
 
       const path = deal(a, t);
       const turn = seat.value === null ? 0 : pose.turn;
@@ -120,9 +124,15 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
       );
       card.rotation.set(0, path.yaw * (1 - turn) * (1 - lift), path.roll + turn * Math.PI, "YXZ");
       card.scale.setScalar(path.size * a.cardScale);
-      if (card.visible) shadows.stock(card.position, card.scale.x, card.rotation.y);
+      card.updateMatrix();
+      if (t > 0) {
+        shadows.stock(card.position, card.scale.x, card.rotation.y);
+        paper.setMatrixAt(paper.count++, card.matrix);
+        if (turn < 1) print.setMatrixAt(print.count++, card.matrix);
+      }
       view.project(camera, seat, a, card, turn, pose.emphasis, size.width, size.height);
     }
+    paper.instanceMatrix.needsUpdate = print.instanceMatrix.needsUpdate = true;
     cast.finish();
     shadows.finish();
     if (director.active(now) || pose.moving || agreement.moving || resize) invalidate();
@@ -135,23 +145,13 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
       </mesh>
       <primitive object={cast.root} />
       <primitive object={shadows.root} />
-      {actors.map(({ seat }) => (
-        <group
-          key={seat.id}
-          ref={(node) => {
-            if (node) hands.current.set(seat.id, node);
-            else hands.current.delete(seat.id);
-          }}
-        >
-          <mesh castShadow geometry={geometry.front} material={geometry.white} />
-          <mesh
-            position={[0, 0.032, 0]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            geometry={geometry.back}
-            material={geometry.green}
-          />
-        </group>
-      ))}
+      <instancedMesh
+        ref={stocks}
+        args={[geometry.front, geometry.white, 20]}
+        castShadow
+        frustumCulled={false}
+      />
+      <instancedMesh ref={backs} args={[geometry.back, geometry.green, 20]} frustumCulled={false} />
     </>
   );
 }
@@ -211,7 +211,7 @@ function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () 
       />
       <directionalLight position={[3, 4, -6]} intensity={0.67} color="#e8f5ff" />
       <Surface lite={props.lite} />
-      <Ensemble frame={props} reduced={reduced} />
+      <Ensemble frame={props} reduced={reduced} lite={props.lite} />
     </>
   );
 }

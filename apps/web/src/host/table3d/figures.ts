@@ -25,13 +25,17 @@ const skin = ["#d68e5e", "#8d5137", "#fac59a", "#b66e4b", "#f1aa75"];
 const hair = ["#412a22", "#2a2228", "#bc6635", "#734735", "#e4b66d", "#4b3331"];
 
 // A batch per shape keeps draw calls independent of the number of seats.
-export function figures(shadow: (x: number, z: number, k: number) => void) {
+export function figures(shadow: (x: number, z: number, k: number) => void, lite: boolean) {
   const root = new Group();
   const material = new MeshLambertMaterial();
-  const sphere = new InstancedMesh(new SphereGeometry(1, 14, 10), material, 20 * 50);
+  const sphere = new InstancedMesh(
+    new SphereGeometry(1, lite ? 8 : 12, lite ? 6 : 9),
+    material,
+    20 * 50,
+  );
   const rounded = new InstancedMesh(new RoundedBoxGeometry(2, 2, 2, 1, 0.52), material, 20 * 9);
   const cap = new InstancedMesh(
-    new SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, 1.55),
+    new SphereGeometry(1, lite ? 12 : 18, lite ? 6 : 10, 0, Math.PI * 2, 0, 1.55),
     material,
     20,
   );
