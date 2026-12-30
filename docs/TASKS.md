@@ -8,8 +8,25 @@ When planning UI work, pair each [product flow](PRODUCT.md) with its [high-fidel
 
 - [x] Draft the [product specification](PRODUCT.md). It covers the team workflow, round rules, v1 scope, non-goals and [open decisions](PRODUCT.md#open-decisions).
 
-## P2 — Plan the implementation
+## P2 — Scaffold the application
 
-- [ ] Once the product direction is settled, turn it into a prioritized implementation roadmap here.
-- [ ] Confirm the proposed stack during scaffolding. Verify local commands, update the README and working conventions, and document architecture and testing once the implementation exists.
-- [ ] Verify the [design criteria](DESIGN.md#visual-acceptance) against rendered screens and the [deployment preflight](DEPLOYMENT.md#preflight-for-every-release) against the production image.
+- [x] Agree the [v1 stack and boundaries](../AGENTS.md#stack-and-boundaries). The four workspace packages, dependency rules, room ownership and verification expectations are documented there.
+- [ ] Scaffold the four packages. Verify dependency compatibility, pin Node and pnpm, and commit the root lockfile. Check that forbidden imports fail, including indirect browser imports of server-only code.
+- [ ] Verify development proxying, health, WebSocket connections and production asset serving. Run formatting, lint, typecheck, test and build commands from the root. Record verified commands in the [README](../README.md).
+
+## P3 — Play a complete freehand round
+
+- [ ] Implement room creation, joining, private voting, countdown, reveal, results and re-voting with the default deck. Test deadlines, duplicate actions and stale rounds with a controlled clock.
+- [ ] Connect the host table and private hand. Exercise one host and two independent controllers in Playwright. Inspect pre-reveal messages and verify the join and controller routes load no 3D code.
+- [ ] Verify reconnects, facilitator and player tabs in one browser, host absence, removal, closure, expiry and code reuse. Recheck privacy on recovery.
+- [ ] Compare the same round across screens against the [design criteria](DESIGN.md#visual-acceptance), including the 2D fallback. Record device and performance evidence separately.
+
+## P4 — Complete the estimation workflow
+
+- [ ] Add room options, decks, spectators and reveal permissions. Test roster changes during voting and countdown.
+- [ ] Add issue entry, import and queue management. Verify attempt history, accepted estimates, summary totals and safe copying.
+
+## P5 — Facilitation and release checks
+
+- [ ] Add the discussion timer, targeted throws, reactions and celebrations. Verify reduced motion, mute and uninterrupted round transitions.
+- [ ] Verify the [deployment preflight](DEPLOYMENT.md#preflight-for-every-release) against the production image and record the [quality targets](PRODUCT.md#quality-targets) tested on named hardware.

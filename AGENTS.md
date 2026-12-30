@@ -2,12 +2,37 @@
 
 ## Stack and boundaries
 
-Proposed starting stack for scaffolding, following Socialquiz's conventions. Use Node.js, pnpm, strict TypeScript and ESM. Build the web client with React, Vite and CSS Modules. Load Three.js and React Three Fiber only where 3D is needed. Serve the production build and Socket.IO with WebSocket transport from one Fastify process. Use Zod for shared contracts, Vitest for rules and integration tests, Playwright for browser flows, Oxlint and Oxfmt for code checks. Confirm versions and document working root commands during scaffolding.
+For v1, use one pnpm workspace with a single root lockfile and one deployable application. Target Node.js 26, strict TypeScript 6 and ESM. Prefer TypeScript for new scripts. Pin Node and pnpm consistently across local development and Docker during scaffolding. Verify package compatibility and root commands before adding setup instructions to the README.
 
-- Keep estimation, permissions and round transitions independent of rendering and transport. Inject time for countdown and expiry tests.
-- The server owns membership, roles, deadlines and results. Validate actions against the current room, round and phase. Handle duplicate actions once. Generate separate public and private views before sending data.
-- Keep the controller free of the 3D runtime, including indirect imports. Share tokens and accessible UI. Batch repeated meshes and cap rendering resolution as needed. Animation, physics and audio never advance a round.
-- Prefer TypeScript for new scripts and follow the established project runtime.
+- **Browser** — React 19, Vite 8, CSS Modules and shared CSS custom properties. Use Three.js and React Three Fiber for the host table.
+- **Runtime** — One Fastify 5 process in a single Dokku container serves the built client, `GET /api/health` and Socket.IO 4 over WebSocket on the same HTTP server. Proxy API and socket traffic through Vite in development. Follow the [deployment guide](docs/DEPLOYMENT.md) for the production image and public origin.
+- **Quality** — Oxlint, Oxfmt, strict typechecking, Vitest for rules and integration tests, Playwright for browser flows.
+
+### Workspace ownership
+
+| Location | Owns | Workspace dependencies |
+| --- | --- | --- |
+| `packages/contracts` | Zod 4 schemas and inferred types for commands, acknowledgements, errors and recipient views | None |
+| `packages/game` | Server-only pure rules for eligibility, permissions, rounds, estimates and history. Project state into safe recipient views here. | Contracts |
+| `apps/server` | HTTP, sockets, credentials, in-memory room registry, command ordering and scheduling | Contracts and game |
+| `apps/web` | Entry, host, controller, browser session and shared accessible UI | Contracts |
+
+Keep private room state out of contracts. Use package exports across boundaries and colocate tests with their owners. Put cross-browser flows in `e2e/`. Check imports automatically, including indirect paths from the browser to server-only code.
+
+### Room lifecycle and privacy
+
+- Keep rooms in a process-local Map. Give each room instance a unique identity independent of its reusable invite code. Keep socket and timer handles outside game state. A restart ends all rooms. No database, Redis, external session service or second room owner in v1.
+- Clients request actions. The server decides eligibility, accepted votes, deadlines, transitions and results. Validate incoming commands against the shared schemas. For members, derive identity from the authenticated session and check membership, permissions, round and phase on every action. Process commands in server receipt order per room. Deduplicate retries by room instance, actor, applicable round and action ID with bounded retention.
+- Pass server time into the rules. Apply due transitions before processing a command, even if a timer callback ran late. Use the same transitions for scheduled wake-ups. Only deliberate activity extends room life. The discussion timer and visual effects cannot trigger reveal.
+- Construct outgoing views from explicitly allowed fields. Before reveal the host and spectators see voting status only. A player may also see their own accepted pick. Apply this to acknowledgements, errors, broadcasts and reconnects. Never broadcast raw state or hide private fields in the UI.
+- On reconnect, revalidate credentials and send a fresh snapshot with the room instance, revision and applicable deadlines. Ignore superseded updates. Keep facilitator and controller credentials in separate local storage keys so both roles work in one browser. Keep credentials out of invites and follow the [privacy rules](docs/PRODUCT.md#privacy-recovery-and-expiry) for revocation, storage and logging.
+
+### Browser boundaries
+
+- In `apps/web/src`, separate `entry/`, `host/`, `controller/`, `session/` and `shared/`. Let the session layer own Socket.IO, recovery and pending commands. Render accepted state from server snapshots. A pending swap must preserve the last accepted card.
+- Lazy-load `host/table3d/` only on the host. Use a lightweight preview with fictional data for desktop entry. Keep the controller entirely 2D with no continuous render loop. Check the production join and controller paths for accidental 3D downloads.
+- Feed the scene and the 2D fallback the same public table view. Keep controls, roster, progress and results in accessible HTML. Batch repeated meshes and reduce pixel density and effects before sacrificing legibility. Respect reduced motion and host mute. Never gate a transition on animation, physics or sound.
+- Keep rendering inside the web app. Defer a separate studio package, physics engine, animation framework or post-processing stack until a specific tabletop requirement justifies it.
 
 ## Autonomous development
 
@@ -19,7 +44,11 @@ Proposed starting stack for scaffolding, following Socialquiz's conventions. Use
 
 ## Definition of done
 
-Verify observable behaviour and add focused regression coverage where appropriate. Run relevant available checks and update affected guides. For multiplayer changes compare independent host and controller sessions, including private payloads and recovery. For visual changes inspect rendered screens against the [design checks](docs/DESIGN.md#visual-acceptance). Keep physical-device, human and reference checks open until verified.
+Verify observable behaviour, run relevant available checks and update affected guides. Add focused regression coverage for changed boundaries.
+
+- Use a controlled clock for countdown cutoffs, host absence and expiry. Exercise duplicate commands, stale rounds, removal and code reuse through the server.
+- Inspect actual socket payloads before reveal, including reconnects. In Playwright run one host and two isolated controllers through a freehand round, reveal, re-vote and refresh. Also verify a facilitator playing in a separate tab in the same browser context.
+- For visual changes compare rendered screens against the [design checks](docs/DESIGN.md#visual-acceptance). Keep physical-device, human and reference checks open until verified.
 
 ## Context map
 
