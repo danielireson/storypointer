@@ -19,20 +19,28 @@ export function Brand() {
 }
 export function Copy({ text, label }: { text: string; label: string }) {
   const [state, set] = useState("");
+  const caption = state === "Copied" ? state : label;
+  const reset = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(reset.current), []);
   return (
     <>
       <button
+        aria-label={caption}
+        title={caption}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text);
+            window.clearTimeout(reset.current);
             set("Copied");
+            reset.current = window.setTimeout(() => set(""), 2500);
           } catch {
+            window.clearTimeout(reset.current);
             set("manual");
           }
         }}
       >
         {state === "Copied" ? <Check /> : <CopyIcon />}
-        {state === "Copied" ? state : label}
+        <span>{caption}</span>
       </button>
       {state === "manual" && (
         <textarea aria-label={label} readOnly onFocus={(e) => e.target.select()} value={text} />

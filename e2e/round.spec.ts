@@ -42,7 +42,9 @@ test("freehand from shared link and manual entry through closure", async ({
   if (browserName === "chromium") {
     await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await btn(host, "Copy join link").click();
+    await expect(btn(host, "Copied")).toBeVisible();
     expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(link);
+    await expect(btn(host, "Copy join link")).toBeVisible({ timeout: 6000 });
   }
   await a.goto(link);
   await expect(a.getByLabel("Session code")).toHaveValue(code);
