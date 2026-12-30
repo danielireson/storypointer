@@ -6,10 +6,10 @@ When planning UI work, pair each [product flow](PRODUCT.md) with its [high-fidel
 
 ## P1 — Define the product
 
-- [ ] Draft `docs/PRODUCT.md`: describe the audience, problem, core experience, v1 scope, non-goals and open decisions. Base later project setup on this direction.
+- [x] Draft the [product specification](PRODUCT.md). It covers the team workflow, round rules, v1 scope, non-goals and [open decisions](PRODUCT.md#open-decisions).
 
 ## P2 — Plan the implementation
 
 - [ ] Once the product direction is settled, turn it into a prioritized implementation roadmap here.
-- [ ] Choose the stack, local commands and verification approach, then update `AGENTS.md` and `README.md`.
-- [ ] Define design and deployment guidance when those decisions become concrete.
+- [ ] Confirm the proposed stack during scaffolding. Verify local commands, update the README and working conventions, and document architecture and testing once the implementation exists.
+- [ ] Verify the [design criteria](DESIGN.md#visual-acceptance) against rendered screens and the [deployment preflight](DEPLOYMENT.md#preflight-for-every-release) against the production image.

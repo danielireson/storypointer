@@ -17,12 +17,31 @@ Use these six screens as the visual and interaction direction for Storypointer. 
 | [Reveal](../tmp/references/design/vote_reveal_flip_consensus/screen.png) | [Source](../tmp/references/design/vote_reveal_flip_consensus/code.html) | Keep players in place as cards turn face-up. Ring the high and low votes and group the distribution with the final estimate control. |
 | [Session wrap-up](../tmp/references/design/session_summary_history/screen.png) | [Source](../tmp/references/design/session_summary_history/code.html) | Lead with session totals and a copy action, then list expandable rounds with their agreed estimates. |
 
+Use this guide for materials, motion and accessibility. Use the screenshots for composition and the HTML for component details. The exports contain illustrative copy, sample calculations and partial decks. Render the full [selected deck](PRODUCT.md#decks), derive [results](PRODUCT.md#results-and-agreement) from live votes and follow the labels below. Keep the entry preview internally consistent, with either hidden cards and progress or revealed cards and results. Use fictional sample data.
+
+If exports are unavailable, work from the written guidance and record visual comparison as pending. Keep private exports out of commits and builds.
+
+## 3D tabletop
+
+Use an elevated three-quarter view with gentle perspective. Frame the entire oval and name tags, keeping the nearest seats clear of the controls. Use the pale sage and oak tokens below even where the screenshots appear grey. Keep the white stage bright, with a warm pool of light, soft contact shadows and subtle grain. Keep names and values in focus.
+
+Use simple rounded seated figures with varied clothing and skin tones. Anchor readable labels to seats. Bevel the thin white cards, use emerald patterned backs and keep face values upright to the viewer. Deal from the seat toward the centre. Keep seats stable through reveal and discussion. Ring and slightly raise every extreme, adding high and low text cues. When the queue opens, reframe within the remaining width.
+
+| Players | Layout to verify |
+| --- | --- |
+| 2 | Place seats across the table and frame the pair closely. |
+| 5–10 | Space figures around the rim as in the host reference. |
+| 11–20 | Reduce figure detail and stagger labels. Keep card ownership clear. |
+| 21–50+ | Use compact grouped seats and a scrollable roster with voting status and revealed values. Keep totals and outliers visible. |
+
+Reduce shadows, effects and pixel density before sacrificing readable text. If 3D is unavailable, offer a 2D seat and card layout with the same controls, privacy and results.
+
 ## Colors
 
 The palette pairs **Crisp White** (`#FFFFFF`) and **Pale Sage Felt** (`#D7E8DD`) with **Light Oak** (`#DFD1BC`), **Forest Emerald** (`#1B4D35`), **Warm Charcoal** (`#2D2B28`), and **Deep Pine Green** (`#0F3523`) highlights. The Host View runs in **light mode** so the entire workspace feels airy, playful, and modern while preserving the physicality of a real card table.
 
 - **Primary & Emerald:** Forest emerald anchors primary status indicators, card backs, and active highlights.
-- **Secondary & Warm Charcoal:** Warm charcoal (`#2D2B28`) marks active turns, consensus flourishes, and primary facilitator actions like Flip Cards and Deal the Table.
+- **Secondary & Warm Charcoal:** Warm charcoal (`#2D2B28`) marks primary actions such as Create table and Reveal cards.
 - **Tertiary & Deep Pine Green:** Deep pine green (`#0F3523`), darker than the primary emerald, highlights playful table props, outliers, and secondary interactive controls.
 - **Crisp White Cardstock:** Pure white surfaces (`#FFFFFF`) for floating HUD pills and revealed face-up cards.
 - **Status:** Emerald success (`#2E7D4F`) for consensus and voted states; warm amber (`#D97706`) for outliers; crimson (`#BA1A1A`) for destructive or timer-expired states.
@@ -31,8 +50,8 @@ The palette pairs **Crisp White** (`#FFFFFF`) and **Pale Sage Felt** (`#D7E8DD`)
 colors:
   felt-baize: "#D7E8DD"
   felt-highlight: "#EBF4EE"
-  walnut-rim: "#DFD1BC"
-  brass-gold: "#2D2B28"
+  oak-rim: "#DFD1BC"
+  charcoal: "#2D2B28"
   ivory-card: "#FFFFFF"
   ivory-ink: "#1A1D1B"
   status-success: "#2E7D4F"
@@ -72,43 +91,6 @@ colors:
     inverse-surface: "#262B28"
     inverse-on-surface: "#F5F7F5"
     inverse-primary: "#A9CFB7"
-    shadow: "#000000"
-    scrim: "#000000"
-  dark:
-    primary: "#A9CFB7"
-    on-primary: "#143726"
-    primary-container: "#123524"
-    on-primary-container: "#7A9F88"
-    secondary: "#D6D2CB"
-    on-secondary: "#1F1D1B"
-    secondary-container: "#44413C"
-    on-secondary-container: "#EDEBE6"
-    tertiary: "#7AC79F"
-    on-tertiary: "#072115"
-    tertiary-container: "#123D29"
-    on-tertiary-container: "#D3EBE0"
-    error: "#FFB4AB"
-    on-error: "#690005"
-    error-container: "#93000A"
-    on-error-container: "#FFDAD6"
-    background: "#1D1108"
-    on-background: "#F8DDCF"
-    surface: "#1D1108"
-    surface-dim: "#1D1108"
-    surface-bright: "#46362C"
-    surface-container-lowest: "#170B05"
-    surface-container-low: "#261910"
-    surface-container: "#2A1D14"
-    surface-container-high: "#36271D"
-    surface-container-highest: "#413127"
-    on-surface: "#F8DDCF"
-    surface-variant: "#414843"
-    on-surface-variant: "#C1C8C1"
-    outline: "#8B928C"
-    outline-variant: "#414843"
-    inverse-surface: "#F8DDCF"
-    inverse-on-surface: "#3D2D23"
-    inverse-primary: "#436652"
     shadow: "#000000"
     scrim: "#000000"
 ```
@@ -210,7 +192,7 @@ rounded:
 
 ## Motion & Micro-interaction
 
-Motion feels physical and responsive: HUD toggles land in `120ms`, cards deal onto the felt with a crisp `240ms` deceleration, and the simultaneous reveal flip unfolds over `420ms`. Respect `prefers-reduced-motion` and animate only `transform` and `opacity`.
+Motion feels physical and responsive: HUD toggles land in `120ms`, cards deal onto the felt with a crisp `240ms` deceleration, and the simultaneous reveal flip unfolds over `420ms`. For DOM transitions animate only `transform` and `opacity`. The 3D scene can move the camera and simulate props independently. Start flips at the server reveal. Never wait for an animation to finish before accepting the next state.
 
 ```yaml
 motion:
@@ -232,10 +214,23 @@ motion:
     timingFunction: cubic-bezier(0.2, 0, 0, 1)
 ```
 
-## Voice & Content Strategy
+With reduced motion, replace throws, confetti, flips and camera moves with static cues and immediate state changes. Use brief deal, reveal and agreement sounds on the host. Provide a persistent mute control during the session. Keep controllers quiet and never rely on audio alone.
 
-Copy is **warm, concise, and action-oriented**. Use sentence case for all labels, headings, and queue items. Lead buttons with clear verbs (`Reveal Cards`, `Re-vote Round`, `Add Issue`, `Copy Join Link`). Refer consistently to **Players**, **Spectators**, **Issues**, and **Table**. Empty states stay encouraging and direct (e.g., `"No issues queued yet — voting freehand"`).
+## Voice and controls
 
-## Components
+Use warm, direct sentence case. Use **Create table**, **Join table**, **Copy join link**, **Reveal cards**, **Re-vote**, **Add issue**, **Accept estimate**, **Copy summary** and **Close room** consistently. Call participants players or spectators. Preserve imported issue titles as written.
 
-Use the [screen exports](#high-fidelity-references) to compare shared components in context. The room badge and issue status should be recognizable on both devices. Give the selected card a clear raised edge in the private hand and show only the emerald back on the shared table until reveal.
+## Interaction states
+
+- **Entry.** Keep the default create action available without editing settings. Show field-level errors for invalid codes, passwords and duplicate names. Preserve the entered name on retry.
+- **Waiting.** Keep the invite prominent on an empty table. Show “No issues queued yet — voting freehand” in an empty drawer. Explain invalid import rows before submission.
+- **Voting.** Match the room badge, issue and progress across devices. Raise the selected private card and distinguish sending from accepted. Keep the accepted pick visible during a failed swap. Show only the emerald back on the table. Spectators see reactions and status in place of a hand.
+- **Countdown and results.** Show the same remaining time on both screens. Tell late arrivals when they can vote. After reveal, replace the private picker with results and announce the outcome. Distinguish a suggested estimate from an accepted one.
+- **Recovery.** Indicate connection loss, disable unavailable actions and restore the current phase on reconnect. Explain host absence and expiry. Offer a fresh start when recovery is impossible.
+- **Summary.** Keep copy and resume available before closure. Confirm closing and explain that the history will disappear.
+
+## Visual acceptance
+
+Inspect the rendered host at 1920 × 1080, 1366 × 768 and 1280 × 720 with the drawer open and closed. Check the private hand at 320 × 568, 390 × 844 and in a desktop tab. Wrap or scroll long decks so every card remains reachable. Keep the selected card and voting status clear. Verify long names and issue titles, and test 2, 5, 10, 20 and 50 seats.
+
+Compare the same round on host and controller before and after reveal. Check readability through screen sharing. Use keyboard-operable controls, visible focus, labelled values, generous touch targets and text or shape alongside colour. Expose the table roster, progress and results as accessible HTML. Verify reduced motion, mute and the 2D fallback. Record simulated and physical-device evidence separately.
