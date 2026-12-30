@@ -23,6 +23,18 @@ export function navigate(s: Live, target: number | "summary" | "freehand" | "res
     revision: v.revision,
   });
 }
+export function NewQuickVote({ s }: { s: Live }) {
+  return (
+    <button
+      disabled={!s.online || !!s.pending || !!s.view.deadline}
+      onClick={() => navigate(s, "freehand")}
+      title="Start a separate vote without adding an issue"
+    >
+      New quick vote
+    </button>
+  );
+}
+
 function Editor({ s, close }: { s: Live; close: () => void }) {
   const [mode, set] = useState("Issue");
   const [input, change] = useState("");
@@ -183,9 +195,7 @@ export default function Queue({ s }: { s: Live }) {
         <Editor s={s} close={() => show(false)} />
       ) : (
         <>
-          <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "freehand")}>
-            New freehand
-          </button>
+          <NewQuickVote s={s} />
           <button autoFocus onClick={() => show(true)}>
             Add issue
           </button>

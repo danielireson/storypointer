@@ -14,7 +14,7 @@ function listen(page: Page) {
   );
   return views;
 }
-test("freehand from shared link and manual entry through closure", async ({
+test("quick vote from shared link and manual entry through closure", async ({
   browser,
   page: host,
   browserName,
@@ -135,7 +135,7 @@ test("freehand from shared link and manual entry through closure", async ({
     await expect(host.getByText("50%", { exact: true })).toBeVisible();
     await btn(host, "Copy summary").click();
     expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(
-      "Freehand 1 — 8\nDelivery — 5",
+      "Quick vote 1 — 8\nDelivery — 5",
     );
   }
   host.once("dialog", (d) => d.accept());
@@ -286,4 +286,59 @@ test("failed swap retains accepted card and a transport break restores it", asyn
   await expect(host.getByText("Alice", { exact: true })).toBeVisible({ timeout: 10000 });
   await expect(btn(hand, "Withdraw 3")).toBeEnabled();
   await hand.close();
+});
+
+test("new quick votes keep separate history while re-votes stay on the same item", async ({
+  page: host,
+  browser,
+}) => {
+  await host.setViewportSize({ width: 320, height: 568 });
+  await host.goto("/");
+  await btn(host, "Create session").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const header = host.locator("header");
+  await expect(header.getByText("Quick vote 1")).toBeVisible();
+  await expect(header.getByText("Voting ad-hoc")).toBeVisible();
+  const hand = await browser.newPage();
+  try {
+    await hand.goto(host.url().replace("/host?", "/join?"));
+    await hand.getByLabel("Your name").fill("Dana");
+    await btn(hand, "Join session").click();
+    const reveal = async (value: string) => {
+      await btn(hand, "Vote " + value).click();
+      await btn(host, "Reveal cards").click();
+      await expect(btn(host, "Re-vote")).toBeVisible();
+    };
+    await reveal("3");
+    const next = btn(host, "New quick vote");
+    const retry = btn(host, "Re-vote");
+    expect((await next.boundingBox())!.y).toBe((await retry.boundingBox())!.y);
+    host.once("dialog", (dialog) => dialog.dismiss());
+    await next.click();
+    await expect(retry).toBeVisible();
+    await retry.click();
+    await expect(hand.getByRole("heading", { name: "Quick vote 1" })).toBeVisible();
+    await reveal("5");
+    await btn(host, "Accept estimate").click();
+    await expect(host.getByText("Accepted · 5")).toBeVisible();
+    await next.click();
+    await expect(hand.getByRole("heading", { name: "Quick vote 2" })).toBeVisible();
+    await expect(btn(host, "Reveal cards")).toBeDisabled();
+    await reveal("8");
+    await btn(host, "Accept estimate").click();
+    await expect(host.getByText("Accepted · 8")).toBeVisible();
+    await btn(host, "Queue").click();
+    const queue = host.getByRole("complementary", { name: "Queue" });
+    await expect(queue.getByText("No issues in the queue")).toBeVisible();
+    await queue.getByRole("button", { name: "New quick vote" }).click();
+    await expect(header.getByText("Quick vote 3")).toBeVisible();
+    await btn(host, "Queue").click();
+    await btn(host, "View summary").click();
+    const items = host.locator("details > summary");
+    await expect(items).toHaveCount(2);
+    await expect(items.nth(0)).toContainText("Quick vote 1 · 2 reveals");
+    await expect(items.nth(1)).toContainText("Quick vote 2 · 1 reveal");
+  } finally {
+    await hand.close();
+  }
 });

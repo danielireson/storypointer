@@ -56,7 +56,7 @@ Keep private room state out of contracts. Use package exports across boundaries 
 Verify observable behaviour, run relevant available checks and update affected guides. Add focused regression coverage for changed boundaries.
 
 - Use a controlled clock for countdown cutoffs, host absence and expiry. Exercise duplicate commands, stale rounds, removal and code reuse through the server.
-- Inspect actual socket payloads before reveal, including reconnects. In Playwright run one host and two isolated controllers through a freehand round, reveal, re-vote and refresh. Also verify a facilitator playing in a separate tab in the same browser context.
+- Inspect actual socket payloads before reveal, including reconnects. In Playwright run one host and two isolated controllers through a quick vote, reveal, re-vote and refresh. Also verify a facilitator playing in a separate tab in the same browser context.
 - For visual changes compare rendered screens against the [design checks](docs/DESIGN.md#visual-acceptance). Keep physical-device, human and reference checks open until verified.
 
 ## Context map

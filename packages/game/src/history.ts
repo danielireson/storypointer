@@ -16,7 +16,7 @@ export function initialHistory() {
 function freehand(id: number, n: number): Item {
   return {
     id,
-    title: "Freehand " + n,
+    title: "Quick vote " + n,
     freehand: true,
     accepted: null,
     acceptedRound: null,

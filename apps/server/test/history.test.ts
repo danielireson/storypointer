@@ -67,7 +67,7 @@ it("protects the active round against stale tabs and requires confirmation", () 
   expect(accept("?")).toBe("invalid");
   expect(accept("8")).toBeUndefined();
   expect(go("freehand")).toBeUndefined();
-  expect(r.items.get(r.active)?.title).toBe("Freehand 2");
+  expect(r.items.get(r.active)?.title).toBe("Quick vote 2");
   expect(r.attempts).toHaveLength(1);
 });
 it("keeps long histories available without resending them on every pick", () => {

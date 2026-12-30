@@ -26,7 +26,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   const add = button(host, "Add issue");
   await expect(button(host, "Queue")).toBeInViewport();
   await expect(button(host, "Close queue")).toHaveCount(0);
-  const quick = button(host, "New freehand");
+  const quick = button(host, "New quick vote");
   await expect(quick).toBeFocused();
   const empty = host.getByText("No issues in the queue", { exact: true });
   await expect(empty).toBeVisible();
@@ -34,6 +34,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   expect((await add.boundingBox())!.y).toBeLessThan(emptyBox.y);
   const quickBox = (await quick.boundingBox())!;
   expect(quickBox.y + quickBox.height).toBeLessThanOrEqual((await add.boundingBox())!.y);
+  await expect(host.getByRole("heading", { name: "Quick votes" })).toHaveCount(0);
   const participants = host.getByRole("heading", { name: "Participants", exact: true });
   await expect(participants).toHaveCount(0);
   await button(host, "Add issue").click();

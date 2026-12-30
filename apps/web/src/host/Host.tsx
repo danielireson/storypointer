@@ -1,6 +1,6 @@
 import { Discussion } from "../shared/Discussion.tsx";
 import { Confetti, Timer, useCues } from "./Cues.tsx";
-import Queue, { navigate } from "./Queue.tsx";
+import Queue, { navigate, NewQuickVote } from "./Queue.tsx";
 import { Estimate, Wrap, CloseRoom } from "./Wrap.tsx";
 import {
   Component,
@@ -134,6 +134,7 @@ export default function Host({ s }: { s: Live }) {
             <div className={css.active}>
               <strong>{v.active.title}</strong>
               {v.active.accepted && <span className="pill">{v.active.accepted}</span>}
+              {v.active.freehand && <small className={css.quickHint}>Voting ad-hoc</small>}
               {v.active.url && (
                 <a href={v.active.url} rel="noreferrer" target="_blank">
                   Open link
@@ -261,14 +262,18 @@ export default function Host({ s }: { s: Live }) {
         <Status s={s} waiting={!v.result && !v.canReveal && !v.deadline} />
         <div className="panel row">
           {v.result ? (
-            <button
-              className="primary"
-              disabled={disabled}
-              onClick={() => s.send({ type: "revote", round: v.round })}
-            >
-              <RotateCcw />
-              Re-vote
-            </button>
+            <>
+              <button
+                className="primary"
+                disabled={disabled}
+                title="Estimate the same item again"
+                onClick={() => s.send({ type: "revote", round: v.round })}
+              >
+                <RotateCcw />
+                Re-vote
+              </button>
+              <NewQuickVote s={s} />
+            </>
           ) : (
             <button
               className="primary"

@@ -94,7 +94,7 @@ test("players privately flag scope and a minority dependency across reveals", as
     await shot(host, "comparison");
     if (browserName === "chromium") {
       await button(host, "Copy summary").click();
-      expect(await host.evaluate(() => navigator.clipboard.readText())).toBe("Freehand 1 — 5");
+      expect(await host.evaluate(() => navigator.clipboard.readText())).toBe("Quick vote 1 — 5");
     }
     host.once("dialog", (d) => d.accept());
     await button(host, "Close session").click();

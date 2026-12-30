@@ -300,6 +300,27 @@
   gap: 8px;
   align-items: center;
 }
+.issue > :global(.panel):has(.quickHint) {
+  flex-wrap: nowrap;
+}
+.issue :global(.row):has(.quickHint) > :global(.row) {
+  min-width: 100px;
+  justify-content: flex-end;
+}
+.active:has(.quickHint) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  row-gap: 3px;
+}
+.active:has(.quickHint) :global(.pill) {
+  justify-self: start;
+}
+.quickHint {
+  text-wrap: balance;
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.3;
+}
 .active strong {
   font-size: 18px;
 }
