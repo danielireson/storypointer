@@ -1,15 +1,159 @@
-export const fibonacci = [
-  "0",
-  "1",
-  "2",
-  "3",
-  "5",
-  "8",
-  "13",
-  "21",
-  "34",
-  "55",
-  "89",
-  "?",
-  "☕",
-] as const;
+import type { Command, Failure, Result, View } from "@storypointer/contracts";
+export const fibonacci = ["0", "1", "2", "3", "5", "8", "13", "21", "34", "55", "89", "?", "☕"];
+export const idle = 30 * 60_000;
+export type Seat = { id: string; name: string; online: boolean; pick: string | null };
+export function start(id: string, code: string, host: string, now: number) {
+  return {
+    id,
+    code,
+    host,
+    hostPresent: true,
+    seats: new Map<string, Seat>(),
+    deck: [...fibonacci],
+    round: 1,
+    revision: 0,
+    deadline: null as number | null,
+    roster: new Set<string>(),
+    result: null as Result | null,
+    attempts: [] as Result[],
+    expires: now + idle,
+    warning: false,
+  };
+}
+export type Room = ReturnType<typeof start>;
+const ordinary = (label: string) => label !== "?" && label !== "☕";
+const decimal = (label: string) => (label === "½" ? 0.5 : Number(label));
+export function calculate(deck: string[], votes: Result["votes"], round: number): Result {
+  const submitted = votes.flatMap((v) => (v.value === null ? [] : [v.value]));
+  const cards = deck.filter(ordinary);
+  const numeric = cards.every((c) => Number.isFinite(decimal(c)));
+  const distribution = deck
+    .map((label) => ({ label, count: submitted.filter((v) => v === label).length }))
+    .filter((d) => d.count);
+  const ranked = distribution.filter((d) => ordinary(d.label));
+  if (numeric) ranked.sort((a, b) => decimal(a.label) - decimal(b.label));
+  const best = Math.max(0, ...ranked.map((d) => d.count));
+  const values = submitted.filter(ordinary).map(decimal);
+  const mean = numeric && values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+  const suggestion =
+    mean === null
+      ? null
+      : ([...cards].sort(
+          (a, b) =>
+            Math.abs(decimal(a) - mean) - Math.abs(decimal(b) - mean) || decimal(b) - decimal(a),
+        )[0] ?? null);
+  return {
+    round,
+    votes,
+    distribution,
+    mean,
+    suggestion,
+    agreement: !best
+      ? null
+      : best === submitted.length
+        ? 100
+        : Math.min(99, Math.round((100 * best) / submitted.length)),
+    consensus: best >= 2 && best === submitted.length,
+    low: ranked.length > 1 ? ranked[0]!.label : null,
+    high: ranked.length > 1 ? ranked.at(-1)!.label : null,
+  };
+}
+function eligible(room: Room, s: Seat) {
+  return room.deadline !== null ? room.roster.has(s.id) : s.online || s.pick !== null;
+}
+function revealable(room: Room) {
+  return (
+    room.hostPresent &&
+    !room.result &&
+    room.deadline === null &&
+    [...room.seats.values()].some((s) => s.pick !== null)
+  );
+}
+export function advance(room: Room, now: number) {
+  let changed = false;
+  if (!room.warning && now >= room.expires - 300000) {
+    room.warning = true;
+    changed = true;
+  }
+  if (room.deadline !== null && now >= room.deadline) {
+    const ballots = [...room.roster].map((id) => {
+      const { name, pick } = room.seats.get(id)!;
+      return { id, name, value: pick };
+    });
+    room.result = calculate(room.deck, ballots, room.round);
+    room.attempts.push(room.result);
+    room.deadline = null;
+    changed = true;
+  }
+  return changed;
+}
+export function depart(room: Room, id: string) {
+  room.seats.delete(id);
+  room.roster.delete(id);
+  if (room.deadline !== null && ![...room.seats.values()].some((s) => s.pick !== null))
+    room.deadline = null;
+}
+export function act(room: Room, actor: string, c: Command, now: number): Failure | undefined {
+  if ("round" in c && room.round !== c.round) return "stale";
+  const seat = room.seats.get(actor);
+  switch (c.type) {
+    case "keep":
+      return;
+    case "reveal":
+      if (actor !== room.host || !revealable(room)) return "denied";
+      room.roster = new Set(
+        [...room.seats.values()].filter((s) => eligible(room, s)).map((s) => s.id),
+      );
+      room.deadline = now + 3000;
+      return;
+    case "revote":
+      if (actor !== room.host || !room.result) return "denied";
+      for (const s of room.seats.values()) s.pick = null;
+      room.result = null;
+      room.roster.clear();
+      room.round++;
+      return;
+    case "pick":
+    case "withdraw":
+      if (!seat?.online || room.result || !eligible(room, seat)) return "denied";
+      if (c.type === "pick") {
+        if (!room.deck.includes(c.value)) return "invalid";
+        seat.pick = c.value;
+      } else {
+        if (room.deadline !== null || seat.pick === null) return "denied";
+        seat.pick = null;
+      }
+      return;
+    default:
+      return "invalid";
+  }
+}
+export function project(r: Room, actor: string, serverTime: number): View {
+  const self = r.seats.get(actor);
+  return {
+    instance: r.id,
+    code: r.code,
+    revision: r.revision,
+    serverTime,
+    deck: r.deck,
+    expires: r.expires,
+    warning: r.warning,
+    hostPresent: r.hostPresent,
+    round: r.round,
+    deadline: r.deadline,
+    phase: r.result ? "revealed" : r.deadline !== null ? "countdown" : "voting",
+    self: actor,
+    role: r.host === actor ? "host" : "player",
+    pick: r.result ? null : (self?.pick ?? null),
+    canVote: !!self?.online && !r.result && eligible(r, self),
+    canReveal: r.host === actor && revealable(r),
+    seats: [...r.seats.values()].map((s) => ({
+      id: s.id,
+      name: s.name,
+      online: s.online,
+      voted: s.pick !== null,
+      eligible: eligible(r, s),
+    })),
+    result: r.result,
+  };
+}

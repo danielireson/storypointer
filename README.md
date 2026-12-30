@@ -36,3 +36,7 @@ Use the [freehand smoke test](docs/DEPLOYMENT.md#freehand-smoke-test) for the fi
 - [Working conventions](AGENTS.md) define engineering boundaries and autonomous sessions.
 - [Roadmap](docs/TASKS.md) tracks priorities and verification.
 - [Deployment](docs/DEPLOYMENT.md) describes local preflight, Dokku releases and recovery.
+
+## Room limits
+
+A display name accepts 1–40 trimmed characters. Commands accept up to 64 KiB per WebSocket message. Each source address can create 30 rooms and make 600 entry requests (lookup, join or resume) per minute. These process-local limits use the immediate peer address. Recheck shared proxy behaviour before public release. Each identity retains the latest 256 command receipts for retry handling.

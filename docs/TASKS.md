@@ -76,22 +76,22 @@ Requires P1 package boundaries. Finish with isolated rooms that can be created, 
 
 ### A · Wire contracts
 
-- [ ] Define Zod 4 schemas for create, public room lookup, join, credential issue, resume, leave, removal and closure. Infer types. Separate private credential replies from reusable view schemas.
-- [ ] Specify stable error codes, acknowledgement IDs, room instance, revision, server time, permissions and role-specific snapshots. Permit only safe pre-join metadata. Reject malformed and unexpected fields.
+- [x] Define Zod 4 schemas for create, public room lookup, join, credential issue, resume, leave, removal and closure. Infer types. Separate private credential replies from reusable view schemas.
+- [x] Specify stable error codes, acknowledgement IDs, room instance, revision, server time, permissions and role-specific snapshots. Permit only safe pre-join metadata. Reject malformed and unexpected fields.
 - [ ] Choose and document input, payload and in-memory rate limits. Test exact boundaries and normal shared-network join bursts. Return actionable errors without reflecting submitted secrets.
 
 ### B · Room and connection ownership
 
-- [ ] Create a process-local registry with collision handling for public codes, distinct instance IDs, opaque facilitator and seat credentials and injectable time. Store socket handles separately.
-- [ ] Create a host without a voting seat. Trim names, compare case-insensitively and reserve disconnected names. Test simultaneous joins with equivalent names and isolation across rooms.
-- [ ] Bind authenticated sockets to one identity. Track all connections per identity. Closing one tab must preserve remaining presence. Explicit departure releases the seat across tabs.
-- [ ] Serialise room mutations by receipt order. Validate membership and permissions for each action. Bound retry receipts by actor, instance, applicable round and command ID. Test lost acknowledgements and duplicate submissions.
-- [ ] Revoke credentials and remove connection bindings on leave, removal and closure. Test fresh joins, reused codes, closed rooms and stale credentials. Rate-limit create and join without retaining user content.
+- [x] Create a process-local registry with collision handling for public codes, distinct instance IDs, opaque facilitator and seat credentials and injectable time. Store socket handles separately.
+- [x] Create a host without a voting seat. Trim names, compare case-insensitively and reserve disconnected names. Test simultaneous joins with equivalent names and isolation across rooms.
+- [x] Bind authenticated sockets to one identity. Track all connections per identity. Closing one tab must preserve remaining presence. Explicit departure releases the seat across tabs.
+- [x] Serialise room mutations by receipt order. Validate membership and permissions for each action. Bound retry receipts by actor, instance, applicable round and command ID. Test lost acknowledgements and duplicate submissions.
+- [x] Revoke credentials and remove connection bindings on leave, removal and closure. Test fresh joins, reused codes, closed rooms and stale credentials. Rate-limit create and join without retaining user content.
 
 ### C · Integration harness
 
-- [ ] Start a real ephemeral server with isolated clients in Vitest. Provide reusable create, join, disconnect, resume, event capture and teardown helpers with deterministic time.
-- [ ] Verify one host, two players, a duplicate tab and a separate room. Assert that a player cannot remove another participant or close a room. Check wrong-room credentials fail.
+- [x] Start a real ephemeral server with isolated clients in Vitest. Provide reusable create, join, disconnect, resume, event capture and teardown helpers with deterministic time.
+- [x] Verify one host, two players, a duplicate tab and a separate room. Assert that a player cannot remove another participant or close a room. Check wrong-room credentials fail.
 - [ ] Inspect success, error and reconnect payloads for leaked credentials. Check logs and test failure output use redacted synthetic data. Confirm closed rooms release listeners and registry entries.
 
 ## P3 — Authoritative freehand rounds
@@ -100,24 +100,27 @@ Requires P2 for socket integration. Pure game tests can start independently. Fin
 
 ### A · Pure state and results
 
-- [ ] Model a freehand item, distinct round IDs, seat eligibility, private picks, phase, deadline and immutable attempts in `packages/game`. Inject time and keep transport and rendering outside.
-- [ ] Open voting immediately with the full Fibonacci deck and optional cards enabled. Implement select, replace and explicit withdrawal. Reject unknown cards, wrong rounds and unauthorised actors.
-- [ ] Calculate distribution, abstentions, mean, agreement, extremes, consensus and suggested estimate under [results rules](PRODUCT.md#results-and-agreement). Retain precision until presentation.
-- [ ] Test 3 and 8 → mean 5.5, agreement 50%, suggestion 5. Test 3, 5, 5, 8, ? → 5.25 and 40%. Cover tied extremes, utilities only, lone voter, unanimity and upward tie-breaking.
+- [x] Model a freehand item, distinct round IDs, seat eligibility, private picks, phase, deadline and immutable attempts in `packages/game`. Inject time and keep transport and rendering outside.
+- [x] Open voting immediately with the full Fibonacci deck and optional cards enabled. Implement select, replace and explicit withdrawal. Reject unknown cards, wrong rounds and unauthorised actors.
+- [x] Calculate distribution, abstentions, mean, agreement, extremes, consensus and suggested estimate under [results rules](PRODUCT.md#results-and-agreement). Retain precision until presentation.
+- [x] Test 3 and 8 → mean 5.5, agreement 50%, suggestion 5. Test 3, 5, 5, 8, ? → 5.25 and 40%. Cover tied extremes, utilities only, lone voter, unanimity and upward tie-breaking.
 
 ### B · Countdown and ordering
 
-- [ ] Require a present host, authorised reveal and at least one accepted vote. Freeze the roster for the [reveal countdown](PRODUCT.md#reveal-precedence). Include offline voters with picks and exclude offline non-voters.
-- [ ] Allow roster members to vote and swap until the deadline. Reject withdrawal during countdown. Test late arrivals, reconnects, host loss, voluntary departure and removal of the final vote.
-- [ ] Apply elapsed transitions before commands and through the same scheduled callback. Test immediately before, exactly at and after cutoff, including a late timer and duplicate wake-up.
-- [ ] Publish one immutable reveal, record missing voters separately and block later mutations of that result. Re-vote with a fresh round ID on the same item. Reject previous-round commands.
-- [ ] Project host and individual player snapshots from allowed fields. Send accepted picks only to the owning identity before reveal. Broadcast results together after the transition.
+- [x] Require a present host, authorised reveal and at least one accepted vote. Freeze the roster for the [reveal countdown](PRODUCT.md#reveal-precedence). Include offline voters with picks and exclude offline non-voters.
+- [x] Allow roster members to vote and swap until the deadline. Reject withdrawal during countdown. Test late arrivals, reconnects, host loss, voluntary departure and removal of the final vote.
+- [x] Apply elapsed transitions before commands and through the same scheduled callback. Test immediately before, exactly at and after cutoff, including a late timer and duplicate wake-up.
+- [x] Publish one immutable reveal, record missing voters separately and block later mutations of that result. Re-vote with a fresh round ID on the same item. Reject previous-round commands.
+- [x] Project host and individual player snapshots from allowed fields. Send accepted picks only to the owning identity before reveal. Broadcast results together after the transition.
 
 ### C · Privacy regression suite
 
-- [ ] Drive the real socket harness through pick, swap, withdrawal, countdown, reconnect, reveal and re-vote. Inspect every recipient’s acknowledgements, snapshots and errors, including a rejected late swap.
-- [ ] Distinguish card labels in the public deck from assignments to individual voters. Assert a private swap cannot disclose the new value in shared progress, events or diagnostics.
-- [ ] Exercise overlapping commands, duplicate reveal requests and out-of-order client retries. Assert one attempt, one reveal and no stale pick in the next round.
+- [x] Drive the real socket harness through pick, swap, withdrawal, countdown, reconnect, reveal and re-vote. Inspect every recipient’s acknowledgements, snapshots and errors, including a rejected late swap.
+- [x] Distinguish card labels in the public deck from assignments to individual voters. Assert a private swap cannot disclose the new value in shared progress, events or diagnostics.
+- [x] Exercise overlapping commands, duplicate reveal requests and out-of-order client retries. Assert one attempt, one reveal and no stale pick in the next round.
+
+
+**P2–P3 evidence.** Eleven Vitest checks including ephemeral socket clients passed, covering identity, code reuse, rate windows, private projections, retry ordering, cancellation, late swaps and results. Typecheck, lint, build and both Playwright shell tests passed. Moved the test backend away from another project on port 3100. Still verify the exact transport byte cutoff and diagnostics redaction.
 
 ## P4 — Desktop entry, invitations and mobile joining
 

@@ -1,2 +1,82 @@
 import { z } from "zod";
 export const roomCode = z.string().regex(/^[A-Z0-9]{6}$/);
+export const displayName = z.string().trim().min(1).max(40);
+const id = z.uuid();
+const label = z.string().min(1).max(32);
+const role = z.enum(["host", "player", "spectator"]);
+export const credentials = z.strictObject({
+  code: roomCode,
+  instance: id,
+  token: z.string().length(43),
+});
+export type Credentials = z.infer<typeof credentials>;
+const vote = z.strictObject({ id, name: displayName, value: label.nullable() });
+export const result = z.strictObject({
+  round: z.int(),
+  votes: z.array(vote),
+  distribution: z.array(z.strictObject({ label, count: z.int() })),
+  mean: z.number().nullable(),
+  agreement: z.int().nullable(),
+  suggestion: label.nullable(),
+  low: label.nullable(),
+  high: label.nullable(),
+  consensus: z.boolean(),
+});
+export type Result = z.infer<typeof result>;
+const metadata = z.strictObject({ code: roomCode, deck: z.array(label) });
+export const snapshot = metadata.extend({
+  instance: id,
+  revision: z.int(),
+  serverTime: z.number(),
+  round: z.int(),
+  phase: z.enum(["voting", "countdown", "revealed"]),
+  deadline: z.number().nullable(),
+  expires: z.number(),
+  warning: z.boolean(),
+  hostPresent: z.boolean(),
+  self: id,
+  role,
+  pick: label.nullable(),
+  canVote: z.boolean(),
+  canReveal: z.boolean(),
+  seats: z.array(
+    z.strictObject({
+      id,
+      name: displayName,
+      online: z.boolean(),
+      voted: z.boolean(),
+      eligible: z.boolean(),
+    }),
+  ),
+  result: result.nullable(),
+});
+export type View = z.infer<typeof snapshot>;
+export const command = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("create") }),
+  z.strictObject({ type: z.literal("lookup"), code: roomCode }),
+  z.strictObject({ type: z.literal("join"), code: roomCode, name: displayName }),
+  z.strictObject({ type: z.literal("resume"), credentials }),
+  z.strictObject({ type: z.enum(["leave", "close", "keep"]) }),
+  z.strictObject({ type: z.literal("remove"), seat: id }),
+  z.strictObject({ type: z.enum(["reveal", "revote", "withdraw"]), round: z.int() }),
+  z.strictObject({ type: z.literal("pick"), round: z.int(), value: label }),
+]);
+export type Command = z.infer<typeof command>;
+export const request = z.strictObject({ id, instance: id.optional(), command });
+export const errorCode = z.enum([
+  "invalid",
+  "ended",
+  "denied",
+  "taken",
+  "stale",
+  "limited",
+  "offline",
+]);
+export type Failure = z.infer<typeof errorCode>;
+export const reply = z.strictObject({
+  id: id.nullable(),
+  error: errorCode.optional(),
+  credentials: credentials.optional(),
+  room: metadata.optional(),
+});
+export type Reply = z.infer<typeof reply>;

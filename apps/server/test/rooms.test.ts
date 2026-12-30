@@ -1,0 +1,187 @@
+import { afterEach, beforeEach, expect, it } from "vitest";
+import { io, type Socket } from "socket.io-client";
+import { reply, snapshot, type Command, type View } from "@storypointer/contracts";
+import { createApp } from "../src/app.ts";
+import { randomUUID } from "node:crypto";
+
+let time = 0,
+  origin: string,
+  server: ReturnType<typeof createApp>;
+const sockets: Socket[] = [];
+beforeEach(async () => {
+  time = 0;
+  let counter = 0;
+  const codes = ["ABC234", "ABC234", "XYZ345", "ABC234"];
+  server = createApp(false, { now: () => time, code: () => codes[counter++] ?? "TEST99" });
+  origin = await server.app.listen({ port: 0, host: "127.0.0.1" });
+});
+afterEach(async () => {
+  for (const s of sockets.splice(0)) s.close();
+  await server.app.close();
+});
+
+function client() {
+  const socket = io(origin, { transports: ["websocket"], forceNew: true, reconnection: false });
+  sockets.push(socket);
+  const views: View[] = [];
+  socket.on("view", (data) => views.push(snapshot.parse(data)));
+  async function send(command: Command, id: string = randomUUID()) {
+    const instance = views.at(-1)?.instance;
+    return reply.parse(
+      await socket.timeout(3000).emitWithAck("command", { id, instance, command }),
+    );
+  }
+  return {
+    socket,
+    views,
+    send,
+    get current() {
+      return views.at(-1)!;
+    },
+  };
+}
+async function table() {
+  const host = client(),
+    a = client(),
+    b = client();
+  const { credentials } = await host.send({ type: "create" });
+  const code = credentials!.code;
+  const first = await a.send({ type: "join", code, name: " Alice " });
+  await b.send({ type: "join", code, name: "Bob" });
+  return { host, a, b, code, credentials: first.credentials! };
+}
+it("isolates rooms, connections and revocation even when a code is recycled", async () => {
+  const { host, a, b, code, credentials } = await table();
+  const other = client();
+  const next = (await other.send({ type: "create" })).credentials!;
+  expect(next.code).not.toBe(code);
+  expect(other.current.seats).toHaveLength(0);
+  expect(
+    (await client().send({ type: "resume", credentials: { ...credentials, code: next.code } }))
+      .error,
+  ).toBe("ended");
+  const tab = client();
+  await tab.send({ type: "resume", credentials });
+  expect(tab.current.self).toBe(a.current.self);
+  a.socket.close();
+  expect((await tab.send({ type: "close" })).error).toBe("denied");
+  expect((await b.send({ type: "remove", seat: tab.current.self })).error).toBe("denied");
+  await host.send({ type: "remove", seat: tab.current.self });
+  expect((await tab.send({ type: "keep" })).error).toBe("denied");
+  expect((await client().send({ type: "resume", credentials })).error).toBe("ended");
+  expect((await client().send({ type: "join", code, name: "Alice" })).credentials).toBeDefined();
+  await host.send({ type: "close" });
+  expect(server.registry.counts()).toEqual({ rooms: 1, connections: 1 });
+  expect((await client().send({ type: "create" })).credentials!.code).toBe(code);
+  expect((await client().send({ type: "resume", credentials })).error).toBe("ended");
+});
+it("serialises conflicting joins and validates shape and bounds", async () => {
+  const { code, host } = await table();
+  const results = await Promise.all(
+    ["  Kate ", "kATE"].map((name) => client().send({ type: "join", code, name })),
+  );
+  expect(results.filter((r) => r.error === "taken")).toHaveLength(1);
+  for (const name of [" ", "x".repeat(41)])
+    expect((await client().send({ type: "join", code, name })).error).toBe("invalid");
+  expect((await client().send({ type: "join", code, name: "x".repeat(40) })).error).toBeUndefined();
+  const bad = await host.socket.emitWithAck("command", {
+    id: randomUUID(),
+    command: { type: "close", secret: "untrusted" },
+  });
+  expect(bad).toEqual({ id: null, error: "invalid" });
+});
+it("protects unrevealed assignments across retries, resume, and cutoff", async () => {
+  const { host, a, b, credentials, code } = await table();
+  const id = randomUUID();
+  await a.send({ type: "pick", round: 1, value: "89" }, id);
+  await a.send({ type: "pick", round: 1, value: "3" });
+  await a.send({ type: "pick", round: 1, value: "89" }, id);
+  expect(a.current.pick).toBe("3");
+  await b.send({ type: "pick", round: 1, value: "5" });
+  await b.send({ type: "withdraw", round: 1 });
+  a.socket.close();
+  const again = client();
+  await again.send({ type: "resume", credentials });
+  expect(again.current.pick).toBe("3");
+  const reveal = randomUUID();
+  await host.send({ type: "reveal", round: 1 }, reveal);
+  await host.send({ type: "reveal", round: 1 }, reveal);
+  expect(host.current.deadline).toBe(3000);
+  const late = client();
+  await late.send({ type: "join", code, name: "Late" });
+  expect((await late.send({ type: "pick", round: 1, value: "1" })).error).toBe("denied");
+  time = 2999;
+  await b.send({ type: "pick", round: 1, value: "8" });
+  expect((await again.send({ type: "withdraw", round: 1 })).error).toBe("denied");
+  for (const v of [...host.views, ...late.views, ...b.views]) {
+    expect(v.result).toBeNull();
+    expect(v.pick === null || (v.self === b.current.self && ["5", "8"].includes(v.pick))).toBe(
+      true,
+    );
+    expect(JSON.stringify(v)).not.toContain(credentials.token);
+  }
+  time = 3000;
+  expect((await b.send({ type: "pick", round: 1, value: "21" })).error).toBe("denied");
+  expect(b.current.result).toMatchObject({
+    mean: 5.5,
+    agreement: 50,
+    low: "3",
+    high: "8",
+    suggestion: "5",
+  });
+  await host.send({ type: "revote", round: 1 });
+  expect(host.current.round).toBe(2);
+  expect((await b.send({ type: "pick", round: 1, value: "8" })).error).toBe("stale");
+  expect(b.current.pick).toBeNull();
+});
+it("warns without resetting idle activity and expires before processing a command", async () => {
+  const { host, a, credentials } = await table();
+  time = 1500000;
+  await client().send({ type: "resume", credentials });
+  await expect.poll(() => a.current.warning).toBe(true);
+  await a.send({ type: "keep" });
+  expect(a.current.warning).toBe(false);
+  time += 1800000;
+  expect((await host.send({ type: "keep" })).error).toBe("ended");
+  expect(server.registry.counts()).toEqual({ rooms: 0, connections: 0 });
+});
+it("allows shared-network bursts and resets its limit", async () => {
+  const { code } = await table();
+  const guest = client();
+  for (let i = 0; i < 598; i++) {
+    const response = await guest.send({ type: "lookup", code });
+    expect(response.room?.code).toBe(code);
+  }
+  expect((await guest.send({ type: "lookup", code })).error).toBe("limited");
+  time += 60000;
+  expect((await guest.send({ type: "lookup", code })).room?.code).toBe(code);
+});
+it("releases all tabs on departure and defends the frozen roster", async () => {
+  const { host, a, b, credentials, code } = await table();
+  const tab = client();
+  await tab.send({ type: "resume", credentials });
+  expect((await a.send({ type: "pick", value: "999", round: 1 })).error).toBe("invalid");
+  await a.send({ type: "pick", value: "8", round: 1 });
+  await host.send({ type: "reveal", round: 1 });
+  await tab.send({ type: "leave" });
+  await expect.poll(() => host.current.phase).toBe("voting");
+  expect((await a.send({ type: "keep" })).error).toBe("denied");
+  expect((await client().send({ type: "join", code, name: "alice" })).error).toBeUndefined();
+  await b.send({ type: "pick", value: "3", round: 1 });
+  const replies = await Promise.all([
+    host.send({ type: "reveal", round: 1 }),
+    host.send({ type: "reveal", round: 1 }),
+  ]);
+  expect(replies.filter((r) => r.error)).toHaveLength(1);
+  time = 3001;
+  expect((await b.send({ type: "pick", round: 1, value: "5" })).error).toBe("denied");
+  expect(b.current.result?.votes.map((v) => v.value)).toEqual(["3", null]);
+});
+it("limits creation per address", async () => {
+  for (let i = 0; i < 30; i++) {
+    const host = client();
+    expect((await host.send({ type: "create" })).credentials).toBeDefined();
+    await host.send({ type: "close" });
+  }
+  expect((await client().send({ type: "create" })).error).toBe("limited");
+});

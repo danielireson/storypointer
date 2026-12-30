@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 import { existsSync } from "node:fs";
 const dev = process.env.E2E_DEV === "1";
-const baseURL = process.env.E2E_URL ?? "http://127.0.0.1:" + (dev ? 5188 : 3100);
+const baseURL = process.env.E2E_URL ?? "http://127.0.0.1:" + (dev ? 5188 : 32180);
 export default defineConfig({
   testDir: "e2e",
   workers: 1,
@@ -15,7 +15,7 @@ export default defineConfig({
     ? undefined
     : {
         command: dev ? "pnpm dev" : "pnpm start",
-        env: { PORT: dev ? "3101" : "3100", WEB_PORT: "5188" },
+        env: { PORT: dev ? "32181" : "32180", WEB_PORT: "5188" },
         stdout: "pipe",
         url: baseURL + "/api/health",
       },
