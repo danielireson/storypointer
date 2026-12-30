@@ -112,3 +112,11 @@ On 30 December 2026, Dokku deployed `5aa6469637cb53019ca21ba22a7c43ae73208dde` f
 A clean archive passed frozen installation, formatting, lint, boundaries, type checks, all 65 tests, production build and three Docker smoke tests. Origin and public HTTPS health returned 200 with the deployed revision and no-store. HTML and hashed scripts had the expected cache headers. Let's Encrypt and automatic renewal remained active.
 
 All three public Chrome checks passed. They covered the five-player discussion and comparison, QR decoding and manual entry, private voting, recovery, issue estimation, summary copy, room closure, browser routes and secure WebSockets. The current [device checks](TASKS.md#remaining-checks) use shared links and manual codes.
+
+## Six-seat animation rehearsal
+
+The unchanged scene at `0686ab0` rendered in headless Chrome 159 with SwiftShader at 1280 × 720. From the public seat list, `Host.tsx` assigns slots and passes only public votes to the lazy scene. The previous card component started a separate clock on mount, projected HTML labels at rest and changed camera zoom in a single step. `Cues.tsx` reads successive room snapshots independently for sounds and celebration.
+
+Run `pnpm build` then `CAPTURE=1 pnpm test:e2e choreography.spec --output=/tmp/storypointer-shots` to capture the synthetic deal, split, re-vote and consensus. The test uses six independent loopback sockets and a real host. A test-only clock samples the first deal. Other captures are illustrative because browser scheduling can move a screenshot beyond its requested instant. Use a distinct output directory for each pass.
+
+The kickoff build retained the 934.05 kB scene chunk. Normal motion averaged 49/53/45 frame callbacks per second at five seats and 23/29/45 at twelve seats for deal/resize/reveal. The latter included a 665ms deal gap while a second browser process was starting. Treat this as a loaded sample and repeat in isolation before attributing changes to graphics.
