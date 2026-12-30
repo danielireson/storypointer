@@ -77,12 +77,10 @@ test("a compact roster holds its slots across the 21-seat boundary", async ({ pa
     for (let i = 0; i < 21; i++) {
       const s = io(origin, { transports: ["websocket"] });
       clients.push(s);
-      const reply: Reply = await s
-        .timeout(5000)
-        .emitWithAck("command", {
-          id: crypto.randomUUID(),
-          command: { type: "join", name: "Guest " + i, code },
-        });
+      const reply: Reply = await s.timeout(5000).emitWithAck("command", {
+        id: crypto.randomUUID(),
+        command: { type: "join", name: "Guest " + i, code },
+      });
       instance = reply.credentials!.instance;
     }
     const send = (index: number, command: Command) =>
