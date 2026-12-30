@@ -109,19 +109,15 @@ test("context loss keeps private picks, controls and revealed results in HTML", 
   const code = new URL(page.url()).searchParams.get("room")!;
   const guest = io(baseURL, { forceNew: true, transports: ["websocket"] });
   try {
-    const { credentials }: Reply = await guest
-      .timeout(4000)
-      .emitWithAck("command", {
-        id: randomUUID(),
-        command: { type: "join", code, name: "Player" },
-      });
-    await guest
-      .timeout(4000)
-      .emitWithAck("command", {
-        id: randomUUID(),
-        instance: credentials!.instance,
-        command: { type: "pick", value: "34", round: 1 },
-      });
+    const { credentials }: Reply = await guest.timeout(4000).emitWithAck("command", {
+      id: randomUUID(),
+      command: { type: "join", code, name: "Player" },
+    });
+    await guest.timeout(4000).emitWithAck("command", {
+      id: randomUUID(),
+      instance: credentials!.instance,
+      command: { type: "pick", value: "34", round: 1 },
+    });
     await expect(page.getByText("1 / 1 voted")).toBeVisible();
     await page.locator("canvas").evaluate((c) => c.dispatchEvent(new Event("webglcontextlost")));
     await expect(space).toHaveAttribute("data-scene", "2d");

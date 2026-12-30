@@ -1,0 +1,35 @@
+.queue {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.queue li {
+  display: grid;
+  grid-template-columns: 1fr 38px 38px;
+  gap: 4px;
+}
+.queue button {
+  padding: 6px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.queue button:first-child {
+  justify-content: start;
+  text-align: left;
+  flex-wrap: wrap;
+}
+.queue button[aria-current="true"] {
+  background: var(--felt);
+  opacity: 1;
+}
+.preview {
+  display: grid;
+  gap: 8px;
+  overflow: auto;
+  max-height: 30vh;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.preview small {
+  display: block;
+}

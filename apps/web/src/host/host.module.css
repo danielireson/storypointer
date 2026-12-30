@@ -223,3 +223,26 @@
     transform: none;
   }
 }
+.active {
+  max-width: min(32vw, 420px);
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 15vh;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.active strong {
+  font-size: 18px;
+}
+.active details {
+  width: 100%;
+  white-space: pre-wrap;
+}
+.drawer {
+  overflow-wrap: anywhere;
+}
+.drawer > button {
+  flex-shrink: 0;
+}

@@ -1,0 +1,217 @@
+import { useState, useRef, useEffect } from "react";
+import { ArrowUp, ArrowDown } from "lucide-react";
+import { issueInput, type IssueInput } from "@storypointer/contracts";
+import { preview, fileLimit } from "./import.ts";
+import type { Live } from "../session/useRoom.ts";
+import css from "./queue.module.css";
+export function navigate(s: Live, target: number | "summary" | "freehand" | "resume") {
+  const v = s.view;
+  const message = v.result
+    ? v.active.acceptedRound !== v.round
+      ? "Continue without accepting an estimate? The reveal stays in history."
+      : ""
+    : v.seats.some((p) => p.voted)
+      ? "Discard the private votes and continue?"
+      : "";
+  if (message && !confirm(message)) return;
+  return s.send({
+    type: "navigate",
+    target,
+    confirmed: !!message,
+    round: v.round,
+    revision: v.revision,
+  });
+}
+function Editor({ s, close }: { s: Live; close: () => void }) {
+  const [mode, set] = useState("Issue");
+  const [input, change] = useState("");
+  const [error, warn] = useState("");
+  const { rows, errors } = preview(input, mode === "CSV");
+  const [saving, save] = useState(false);
+  const [queueVersion] = useState(s.view.queueVersion);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+  async function commit(rows: IssueInput[]) {
+    if (saving) return;
+    save(true);
+    const response = await s.send({ type: "add", rows, queueVersion });
+    save(false);
+    if (response && !response.error) close();
+    else warn("Check the queue. Reopen the form before retrying.");
+  }
+  return (
+    <section className="stack">
+      <div className="row">
+        {["Issue", "Paste", "CSV"].map((m) => (
+          <button
+            key={m}
+            aria-pressed={m === mode}
+            onClick={() => {
+              set(m);
+              change("");
+              warn("");
+            }}
+          >
+            {m}
+          </button>
+        ))}
+      </div>
+      {mode === "Issue" ? (
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = new FormData(e.currentTarget);
+            const parsed = issueInput.safeParse(Object.fromEntries(form));
+            if (!parsed.success) return warn(parsed.error.issues[0]!.message);
+            void commit([parsed.data]);
+          }}
+        >
+          <label>
+            Title
+            <input ref={inputRef} name="title" required maxLength={240} />
+          </label>
+          <label>
+            Link (optional)
+            <input type="url" maxLength={2048} name="url" placeholder="https://" />
+          </label>
+          <label>
+            Description (optional)
+            <textarea name="description" rows={3} maxLength={2000} />
+          </label>
+          <button className="primary" disabled={saving || !s.online}>
+            Save issue
+          </button>
+        </form>
+      ) : (
+        <>
+          {mode === "CSV" && (
+            <label>
+              CSV file · title, url, description
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  change("");
+                  warn("");
+                  if (!f) return;
+                  if (f.size > fileLimit) return warn("Choose a CSV up to 60,000 bytes.");
+                  try {
+                    change(await f.text());
+                  } catch {
+                    warn("Could not read this file. Try again.");
+                  }
+                }}
+              />
+            </label>
+          )}
+          <label>
+            {mode === "CSV" ? "CSV contents" : "One title or URL per line"}
+            <textarea
+              rows={6}
+              value={input}
+              onChange={(e) => {
+                change(e.target.value);
+                warn("");
+              }}
+            />
+          </label>
+          {input && (
+            <div className={css.preview} tabIndex={0} aria-label="Issue preview">
+              {errors.map((message, i) => (
+                <p key={i} role="alert">
+                  {message}
+                </p>
+              ))}
+              {rows.map((r, i) => (
+                <div key={i}>
+                  {i + 1}. {r.title}
+                  <small>
+                    {r.url} {r.description}
+                  </small>
+                </div>
+              ))}
+            </div>
+          )}
+          <button
+            className="primary"
+            disabled={!!errors.length || saving || !s.online}
+            onClick={() => commit(rows)}
+          >
+            Add {rows.length} issues
+          </button>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <button onClick={close}>Cancel</button>
+    </section>
+  );
+}
+export default function Queue({ s }: { s: Live }) {
+  const [open, show] = useState(false);
+  const v = s.view;
+  const add = useRef<HTMLButtonElement>(null),
+    selected = useRef<HTMLLIElement>(null);
+  const restore = useRef(false);
+  useEffect(() => {
+    if (!open && restore.current) {
+      add.current?.focus();
+      restore.current = false;
+    }
+  }, [open]);
+  useEffect(() => {
+    selected.current?.scrollIntoView({ block: "nearest" });
+  }, [v.active.id, v.queueVersion]);
+  const disabled = !!s.pending || !s.online;
+  return (
+    <>
+      <h2>Issue queue</h2>
+      {open ? (
+        <Editor
+          s={s}
+          close={() => {
+            restore.current = true;
+            show(false);
+          }}
+        />
+      ) : (
+        <button ref={add} onClick={() => show(true)}>
+          Add issue
+        </button>
+      )}
+      {!v.queue.length && <p>No issues queued yet — voting freehand</p>}
+      <ol className={css.queue}>
+        {v.queue.map((item, i) => (
+          <li ref={item.id === v.active.id ? selected : null} key={item.id}>
+            <button
+              aria-current={item.id === v.active.id}
+              disabled={disabled || !!v.deadline || item.id === v.active.id}
+              onClick={() => navigate(s, item.id)}
+            >
+              {item.title}
+              {item.accepted && <span className="pill">{item.accepted}</span>}
+            </button>
+            {([-1, 1] as const).map((delta) => (
+              <button
+                key={delta}
+                aria-label={`Move ${item.title} ${delta === 1 ? "down" : "up"}`}
+                disabled={disabled || i + delta < 0 || i + delta >= v.queue.length}
+                onClick={() =>
+                  s.send({ type: "move", target: item.id, delta, queueVersion: v.queueVersion })
+                }
+              >
+                {delta === 1 ? <ArrowDown /> : <ArrowUp />}
+              </button>
+            ))}
+          </li>
+        ))}
+      </ol>
+      <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "freehand")}>
+        New freehand
+      </button>
+    </>
+  );
+}

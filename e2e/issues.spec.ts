@@ -1,0 +1,121 @@
+import { test, expect, type Page } from "@playwright/test";
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+test("import, navigate, accept, revisit, copy, resume and close", async ({
+  browser,
+  page: host,
+}) => {
+  test.setTimeout(150000);
+  await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await host.setViewportSize({ width: 1366, height: 768 });
+  const outbound: string[] = [];
+  host.on("request", (r) => {
+    if (r.url().includes("example.org")) outbound.push(r.url());
+  });
+  await host.goto("/");
+  await button(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await p.goto(host.url().replace("/host?", "/join?"));
+  await p.getByLabel("Your name").fill("Private voter");
+  await button(p, "Join table").click();
+  await button(p, "Vote 3").click();
+  await button(host, "Queue").click();
+  await button(host, "Add issue").click();
+  await button(host, "CSV").click();
+  await host.getByLabel("CSV contents").fill("url\nhttps://example.org");
+  await expect(host.getByRole("alert")).toBeVisible();
+  await host.getByLabel("CSV file").setInputFiles({
+    name: "issues.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      'title,url,description\nImprove search,https://example.org,"Keep, commas"\nUnvoted,,',
+    ),
+  });
+  await button(host, "Add 2 issues").click();
+  await button(host, "Move Improve search down").click();
+  await expect(button(host, "Move Improve search down")).toBeDisabled();
+  host.once("dialog", (d) => d.dismiss());
+  await button(host, "Improve search").click();
+  await expect(button(p, "Withdraw 3")).toBeVisible();
+  host.once("dialog", (d) => d.accept());
+  await button(host, "Improve search").click();
+  await expect(p.getByRole("heading", { name: "Improve search" })).toBeVisible();
+  await button(host, "Close queue").click();
+  await button(p, "Vote 5").click();
+  await button(host, "Reveal cards").click();
+  await expect(host.getByLabel("Final estimate")).toHaveValue("5");
+  await button(host, "Accept estimate").click();
+  await expect(host.getByText("Accepted · 5")).toBeVisible();
+  await button(host, "Re-vote").click();
+  await button(p, "Vote 8").click();
+  await button(host, "Reveal cards").click();
+  await button(host, "Accept estimate").click();
+  await expect(host.getByText("Accepted · 8")).toBeVisible();
+  await button(host, "Summary").click();
+  await expect(host.getByText("Round history")).toBeVisible();
+  await host.reload();
+  await expect(host.getByText(/Improve search/)).toBeVisible();
+  await host.locator("summary").filter({ hasText: "Improve search" }).click();
+  await expect(host.getByText("5 × 1")).toBeVisible();
+  await expect(host.getByText("8 × 1")).toBeVisible();
+  if (process.env.CAPTURE) await host.screenshot({ path: "tmp/wrap.png" });
+  await button(host, "Copy summary").click();
+  expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(
+    "Improve search — 8\nUnvoted — Unresolved",
+  );
+  await button(host, "Resume").click();
+  await expect(button(p, "Vote 3")).toBeEnabled();
+  expect(outbound).toEqual([]);
+  host.once("dialog", (d) => d.accept());
+  await button(host, "Close room").click();
+  await expect(p.getByText("This room has ended")).toBeVisible();
+  await p.close();
+});
+test("queue edits stay in sync between tabs and active votes stay attached to their item", async ({
+  page,
+  context,
+  browser,
+}) => {
+  await page.goto("/");
+  await button(page, "Create table").click();
+  await expect(page).toHaveURL(/host\?room=/);
+  const mirror = await context.newPage();
+  await mirror.goto(page.url());
+  await button(mirror, "Queue").click();
+  await button(page, "Queue").click();
+  await button(page, "Add issue").click();
+  await page.getByLabel("Title").fill("Do not save");
+  await button(page, "Cancel").click();
+  await expect(mirror.getByText("Do not save")).toHaveCount(0);
+  await button(page, "Add issue").click();
+  await button(page, "Paste").click();
+  await page.getByLabel("One title or URL per line").fill("First\nSecond");
+  await button(page, "Add 2 issues").dblclick();
+  await expect(button(mirror, "First")).toHaveCount(1);
+  await button(mirror, "Move Second up").click();
+  await expect(button(page, "Move First up")).toBeEnabled();
+  await button(page, "First").click();
+  await mirror.reload();
+  await expect(mirror.getByText("First", { exact: true })).toBeVisible();
+  const hand = await browser.newPage();
+  await hand.goto(page.url().replace("/host?", "/join?"));
+  await hand.getByLabel("Your name").fill("Alice");
+  await button(hand, "Join table").click();
+  await button(hand, "Vote 8").click();
+  await button(mirror, "Reveal cards").click();
+  await expect(button(page, "Second")).toBeDisabled();
+  await button(page, "Re-vote").click();
+  await button(hand, "Vote 5").click();
+  await button(mirror, "Reveal cards").click();
+  await button(page, "Accept estimate").click();
+  await expect(page.getByText("Accepted · 5")).toBeVisible();
+  await button(page, "Second").click();
+  await expect(hand.getByRole("heading", { name: "Second" })).toBeVisible();
+  await expect(button(hand, "Vote 5")).toHaveAttribute("aria-pressed", "false");
+  await page.locator("aside li button").filter({ hasText: "First" }).first().click();
+  await expect(hand.getByText("Accepted · 5")).toBeVisible();
+  await button(mirror, "Summary").click();
+  await expect(mirror.getByText("First", { exact: true })).toBeVisible();
+  await expect(mirror.getByText(/2 reveals/)).toBeVisible();
+  await hand.close();
+});

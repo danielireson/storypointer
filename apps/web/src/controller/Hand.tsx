@@ -14,10 +14,24 @@ export default function Hand({ s }: { s: Live }) {
       </header>
       <section className="panel stack">
         <Progress s={s} />
-        <h2>Freehand 1</h2>
+        <h2>{v.active.title}</h2>
+        {v.active.url && (
+          <a href={v.active.url} rel="noreferrer" target="_blank">
+            Open link
+          </a>
+        )}
+        {v.active.description && (
+          <details>
+            <summary>Details</summary>
+            {v.active.description}
+          </details>
+        )}
+        {v.active.accepted && <span className="pill">Accepted · {v.active.accepted}</span>}
       </section>
       <Status s={s} />
-      {v.result ? (
+      {v.phase === "summary" ? (
+        <p>Reviewing the summary on the shared table.</p>
+      ) : v.result ? (
         <>
           <Results s={s} />
           <ul className="stack">
@@ -97,7 +111,7 @@ export default function Hand({ s }: { s: Live }) {
       )}
       {v.nextRole && <small role="status">You’ll be a {v.nextRole} next round.</small>}
       <button
-        disabled={!s.online || !!s.pending}
+        disabled={!s.online || !!s.pending || v.phase === "summary"}
         onClick={() =>
           s.send({ type: "switch", spectator: v.nextRole ? watching : !watching, round: v.round })
         }

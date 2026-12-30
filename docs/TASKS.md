@@ -308,21 +308,21 @@ Requires P10 for full roles. Finish with a facilitator able to alternate between
 
 ### A · Item identity and transitions
 
-- [ ] Give issues and freehand items stable IDs independent of title, order and attempt number. Assign stable freehand names. Keep a re-vote on the same item and a new freehand round on a fresh item.
-- [ ] Implement facilitator-only add, reorder and select commands. Validate title, optional link and description with shared limits. Allow repeated titles while preserving distinct histories.
-- [ ] Require confirmation before discarding hidden votes or leaving an undecided reveal for another item. Reject target changes during countdown. Bind confirmations to the current round and relevant state to protect against stale tabs.
+- [x] Give issues and freehand items stable IDs independent of title, order and attempt number. Assign stable freehand names. Keep a re-vote on the same item and a new freehand round on a fresh item.
+- [x] Implement facilitator-only add, reorder and select commands. Validate title, optional link and description with shared limits. Allow repeated titles while preserving distinct histories.
+- [x] Require confirmation before discarding hidden votes or leaving an undecided reveal for another item. Reject target changes during countdown. Bind confirmations to the current round and relevant state to protect against stale tabs.
 
 ### B · Queue and active item
 
 - [ ] Build **Add issue** with labelled fields, inline validation and focus return. Render user text literally. Allow safe web links without fetching ticket content or exposing credentials.
 - [ ] Populate the 320 px drawer with selectable rows, active state and accessible reorder controls. Keep selection stable during reorder. Support keyboard and touch and scroll the active issue into view.
 - [ ] Synchronise active title and details across host, private hand and spectator. Preserve voting controls with long titles, descriptions and links. Reframe the scene for the drawer.
-- [ ] Wire **Re-vote**, new freehand and issue selection through one transition path. Explain discard consequences. Cancel must leave votes, active target and queue intact.
-- [ ] Keep the revealed attempt on navigation. Ensure new rounds clear accepted picks, apply deferred roles and admit waiting participants.
+- [x] Wire **Re-vote**, new freehand and issue selection through one transition path. Explain discard consequences. Cancel must leave votes, active target and queue intact.
+- [x] Keep the revealed attempt on navigation. Ensure new rounds clear accepted picks, apply deferred roles and admit waiting participants.
 
 ### C · Queue acceptance
 
-- [ ] Exercise two host tabs with overlapping reorder, confirmation and reveal commands. Verify stale actions cannot discard a newer round.
+- [x] Exercise two host tabs with overlapping reorder, confirmation and reveal commands. Verify stale actions cannot discard a newer round.
 - [ ] In browsers alternate freehand → issue A → re-vote A → issue B → A. Check stable IDs, attempt counts, role changes, reload and absence of inherited votes.
 - [ ] Verify non-facilitators cannot change the queue. Inspect screen-share readability with drawer open and closed and long content in the fallback.
 
@@ -332,22 +332,22 @@ Requires P11 queue commands. Parsing fixtures can start independently. Finish wi
 
 ### A · Parsing and bounds
 
-- [ ] Parse pasted titles and URLs one per line. Preserve titles as written, identify valid web links and skip blank input lines. Never contact the ticket provider.
-- [ ] Handle CSV with required `title` and optional `url` and `description`. Support quoted commas, escaped quotes, multiline values, UTF-8 BOM and common line endings. Choose a maintained parser if needed.
-- [ ] Specify file byte, row, field and message limits. Report missing headers, malformed quoting, invalid links, empty titles and oversized input with actionable row or file errors. Test exact boundaries.
+- [x] Parse pasted titles and URLs one per line. Preserve titles as written, identify valid web links and skip blank input lines. Never contact the ticket provider.
+- [x] Handle CSV with required `title` and optional `url` and `description`. Support quoted commas, escaped quotes, multiline values, UTF-8 BOM and common line endings. Choose a maintained parser if needed.
+- [x] Specify file byte, row, field and message limits. Report missing headers, malformed quoting, invalid links, empty titles and oversized input with actionable row or file errors. Test exact boundaries.
 
 ### B · Preview and commit
 
-- [ ] Add paste and file entry points in the issue drawer. Show source order, normalised preview, valid count, errors and correction guidance. Keep imported titles intact.
-- [ ] Keep preview separate from room state. Allow cancellation and correction without creating issues. Explain which rows will be added and require explicit confirmation.
-- [ ] Revalidate submitted rows and actor on the server. Make confirmed batches idempotent. Prevent duplicate or partial additions on retry, disconnect or stale submission.
-- [ ] Preserve queue order, active target, countdown and existing votes while appending. Avoid storing raw file contents or exposing import errors to other participants.
+- [x] Add paste and file entry points in the issue drawer. Show source order, normalised preview, valid count, errors and correction guidance. Keep imported titles intact.
+- [x] Keep preview separate from room state. Allow cancellation and correction without creating issues. Explain which rows will be added and require explicit confirmation.
+- [x] Revalidate submitted rows and actor on the server. Make confirmed batches idempotent. Prevent duplicate or partial additions on retry, disconnect or stale submission.
+- [x] Preserve queue order, active target, countdown and existing votes while appending. Avoid storing raw file contents or exposing import errors to other participants.
 - [ ] Make long previews scrollable with accessible error navigation. Clear temporary import data when dismissed.
 
 ### C · Import acceptance
 
-- [ ] Add synthetic fixtures for valid, mixed-error, empty, Unicode, duplicate-title, large and malformed files. Verify quoted descriptions and URL-only paste. Check browser network activity for unintended ticket requests.
-- [ ] Exercise preview → correct → confirm → refresh → select → vote in Playwright. Test cancellation and double submit. Compare counts and order across host tabs.
+- [x] Add synthetic fixtures for valid, mixed-error, empty, Unicode, duplicate-title, large and malformed files. Verify quoted descriptions and URL-only paste. Check browser network activity for unintended ticket requests.
+- [x] Exercise preview → correct → confirm → refresh → select → vote in Playwright. Test cancellation and double submit. Compare counts and order across host tabs.
 - [ ] Check peak-size imports against socket limits and UI responsiveness. Record the chosen boundaries. Keep accepted history intact if the next batch is too large.
 
 ## P13 — Final estimates, history and export
@@ -356,23 +356,26 @@ Requires P11, with P12 fixtures for end-to-end review. Finish with a team able t
 
 ### A · Agreement model
 
-- [ ] Store immutable attempts per item and a separate latest confirmed estimate. Require facilitator confirmation of an ordinary card. Reject utilities, invalid labels, stale attempts and duplicate actions.
-- [ ] Suggest the nearest numeric card to the unrounded mean with upward ties. Permit overrides. Require manual choice for non-numeric and utility-only rounds. Preserve prior estimates until a replacement is accepted.
-- [ ] Compute numeric totals once per item. Calculate first-flip consensus from qualifying first reveals over items with a reveal. Exclude never-revealed issues from that denominator. Omit unavailable metrics.
+- [x] Store immutable attempts per item and a separate latest confirmed estimate. Require facilitator confirmation of an ordinary card. Reject utilities, invalid labels, stale attempts and duplicate actions.
+- [x] Suggest the nearest numeric card to the unrounded mean with upward ties. Permit overrides. Require manual choice for non-numeric and utility-only rounds. Preserve prior estimates until a replacement is accepted.
+- [x] Compute numeric totals once per item. Calculate first-flip consensus from qualifying first reveals over items with a reveal. Exclude never-revealed issues from that denominator. Omit unavailable metrics.
 
 ### B · Reveal and wrap-up
 
-- [ ] Group distribution, suggestion, override and **Accept estimate** as in the reveal reference. Distinguish proposed and confirmed values. Update queue badges and public results only after acceptance.
-- [ ] Add summary navigation with the same hidden-vote and undecided-result guards as issue changes. Block summary opening during countdown. Keep current state on cancelled confirmation.
+- [x] Group distribution, suggestion, override and **Accept estimate** as in the reveal reference. Distinguish proposed and confirmed values. Update queue badges and public results only after acceptance.
+- [x] Add summary navigation with the same hidden-vote and undecided-result guards as issue changes. Block summary opening during countdown. Keep current state on cancelled confirmation.
 - [ ] Match the wrap-up reference with totals, expandable items, distribution for each attempt, accepted values, reveal counts and unresolved queued items. Render sensible empty and non-numeric states.
-- [ ] Implement **Copy summary** with plain-text titles and accepted values or unresolved markers. Provide a selectable fallback. Exclude participant metadata, credentials and internal IDs.
-- [ ] Resume with a fresh round and existing history. Confirm final closure and explain data loss. Refresh a summary and verify credentials cannot restore a closed room.
+- [x] Implement **Copy summary** with plain-text titles and accepted values or unresolved markers. Provide a selectable fallback. Exclude participant metadata, credentials and internal IDs.
+- [x] Resume with a fresh round and existing history. Confirm final closure and explain data loss. Refresh a summary and verify credentials cannot restore a closed room.
 
 ### C · Worked acceptance cases
 
-- [ ] Issue A first reveals 3 and 3, accepts 3, re-votes 5 and 8 and accepts 8. Issue B reveals 3 and 5 and accepts 5. Leave C untouched. Verify three attempts, total 13, first-flip consensus 50% and C unresolved.
+- [x] Issue A first reveals 3 and 3, accepts 3, re-votes 5 and 8 and accepts 8. Issue B reveals 3 and 5 and accepts 5. Leave C untouched. Verify three attempts, total 13, first-flip consensus 50% and C unresolved.
 - [ ] Test a lone voter, abstentions, only utilities, muted and reduced-motion unanimity, T-shirt decks and repeated freehand items. Confirm no replay changes first-flip metrics.
 - [ ] Run the [full smoke test](DEPLOYMENT.md#smoke-test) locally. Inspect copied text and summary recovery. Grow history over many rounds and measure snapshot size and render cost without dropping earlier attempts.
+
+
+**P11–P13 evidence.** Vitest covered the worked 13-point, 50% first-flip example, confirmations, stale actions, safe links, import boundaries and 500 attempts with a bounded active snapshot. Playwright covered corrected CSV, duplicate click, cancellation, paste, two host tabs, selection, re-vote, replacement estimate, summary refresh, clipboard contents and closure. Inspected synthetic wrap-up against the reference. Keep physical readability, peak import browser checks and long history render cost open.
 
 ## P14 — Discussion timer, sound and agreement
 

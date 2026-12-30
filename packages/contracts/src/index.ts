@@ -1,3 +1,5 @@
+import { item, summary, issuesBatch } from "./issues.ts";
+export * from "./issues.ts";
 import { settings } from "./decks.ts";
 export * from "./decks.ts";
 import { z } from "zod";
@@ -34,9 +36,13 @@ const metadata = z.strictObject({
 export const snapshot = metadata.extend({
   instance: id,
   revision: z.int(),
+  queueVersion: z.int(),
   serverTime: z.number(),
   round: z.int(),
-  phase: z.enum(["voting", "countdown", "revealed"]),
+  phase: z.enum(["voting", "countdown", "revealed", "summary"]),
+  active: item,
+  queue: z.array(item),
+  summary: summary.nullable(),
   deadline: z.number().nullable(),
   expires: z.number(),
   warning: z.boolean(),
@@ -63,6 +69,21 @@ export const snapshot = metadata.extend({
 });
 export type View = z.infer<typeof snapshot>;
 export const command = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("add"), rows: issuesBatch, queueVersion: z.int() }),
+  z.strictObject({
+    type: z.literal("move"),
+    target: z.int(),
+    delta: z.union([z.literal(1), z.literal(-1)]),
+    queueVersion: z.int(),
+  }),
+  z.strictObject({
+    type: z.literal("navigate"),
+    target: z.union([z.int(), z.literal("summary"), z.literal("freehand"), z.literal("resume")]),
+    round: z.int(),
+    revision: z.int(),
+    confirmed: z.boolean(),
+  }),
+  z.strictObject({ type: z.literal("accept"), value: label, round: z.int() }),
   z.strictObject({
     type: z.literal("create"),
     settings: settings.optional(),

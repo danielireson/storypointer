@@ -1,3 +1,4 @@
+import { initialHistory, addFreehand, append, summarise } from "./history.ts";
 import { defaults, resolveDeck, numericValue, type Settings } from "@storypointer/contracts";
 import type { Command, Failure, Result, View } from "@storypointer/contracts";
 export const fibonacci = resolveDeck(defaults);
@@ -34,7 +35,8 @@ export function start(
     deadline: null as number | null,
     roster: new Set<string>(),
     result: null as Result | null,
-    attempts: [] as Result[],
+    queueVersion: 0,
+    ...initialHistory(),
     expires: now + idle,
     warning: false,
   };
@@ -83,6 +85,7 @@ function eligible(room: Room, s: Seat) {
 }
 function revealable(room: Room) {
   return (
+    !room.summaryOpen &&
     room.hostPresent &&
     !room.result &&
     room.deadline === null &&
@@ -111,6 +114,7 @@ export function advance(room: Room, now: number) {
     });
     room.result = calculate(room.deck, ballots, room.round);
     room.attempts.push(room.result);
+    room.attemptItems.set(room.round, room.active);
     room.deadline = null;
     changed = true;
   }
@@ -122,10 +126,69 @@ export function depart(room: Room, id: string) {
   if (room.deadline !== null && ![...room.seats.values()].some((s) => s.pick !== null))
     room.deadline = null;
 }
+function fresh(room: Room) {
+  for (const s of room.seats.values()) {
+    s.pick = null;
+    s.spectator = s.pending ?? s.spectator;
+    s.pending = undefined;
+  }
+  room.result = null;
+  room.roster.clear();
+  room.round++;
+}
 export function act(room: Room, actor: string, c: Command, now: number): Failure | undefined {
   if ("round" in c && room.round !== c.round) return "stale";
   const seat = room.seats.get(actor);
+  if (room.summaryOpen && c.type !== "navigate" && c.type !== "keep") return "denied";
   switch (c.type) {
+    case "add":
+      if (actor !== room.host) return "denied";
+      if (c.queueVersion !== room.queueVersion) return "stale";
+      append(room, c.rows);
+      room.queueVersion++;
+      return;
+    case "move": {
+      if (actor !== room.host) return "denied";
+      if (c.queueVersion !== room.queueVersion) return "stale";
+      const from = room.queue.indexOf(c.target);
+      const to = from + c.delta;
+      if (from < 0 || to < 0 || to >= room.queue.length) return "invalid";
+      room.queue.splice(from, 1);
+      room.queue.splice(to, 0, c.target);
+      room.queueVersion++;
+      return;
+    }
+    case "accept": {
+      if (actor !== room.host || !room.result) return "denied";
+      const item = room.items.get(room.active)!;
+      if (item.acceptedRound === room.round) return "stale";
+      if (!ordinary(c.value) || !room.deck.includes(c.value)) return "invalid";
+      item.accepted = c.value;
+      item.acceptedRound = room.round;
+      return;
+    }
+    case "navigate": {
+      if (actor !== room.host || room.deadline !== null) return "denied";
+      if (c.revision !== room.revision) return "stale";
+      if (room.summaryOpen !== (c.target === "resume")) return "denied";
+      const undecided = room.result
+        ? room.items.get(room.active)!.acceptedRound !== room.round
+        : [...room.seats.values()].some((p) => p.pick !== null);
+      if (!room.summaryOpen && undecided && !c.confirmed) return "denied";
+      if (c.target === "summary") {
+        room.summaryOpen = true;
+        room.result = null;
+        for (const s of room.seats.values()) s.pick = null;
+        return;
+      }
+      if (typeof c.target === "number") {
+        if (!room.queue.includes(c.target) || c.target === room.active) return "invalid";
+        room.active = c.target;
+      } else if (c.target === "freehand") addFreehand(room);
+      room.summaryOpen = false;
+      fresh(room);
+      return;
+    }
     case "switch":
       if (!seat?.online) return "denied";
       if (room.deadline !== null || room.result)
@@ -147,14 +210,7 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
       return;
     case "revote":
       if (actor !== room.host || !room.result) return "denied";
-      for (const s of room.seats.values()) {
-        s.pick = null;
-        s.spectator = s.pending ?? s.spectator;
-        s.pending = undefined;
-      }
-      room.result = null;
-      room.roster.clear();
-      room.round++;
+      fresh(room);
       return;
     case "pick":
     case "withdraw":
@@ -186,7 +242,17 @@ export function project(r: Room, actor: string, serverTime: number): View {
     hostPresent: r.hostPresent,
     round: r.round,
     deadline: r.deadline,
-    phase: r.result ? "revealed" : r.deadline !== null ? "countdown" : "voting",
+    active: { ...r.items.get(r.active)! },
+    queueVersion: r.queueVersion,
+    queue: actor === r.host ? r.queue.map((id) => ({ ...r.items.get(id)! })) : [],
+    summary: r.summaryOpen && actor === r.host ? summarise(r, r.deck) : null,
+    phase: r.summaryOpen
+      ? "summary"
+      : r.result
+        ? "revealed"
+        : r.deadline !== null
+          ? "countdown"
+          : "voting",
     self: actor,
     role: r.host === actor ? "host" : self?.spectator ? "spectator" : "player",
     nextRole: self?.pending === undefined ? null : self.pending ? "spectator" : "player",
@@ -196,7 +262,7 @@ export function project(r: Room, actor: string, serverTime: number): View {
     auto: r.auto,
     wider: r.wider,
     pick: r.result ? null : (self?.pick ?? null),
-    canVote: !!self?.online && !r.result && eligible(r, self),
+    canVote: !r.summaryOpen && !!self?.online && !r.result && eligible(r, self),
     canReveal: authorisedReveal(r, actor),
     seats: [...r.seats.values()]
       .filter((s) => !s.spectator)

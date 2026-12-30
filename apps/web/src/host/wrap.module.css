@@ -1,0 +1,39 @@
+.wrap {
+  max-width: 1000px;
+  display: grid;
+  gap: 26px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  overflow-wrap: anywhere;
+}
+.wrap header {
+  margin-bottom: 6vh;
+}
+.wrap h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  letter-spacing: -0.04em;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.metrics strong {
+  font-size: 26px;
+}
+.wrap summary {
+  cursor: pointer;
+}
+.wrap details > div {
+  padding-top: 14px;
+}
+.select {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.select select {
+  width: auto;
+  max-width: 140px;
+  margin: 0;
+}

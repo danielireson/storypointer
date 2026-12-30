@@ -1,3 +1,5 @@
+import Queue, { navigate } from "./Queue.tsx";
+import { Estimate, Wrap, CloseRoom } from "./Wrap.tsx";
 import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { QrCode, List, RotateCcw, Eye } from "lucide-react";
@@ -39,6 +41,7 @@ export default function Host({ s }: { s: Live }) {
         value: b.value,
       }))
     : v.seats.map((p) => ({ ...p, value: null }));
+  if (v.summary) return <Wrap s={s} />;
   const compact = seats.length > 20;
   const renderScene = !failed && !compact;
   const active = renderScene && ready;
@@ -58,7 +61,21 @@ export default function Host({ s }: { s: Live }) {
             <Copy label="Copy join link" text={invite} />
           </div>
           <div className="panel row">
-            <strong>{v.title || "Freehand 1"}</strong>
+            <div className={css.active}>
+              <strong>{v.active.title}</strong>
+              {v.active.accepted && <span className="pill">{v.active.accepted}</span>}
+              {v.active.url && (
+                <a href={v.active.url} rel="noreferrer" target="_blank">
+                  Open link
+                </a>
+              )}
+              {v.active.description && (
+                <details>
+                  <summary>Details</summary>
+                  {v.active.description}
+                </details>
+              )}
+            </div>
             <Progress s={s} />
           </div>
           <button aria-expanded={drawer} onClick={() => toggle(!drawer)}>
@@ -154,22 +171,18 @@ export default function Host({ s }: { s: Live }) {
               </button>
             )}
             {!v.result && !v.canReveal && !v.deadline && <small>Waiting for a vote</small>}
-            <button
-              disabled={disabled}
-              onClick={() =>
-                confirm("Close room? All history will disappear.") && s.send({ type: "close" })
-              }
-            >
-              Close room
+            <Estimate key={v.round + v.phase} s={s} />
+            <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "summary")}>
+              Summary
             </button>
+            <CloseRoom s={s} />
           </div>
         </footer>
       </div>
       {drawer && (
         <aside className={"stack " + css.drawer}>
           <button onClick={() => toggle(false)}>Close queue</button>
-          <h2>Issue queue</h2>
-          <p>No issues queued yet — voting freehand</p>
+          <Queue s={s} />
           <h2>Participants</h2>
           {[...v.seats, ...v.spectators].map((p) => (
             <div className="row" key={p.id}>
