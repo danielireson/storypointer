@@ -1,6 +1,6 @@
 # DEPLOYMENT.md
 
-Deploy the `storypointer` app at [storypointer.apps.danireson.com](https://storypointer.apps.danireson.com/). The first push creates the app on demand and the shared Dokku vhost supplies its hostname. Run local commands from the repository root. Use `ssh-dokku` from the interactive shell where the alias is defined.
+Deploy the `storypointer` app at [storypointer.apps.danireson.com](https://storypointer.apps.danireson.com/). The shared Dokku vhost supplies its hostname. Run local commands from the repository root. Use `ssh-dokku` from the interactive shell where the alias is defined.
 
 ## Runtime
 
@@ -48,13 +48,23 @@ git remote add dokku dokku@apps-origin.danireson.com:storypointer
 git remote get-url --push dokku
 ```
 
-After preflight and authorization, push the reviewed commit to the shared host's default deploy branch.
+After preflight and authorization, create the app if absent. Configure Dokku to pass the pushed revision to the app before the first push. Confirm the deploy branch is `master`.
 
 ```sh
+ssh-dokku 'sudo dokku apps:create storypointer' # Only if absent
+ssh-dokku 'sudo dokku git:set storypointer rev-env-var GIT_REVISION'
+ssh-dokku 'sudo dokku git:report storypointer'
 git push dokku HEAD:master
 ```
 
-After the first successful HTTP deployment, enable HTTPS and verify the certificate and renewal status.
+Check the port map. On the first deployment Dokku detected `http:3000:3000`, leaving port 80 unavailable for the hostname. Apply the following correction only for that initial map, since `ports:set` replaces existing mappings.
+
+```sh
+ssh-dokku 'sudo dokku ports:report storypointer'
+ssh-dokku 'sudo dokku ports:set storypointer http:80:3000'
+```
+
+Confirm HTTP health and revision at the origin using the public Host header. Enable HTTPS and verify the certificate, renewal status and both mappings (`http:80:3000 https:443:3000`).
 
 ```sh
 ssh-dokku 'sudo dokku letsencrypt:enable storypointer'

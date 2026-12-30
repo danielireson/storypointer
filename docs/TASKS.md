@@ -531,7 +531,7 @@ Requires the full product for release sign-off. Local release preparation can pr
 
 ### C · Release handoff
 
-- [ ] Confirm branch, reviewed SHA, intended Dokku target and whether this is the first release. Identify the last verified release where available. Prepare the operator count check, session-loss warning and [rollback procedure](DEPLOYMENT.md#later-releases-and-rollback).
+- [x] Confirm branch, reviewed SHA, intended Dokku target and whether this is the first release. Identify the last verified release where available. Prepare the operator count check, session-loss warning and [rollback procedure](DEPLOYMENT.md#later-releases-and-rollback).
 - [x] Review release status by category below. Give reproducible local review steps, tested environments, known limitations, unfinished work and the next concrete action. Record exactly which commit the tested image contains, even if later documentation commits exist.
 - [x] Record the authorisation status and hand off the release candidate. Follow the separate checklist below only for authorised operations. Keep production verification open until exercised.
 
@@ -541,7 +541,7 @@ Requires the full product for release sign-off. Local release preparation can pr
 
 **P18 A–B** — The frozen install, format check, lint, package boundaries, type checks, 54 unit and integration tests, production build, three Docker smoke tests and 33 Chrome tests in each serving mode passed. Firefox and WebKit each passed their ten-case Linux subset. The final browser runs used a longer overall test allowance and one available retry. No retries were needed. The previous 32-case suites on aca851a also passed. The last application change fixed the short-screen safe-area override and added a touch and zoom regression. See [browser and container results](VERIFICATION.md#release-candidate).
 
-**P18 C** — No deployment or Dokku configuration change was authorised or performed. The intended target is `dokku@apps-origin.danireson.com:storypointer`, deploy branch `master`, public hostname `storypointer.apps.danireson.com`. Only `origin` was configured. Whether this is a first deployment and the last verified public revision are unknown. The local image is not evidence of a live release.
+**P18 C** — The first authorised deployment pushed `2d2a846` to `dokku` on `master`. No previous release existed. The [public release record](VERIFICATION.md#first-public-release) covers HTTPS and browser checks. Repeat the public smoke test with a physical phone before signing off public verification.
 
 **Next checks** — On a trusted LAN, scan the QR code with a named phone, time the join, vote, swap, rotate and refresh. Check keyboard occlusion, screen reader, safe areas and thumb reach. With an authorised group, check [screen sharing and performance](VERIFICATION.md#validation-still-needed), the compact roster and idle warnings. Normal-motion software rendering missed its target.
 
@@ -554,6 +554,6 @@ Track each outcome independently and record the evidence for it.
 - [x] **Feature complete.** Core, estimation and facilitation flows work end to end. Product behaviour, private payloads, recovery, accessibility and fallback have passing evidence. No known blocking regression remains.
 - [ ] **Device and team validation complete.** Named hardware, real phone joining, screen sharing, large-room and idle-window observations are recorded. Document any targets missed and follow-up work.
 - [x] **Local preflight passed.** Exact reviewed revision, clean image, root checks, smoke test, operator procedure and recovery rehearsal are recorded.
-- [ ] **Authorised release performed.** Only after explicit authorisation, verify the target and active rooms again. Defer replacement while rooms remain. Follow the [first deployment](DEPLOYMENT.md#first-deployment) or later release guide. Confirm permission for any required configuration changes.
+- [x] **Authorised release performed.** Only after explicit authorisation, verify the target and active rooms again. Defer replacement while rooms remain. Follow the [first deployment](DEPLOYMENT.md#first-deployment) or later release guide. Confirm permission for any required configuration changes.
 - [ ] **Public verification passed.** Check HTTPS, serving revision, health, assets and WSS through the public domain. Scan the QR on a phone and repeat the full smoke test after deployment or rollback. Record the last good revision only after success.
-- [ ] **Release outcome recorded.** If verification fails, identify the live revision, preserve a healthy predecessor and follow the authorised recovery procedure. Record defects, recovery evidence and outstanding checks without exposing user data.
+- [x] **Release outcome recorded.** If verification fails, identify the live revision, preserve a healthy predecessor and follow the authorised recovery procedure. Record defects, recovery evidence and outstanding checks without exposing user data.

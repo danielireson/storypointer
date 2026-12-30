@@ -1,4 +1,4 @@
-# Local verification
+# Verification
 
 ## Browser performance
 
@@ -96,7 +96,7 @@ The narrow controller initially used 10 px of bottom padding even when Chrome em
 
 ## Release candidate
 
-The local production image `storypointer:preflight` contains **8a3aa88c165009ff7a47c72b656bd8e442c7c9dc**. Build from that revision to reproduce the exact tested source. The [preflight guide](DEPLOYMENT.md#preflight-for-every-release) describes the build and inspection commands.
+The original local rehearsal used `storypointer:preflight` built from **8a3aa88c165009ff7a47c72b656bd8e442c7c9dc**. Build from that revision to reproduce the exact tested source. The [preflight guide](DEPLOYMENT.md#preflight-for-every-release) describes the build and inspection commands.
 
 | Environment | Checks | Outcome |
 | --- | --- | --- |
@@ -113,4 +113,10 @@ Chrome ran serially with `--timeout=270000 --retries=1` during the final rehears
 
 The container ran as `node`. Its health endpoint returned HTTP 200, `{"ok":true}`, `no-store` and the image revision. The three HTML routes returned `no-cache`. A hashed script returned one-year immutable caching. The image omitted Git metadata, local references, application source trees, development scripts, E2E tests, local environment files and the Playwright executable. The counts command reported zero rooms and connections before and after the browser exercise. It also passed on container port 80. Application logs stayed empty during the smoke tests. Process replacement and stale-session recovery were exercised separately through Playwright.
 
-Only local checks are complete. Use the [handoff](TASKS.md#local-release-handoff) for device, team and public verification still outstanding.
+## First public release
+
+On 30 December 2026 the first authorised push to Dokku deployed **2d2a846367d41c2a4c2fe1b4fa5e199b4738b9ff** from master to [Storypointer](https://storypointer.apps.danireson.com/). No prior release or active room existed. A clean archive of this revision passed frozen installation, formatting, lint, type checks, all 54 tests, production build and all three Docker browser checks. This build replaced the local preflight tag.
+
+Dokku initially published HTTP on port 3000. Mapping external port 80 to container port 3000 restored HTTP health. Let's Encrypt issued the origin certificate, initially valid through 30 March 2027. App renewal and the server renewal job were enabled. HTTP redirected to HTTPS. Origin and public HTTPS health returned 200, the reviewed revision, `{"ok":true}` and `no-store`. The three public HTML routes revalidated and the hashed script had one-year immutable caching.
+
+Both public Chrome checks passed through CloudFront. They covered route reloads, WSS, decoded QR and manual joins, private voting, reveal, re-vote, reload recovery, issue estimation, summary copy and closure. The operator check then reported zero rooms and connections. A physical phone scan and full public device walkthrough remain open in the [handoff](TASKS.md#local-release-handoff).
