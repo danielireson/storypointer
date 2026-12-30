@@ -6,7 +6,11 @@ import { io, type Socket } from "socket.io-client";
 import { createApp } from "../apps/server/src/app.ts";
 import type { Command, Credentials, Reply, View } from "../packages/contracts/src/index.ts";
 let now = 0;
-const { app, registry } = createApp(false, { now: () => now });
+let nextCode = 0;
+const { app, registry } = createApp(false, {
+  now: () => now,
+  code: () => ["AAAAAA", "BBBBBB", "CCCCCC"][nextCode++ % 3]!,
+});
 const base = await app.listen({ port: 0, host: "127.0.0.1" });
 const loop = monitorEventLoopDelay({ resolution: 10 });
 const sockets = new Set<Socket>();
@@ -39,11 +43,17 @@ function client() {
     }
     if (v.role !== "host") assert(!v.summary && !v.queue.length);
   });
-  async function send(command: Command, id = crypto.randomUUID()) {
-    const start = performance.now();
+  async function request(command: Command) {
+    const id = crypto.randomUUID();
     const r: Reply = await socket
       .timeout(15000)
       .emitWithAck("command", { id, instance: v?.instance, command });
+    assert.equal(r.id, id);
+    return r;
+  }
+  async function send(command: Command) {
+    const start = performance.now();
+    const r = await request(command);
     if (command.type === "pick") timings.push(performance.now() - start);
     if (command.type !== "react" && command.type !== "keep") assert.equal(r.error, undefined);
     if (r.credentials) {
@@ -53,6 +63,7 @@ function client() {
     return r;
   }
   return {
+    request,
     send,
     get view() {
       return v;
@@ -96,7 +107,6 @@ async function room(count: number, spectators: number) {
   assert.equal(burst.filter((r) => !r.error).length, 4);
   const extra = client();
   await extra.send({ type: "resume", credentials: host.ticket });
-  extra.close();
   await Promise.all(
     players.slice(0, 8).map(async (p) => {
       const tab = client();
@@ -104,7 +114,7 @@ async function room(count: number, spectators: number) {
       tab.close();
     }),
   );
-  return { host, players, votes };
+  return { host, extra, players, votes };
 }
 try {
   loop.enable();
@@ -112,19 +122,38 @@ try {
   peak = sample();
   for (let round = 1; round <= 4; round++) {
     await Promise.all(
-      groups.map(async ({ host, votes }) => {
-        if (round > 1) await host.send({ type: "revote", round: round - 1 });
+      groups.map(async ({ host, extra, votes }) => {
+        if (round > 1) {
+          const results = await Promise.all(
+            [host, extra].map((tab) => tab.request({ type: "revote", round: round - 1 })),
+          );
+          assert.equal(results.filter((r) => r.error === "stale").length, 1);
+          assert.equal(results.filter((r) => !r.error).length, 1);
+        }
         await Promise.all(
           votes.map((p, i) => p.send({ type: "pick", round, value: i % 2 ? "5" : "3" })),
         );
-        await host.send({ type: "reveal", round });
+        const attempts = await Promise.all(
+          [host, extra].map((tab) => tab.request({ type: "reveal", round })),
+        );
+        assert.equal(attempts.filter((r) => r.error === "denied").length, 1);
+        assert.equal(attempts.filter((r) => !r.error).length, 1);
         assert.equal(host.view.phase, "countdown");
       }),
     );
     now += 3000;
+    await Promise.all(
+      groups.flatMap(({ votes }) =>
+        votes.map(async (p) => {
+          const response = await p.request({ type: "pick", round, value: "89" });
+          assert.equal(response.error, "denied");
+        }),
+      ),
+    );
     for (const { host, votes } of groups) {
       await host.send({ type: "keep" });
       assert.equal(host.view.result?.votes.filter((v) => v.value).length, votes.length);
+      assert(!host.view.result?.votes.some((v) => v.value === "89"));
       assert(host.props <= 4);
     }
     peak = Math.max(peak, sample());
@@ -142,6 +171,22 @@ try {
   const active = registry.counts();
   now += 1800000;
   for (const { host } of groups) await host.send({ type: "keep" });
+  assert.deepEqual(registry.counts(), { rooms: 0, connections: 0 });
+  const replacement = client();
+  await replacement.send({ type: "create" });
+  const previous = groups.find((g) => g.host.ticket.code === replacement.ticket.code)!;
+  assert.notEqual(previous.host.ticket.instance, replacement.ticket.instance);
+  await Promise.all(
+    [previous.host, ...previous.players].map(async (old) => {
+      const tab = client();
+      const reply = await tab.request({ type: "resume", credentials: old.ticket });
+      assert.equal(reply.error, "ended");
+      assert.equal(tab.view, undefined);
+      tab.close();
+    }),
+  );
+  assert.deepEqual(registry.counts(), { rooms: 1, connections: 1 });
+  await replacement.send({ type: "close" });
   assert.deepEqual(registry.counts(), { rooms: 0, connections: 0 });
   for (const s of sockets) s.close();
   sockets.clear();
