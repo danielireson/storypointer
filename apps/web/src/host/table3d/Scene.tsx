@@ -45,7 +45,17 @@ function cardResources() {
     green: new MeshLambertMaterial({ map, emissiveMap: glint, emissive: "#a8997c" }),
   };
 }
-function Ensemble({ frame, reduced, lite }: { frame: Props; reduced: boolean; lite: boolean }) {
+function Ensemble({
+  frame,
+  reduced,
+  lite,
+  slow,
+}: {
+  frame: Props;
+  reduced: boolean;
+  lite: boolean;
+  slow: boolean;
+}) {
   const pulse = useRef<Mesh<RingGeometry, MeshBasicMaterial>>(null);
   const shadows = useMemo(contacts, []);
   const cast = useMemo(() => figures(shadows.hand, lite), [shadows, lite]);
@@ -135,7 +145,14 @@ function Ensemble({ frame, reduced, lite }: { frame: Props; reduced: boolean; li
     paper.instanceMatrix.needsUpdate = print.instanceMatrix.needsUpdate = true;
     cast.finish();
     shadows.finish();
-    if (director.active(now) || pose.moving || agreement.moving || resize) invalidate();
+    const moving = director.active(now) || pose.moving || agreement.moving || resize;
+    // Use a single sample during a slow deal. Spend more pixels on the
+    // final frame that stays visible for the whole discussion.
+    if (slow) {
+      const ratio = moving ? 0.7 : 1.35;
+      if (gl.getPixelRatio() !== ratio) gl.setPixelRatio(ratio);
+    }
+    if (moving) invalidate();
   });
   return (
     <>
@@ -211,7 +228,7 @@ function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () 
       />
       <directionalLight position={[3, 4, -6]} intensity={0.67} color="#e8f5ff" />
       <Surface lite={props.lite} />
-      <Ensemble frame={props} reduced={reduced} lite={props.lite} />
+      <Ensemble frame={props} reduced={reduced} lite={props.lite} slow={props.slow} />
     </>
   );
 }
@@ -232,8 +249,8 @@ function Scene(props: Props) {
       resize={{ debounce: 0 }}
       frameloop="demand"
       shadows={lite ? false : "percentage"}
-      dpr={slow ? 0.7 : lite ? 1 : [1, 1.5]}
-      gl={{ alpha: true, antialias: true }}
+      dpr={slow ? 0.7 : lite ? 1.25 : 1.5}
+      gl={{ alpha: true, antialias: false }}
     >
       <Stage {...props} lite={lite} slow={slow} reduceQuality={reduceQuality} />
     </Canvas>
