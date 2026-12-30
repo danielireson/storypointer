@@ -57,6 +57,7 @@ export function Status({ s }: { s: Live }) {
       {!s.online
         ? "Reconnecting…"
         : s.error || (!v.hostPresent ? "Waiting for the host to return" : "")}
+      {v.timer.expired && <b>Discussion time is up</b>}
       {v.warning && (
         <button onClick={() => s.send({ type: "keep" })}>
           Keep room open · <Remaining session={s} end={v.expires} />
@@ -67,13 +68,15 @@ export function Status({ s }: { s: Live }) {
 }
 export function Progress({ s }: { s: Live }) {
   const v = s.view;
-  const eligible = v.seats.filter((p) => p.eligible);
+  const eligible =
+    v.result?.votes.map((b) => ({ voted: b.value !== null })) ?? v.seats.filter((p) => p.eligible);
   return (
     <div className="row">
       <span className="pill">
         {v.result ? "Revealed" : v.deadline ? <Remaining session={s} end={v.deadline} /> : "Voting"}
       </span>
-      <b className="mono">
+      {v.role !== "host" && v.timer.end !== null && <Remaining session={s} end={v.timer.end} />}
+      <b role="status" className="mono">
         {eligible.filter((p) => p.voted).length} / {eligible.length} voted
       </b>
     </div>
@@ -84,6 +87,7 @@ export function Results({ s }: { s: Live }) {
   if (!r) return null;
   return (
     <section className="results panel row" aria-live="polite">
+      {r.consensus && <b className="pill">Everyone agrees</b>}
       {r.mean !== null && (
         <div>
           Average<strong>{Number(r.mean.toFixed(2))}</strong>

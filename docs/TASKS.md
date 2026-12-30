@@ -383,23 +383,26 @@ Requires P13 for the complete discussion loop. Finish with optional cues that ne
 
 ### A · Authoritative timer
 
-- [ ] Define timer duration input, running deadline, paused remainder and reset state. Validate sensible bounds and document the selected default. Restrict start, pause and reset to the facilitator.
-- [ ] Use the shared server clock. Include timer state in snapshots, handle delayed wake-ups exactly once and cancel stale callbacks. Separate timer expiry from room expiry and reveal.
+- [x] Define timer duration input, running deadline, paused remainder and reset state. Validate sensible bounds and document the selected default. Restrict start, pause and reset to the facilitator.
+- [x] Use the shared server clock. Include timer state in snapshots, handle delayed wake-ups exactly once and cancel stale callbacks. Separate timer expiry from room expiry and reveal.
 - [ ] Test pause near zero, repeated starts, reset, host disconnection, reconnect and simultaneous reveal. Confirm active timer ticks never extend idle lifetime.
 
 ### B · Host cues and controls
 
-- [ ] Place compact timer controls away from reveal actions. Use tabular digits and an accessible expiry signal on host and controllers. Avoid announcing every tick.
-- [ ] Add brief original or appropriately licensed local deal, reveal and agreement sounds. Document source and permission. Initialise sound from a user gesture and handle unavailable audio quietly.
-- [ ] Keep controllers silent. Provide a visible, keyboard-operable host mute throughout the session. Preserve the choice through screen changes and prevent late playback after mute.
+- [x] Place compact timer controls away from reveal actions. Use tabular digits and an accessible expiry signal on host and controllers. Avoid announcing every tick.
+- [x] Add brief original or appropriately licensed local deal, reveal and agreement sounds. Document source and permission. Initialise sound from a user gesture and handle unavailable audio quietly.
+- [x] Keep controllers silent. Provide a visible, keyboard-operable host mute throughout the session. Preserve the choice through screen changes and prevent late playback after mute.
 - [ ] Trigger a short light and confetti celebration only for qualifying ordinary-card unanimity. Use an attempt identifier to prevent replay on refresh or reconnect. Keep discussion controls usable.
-- [ ] Provide static agreement and timer cues under reduced motion. Ensure neither sound availability nor visual effects participate in state or consensus calculations.
+- [x] Provide static agreement and timer cues under reduced motion. Ensure neither sound availability nor visual effects participate in state or consensus calculations.
 
 ### C · Cue verification
 
 - [ ] Compare identical, split, utility, single and abstaining ballots. Verify one qualifying celebration, correct result text and no repeated sound after recovery.
 - [ ] Exercise mute, reduced motion, suspended audio, hidden tab and quick re-vote. Check cleanup of timers, audio and animation resources on room closure.
-- [ ] Verify the discussion timer never triggers a reveal, changes estimates or overwrites the countdown. Confirm spectator and player attempts to control it are rejected.
+- [x] Verify the discussion timer never triggers a reveal, changes estimates or overwrites the countdown. Confirm spectator and player attempts to control it are rejected.
+
+
+**P14 checkpoint.** 41 Vitest checks passed with controlled deadlines, including simultaneous reveal, host absence and timer permission checks. Chrome verified expiry without reveal, unanimous results, mute across refresh, no confetti replay and a fresh vote. Audio playback and resource checks remain open.
 
 ## P15 — Room reactions and targeted throws
 

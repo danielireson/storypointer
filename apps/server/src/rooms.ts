@@ -72,7 +72,11 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       for (const s of m.sockets) s.emit("view", view);
     }
     clearTimeout(l.timer);
-    const due = Math.min(r.deadline ?? Infinity, r.expires - (r.warning ? 0 : 300000));
+    const due = Math.min(
+      r.timer.end ?? Infinity,
+      r.deadline ?? Infinity,
+      r.expires - (r.warning ? 0 : 300000),
+    );
     l.timer = setTimeout(
       () => {
         if (rooms.get(r.code) === l) tick(l, now());

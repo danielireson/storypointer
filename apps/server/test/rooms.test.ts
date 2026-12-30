@@ -334,3 +334,18 @@ it("permits manual reveal while auto is on, and switching away withdraws a vote"
   expect(p.current.phase).toBe("countdown");
   expect((await p.send({ type: "close" })).error).toBe("denied");
 });
+it("keeps timer authority with the host across disconnects and expiry", async () => {
+  const { host, a, b } = await table();
+  await b.send({ type: "switch", spectator: true, round: 1 });
+  const command = { type: "timer", action: "start", seconds: 5 } as const;
+  for (const user of [a, b]) expect((await user.send(command)).error).toBe("denied");
+  await host.send(command);
+  const expires = host.current.expires;
+  host.socket.close();
+  await vi.waitFor(() => expect(a.current.hostPresent).toBe(false));
+  time = 5001;
+  await a.send(command);
+  expect(a.current.timer.expired).toBe(true);
+  expect(a.current.expires).toBe(expires);
+  expect(a.current.phase).toBe("voting");
+});

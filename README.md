@@ -54,3 +54,9 @@ Hosts can choose a preset or enter up to 64 comma-separated ordinary cards of up
 Open **Queue** to add an issue, paste one title or web link per line, or preview CSV with a required `title` column and optional `url` and `description`. Keep titles within 240 characters, links within 2,048 and descriptions within 2,000. Imports accept up to 100 rows, with a 60,000-byte limit on both the source and the encoded batch. Review the preview before adding. Links are never fetched automatically.
 
 Select an issue to start a round. **Re-vote** keeps its history, and **Accept estimate** records the agreed card. Open **Summary** and use **Copy summary** before closing. A re-vote only replaces the previous estimate once you accept the new one.
+
+### Discussion and sound
+
+The facilitator can set the discussion timer to 1–3,600 whole seconds. It starts with a two-minute preset. Expiry signals everyone and leaves voting open. The server tracks the deadline across refreshes and host disconnections.
+
+Host cues use original noise bursts and a short decaying tone generated locally with Web Audio in `Cues.tsx`. They use no recordings or third-party audio assets. Interact with the host page to enable sound. Mute applies across views and refreshes in the same tab where session storage is available. Controllers are silent.

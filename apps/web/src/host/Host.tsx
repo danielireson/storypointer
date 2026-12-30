@@ -1,3 +1,4 @@
+import { Confetti, Timer, Mute, useCues } from "./Cues.tsx";
 import Queue, { navigate } from "./Queue.tsx";
 import { Estimate, Wrap, CloseRoom } from "./Wrap.tsx";
 import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from "react";
@@ -23,6 +24,7 @@ class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
 }
 export default function Host({ s }: { s: Live }) {
   const v = s.view;
+  const cues = useCues(s);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const fail = useCallback(() => setFailed(true), []);
@@ -40,13 +42,19 @@ export default function Host({ s }: { s: Live }) {
         online: true,
         value: b.value,
       }))
-    : v.seats.map((p) => ({ ...p, value: null }));
-  if (v.summary) return <Wrap s={s} />;
+    : v.seats.filter((p) => !v.deadline || p.eligible).map((p) => ({ ...p, value: null }));
+  if (v.summary)
+    return (
+      <Wrap s={s}>
+        <Mute cues={cues} />
+      </Wrap>
+    );
   const compact = seats.length > 20;
   const renderScene = !failed && !compact;
   const active = renderScene && ready;
   return (
     <main className={css.host}>
+      {cues.celebrating && <Confetti />}
       <div className={css.stage}>
         <header className={css.bar}>
           <div className="panel row">
@@ -78,9 +86,13 @@ export default function Host({ s }: { s: Live }) {
             </div>
             <Progress s={s} />
           </div>
-          <button aria-expanded={drawer} onClick={() => toggle(!drawer)}>
-            <List /> Queue
-          </button>
+          <div className="row">
+            <Timer s={s} />
+            <Mute cues={cues} />
+            <button aria-expanded={drawer} onClick={() => toggle(!drawer)}>
+              <List /> Queue
+            </button>
+          </div>
         </header>
         <Status s={s} />
         <div data-scene={active ? "3d" : compact ? "compact" : "2d"} className={css.space}>

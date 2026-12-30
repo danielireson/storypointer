@@ -45,6 +45,12 @@ export const snapshot = metadata.extend({
   summary: summary.nullable(),
   deadline: z.number().nullable(),
   expires: z.number(),
+  timer: z.strictObject({
+    end: z.number().nullable(),
+    remaining: z.number(),
+    duration: z.number(),
+    expired: z.boolean(),
+  }),
   warning: z.boolean(),
   hostPresent: z.boolean(),
   self: id,
@@ -69,6 +75,11 @@ export const snapshot = metadata.extend({
 });
 export type View = z.infer<typeof snapshot>;
 export const command = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("timer"),
+    action: z.enum(["start", "pause", "reset"]),
+    seconds: z.int().min(1).max(3600).optional(),
+  }),
   z.strictObject({ type: z.literal("add"), rows: issuesBatch, queueVersion: z.int() }),
   z.strictObject({
     type: z.literal("move"),

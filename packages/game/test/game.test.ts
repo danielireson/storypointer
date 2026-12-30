@@ -76,3 +76,30 @@ it("ranks numeric labels by value and other decks by position", () => {
     mean: null,
   });
 });
+it("separates discussion expiry from reveals and idle activity", () => {
+  const r = start("x", "ABC234", "host", 0);
+  const cmd = { type: "timer", action: "start", seconds: 3 } as const;
+  expect(act(r, "guest", cmd, 0)).toBe("denied");
+  act(r, "host", cmd, 0);
+  expect(act(r, "host", cmd, 0)).toBe("denied");
+  act(r, "host", { type: "timer", action: "pause" }, 2999);
+  expect(r.timer.remaining).toBe(1);
+  expect(advance(r, 3000)).toBe(false);
+  act(r, "host", { type: "timer", action: "start" }, 4000);
+  r.hostPresent = false;
+  expect(advance(r, 4001)).toBe(true);
+  expect(advance(r, 4002)).toBe(false);
+  expect(r.timer.expired).toBe(true);
+  expect(r.deadline).toBeNull();
+  expect(r.result).toBeNull();
+  expect(r.expires).toBe(1800000);
+  r.hostPresent = true;
+  act(r, "host", { type: "timer", action: "reset" }, 4500);
+  expect(r.timer.remaining).toBe(3000);
+  r.seats.set("one", { id: "one", name: "One", online: true, pick: "3" });
+  act(r, "host", cmd, 5000);
+  act(r, "host", { type: "reveal", round: 1 }, 5000);
+  advance(r, 8000);
+  expect(r.timer.expired).toBe(true);
+  expect(r.attempts).toHaveLength(1);
+});

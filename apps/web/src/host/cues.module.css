@@ -1,0 +1,47 @@
+.controls {
+  display: flex;
+  gap: 4px;
+  position: relative;
+}
+.controls button {
+  padding: 6px;
+}
+.settings {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: 190px;
+}
+.confetti {
+  position: fixed;
+  pointer-events: none;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  animation: flash 0.8s ease-out;
+}
+.confetti i {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 14px;
+  animation: fall 1.15s ease-in;
+}
+@keyframes fall {
+  to {
+    transform: translate(26px, 105vh) rotate(520deg);
+  }
+}
+@keyframes flash {
+  from {
+    box-shadow: inset 0 0 130px #77d99970;
+  }
+  to {
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}

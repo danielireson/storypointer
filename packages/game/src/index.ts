@@ -1,3 +1,4 @@
+import { newTimer, control, expire } from "./timer.ts";
 import { initialHistory, addFreehand, append, summarise } from "./history.ts";
 import { defaults, resolveDeck, numericValue, type Settings } from "@storypointer/contracts";
 import type { Command, Failure, Result, View } from "@storypointer/contracts";
@@ -23,6 +24,7 @@ export function start(
     id,
     code,
     host,
+    timer: newTimer(),
     hostPresent: true,
     seats: new Map<string, Seat>(),
     deck: resolveDeck(config),
@@ -102,7 +104,7 @@ export function reconsider(room: Room, time: number) {
     act(room, room.host, { type: "reveal", round: room.round }, time);
 }
 export function advance(room: Room, now: number) {
-  let changed = false;
+  let changed = expire(room.timer, now);
   if (!room.warning && now >= room.expires - 300000) {
     room.warning = true;
     changed = true;
@@ -141,6 +143,9 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
   const seat = room.seats.get(actor);
   if (room.summaryOpen && c.type !== "navigate" && c.type !== "keep") return "denied";
   switch (c.type) {
+    case "timer":
+      if (actor !== room.host) return "denied";
+      return control(room.timer, c.action, now, c.seconds);
     case "add":
       if (actor !== room.host) return "denied";
       if (c.queueVersion !== room.queueVersion) return "stale";
@@ -238,6 +243,7 @@ export function project(r: Room, actor: string, serverTime: number): View {
     serverTime,
     deck: r.deck,
     expires: r.expires,
+    timer: { ...r.timer },
     warning: r.warning,
     hostPresent: r.hostPresent,
     round: r.round,
