@@ -8,7 +8,7 @@ Serve the built frontend, health endpoint and WebSocket connections from one web
 
 Keep one owner for all in-memory rooms. A restart, replacement or rollback ends those rooms and loses their history. Deploy between sessions. Keep user data, ticket content and credentials out of logs and reports.
 
-Generate invites and QR codes from the browser-facing origin for the environment under test. Connect Socket.IO on the same origin using WebSocket transport. In production use the public HTTPS hostname and WSS. Route `/socket.io/` upgrades through Vite during development and through CloudFront and Dokku nginx in production. The development frontend uses `WEB_PORT` (default 5187) and proxies to Fastify on `127.0.0.1` using `PORT` (default 3187 in development). Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses. Check WebSocket upgrades through CloudFront and Dokku nginx.
+Generate join links from the browser-facing origin for the environment under test. Connect Socket.IO on the same origin using WebSocket transport. In production use the public HTTPS hostname and WSS. Route `/socket.io/` upgrades through Vite during development and through CloudFront and Dokku nginx in production. The development frontend uses `WEB_PORT` (default 5187) and proxies to Fastify on `127.0.0.1` using `PORT` (default 3187 in development). Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses. Check WebSocket upgrades through CloudFront and Dokku nginx.
 
 ### Release identity and active rooms
 
@@ -77,9 +77,9 @@ The public hostname routes through CloudFront. Check both the Dokku certificate 
 
 Use synthetic data and isolated browser contexts. Record each environment separately.
 
-- **Local browser.** Open `http://127.0.0.1:3000/`. Decode the QR value and open the link in another local browser context. Check that both target the local origin. Loopback is local to each device.
-- **Physical device on a trusted LAN.** For a separate test run, bind the container port to the laptop’s LAN address and open the host using that address. Scan the QR code from a phone on the same network. Check mobile joining and voting. Use HTTPS for browser features that require a secure context.
-- **Public deployment.** After every deployment and rollback, run the full test at the public HTTPS domain. Scan the public QR code with a phone, verify WSS upgrades and check the serving revision.
+- **Local browser.** Open `http://127.0.0.1:3000/`. Copy the join link and open it in another local browser context. Check that it targets the local origin. Loopback is local to each device.
+- **Physical device on a trusted LAN.** For a separate test run, bind the container port to the laptop’s LAN address and open the host using that address. Open the join link on a phone on the same network. Check mobile joining and voting. Use HTTPS for browser features that require a secure context.
+- **Public deployment.** After every deployment and rollback, run the full test at the public HTTPS domain. Open the public join link on a phone, verify WSS upgrades and check the serving revision.
 
 ## Freehand smoke test
 

@@ -13,8 +13,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { QRCodeSVG } from "qrcode.react";
-import { QrCode, List, RotateCcw, Eye, WifiOff } from "lucide-react";
+import { List, RotateCcw, Eye, WifiOff } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
 import type { Live } from "../session/useRoom.ts";
 import css from "./host.module.css";
@@ -64,7 +63,6 @@ export default function Host({ s }: { s: Live }) {
   const [ready, setReady] = useState(false);
   const fail = useCallback(() => setFailed(true), []);
   const loaded = useCallback(() => setReady(true), []);
-  const [qr, showQR] = useState<boolean>();
   const [drawer, toggle] = useState(false);
   const queueButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -84,7 +82,6 @@ export default function Host({ s }: { s: Live }) {
     requestAnimationFrame(() => queueButton.current?.focus());
   }
   const invite = location.origin + "/join?room=" + v.code;
-  const visible = qr ?? (!v.result && !v.seats.length);
   const disabled = !s.online || !!s.pending;
   const participants = v.result
     ? v.result.votes.map((b) => ({
@@ -132,13 +129,6 @@ export default function Host({ s }: { s: Live }) {
         <header className={css.bar}>
           <div className="panel row">
             <Brand sub={v.code} />
-            <button
-              aria-label="Show QR code"
-              aria-pressed={visible}
-              onClick={() => showQR(!visible)}
-            >
-              <QrCode />
-            </button>
             <Copy label="Copy join link" text={invite} />
           </div>
           <div className="panel row">
@@ -173,8 +163,6 @@ export default function Host({ s }: { s: Live }) {
         </header>
         <Status s={s} />
         <div
-          data-empty={seats.length === 0}
-          data-inviting={visible && seats.length > 0}
           data-scene={active ? "3d" : compact ? "compact" : "2d"}
           className={css.space}
         >
@@ -252,13 +240,6 @@ export default function Host({ s }: { s: Live }) {
               })}
             </ol>
           </div>
-          {visible && (
-            <section className={"panel stack " + css.invite}>
-              <h2>Join table</h2>
-              <QRCodeSVG value={invite} size={174} title="Scan to join" />
-              <strong className="mono">{v.code}</strong>
-            </section>
-          )}
         </div>
         <footer className="stack">
           <Results s={s} />

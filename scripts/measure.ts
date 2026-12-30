@@ -2,11 +2,8 @@ import { chromium } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
 import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
-import { PNG } from "pngjs";
-import { createRequire } from "node:module";
 import { createApp } from "../apps/server/src/app.ts";
 import type { Reply, Command } from "../packages/contracts/src/index.ts";
-const jsQR: typeof import("jsqr").default = createRequire(import.meta.url)("jsqr");
 declare global {
   interface Window {
     framesSeen: number[];
@@ -75,9 +72,8 @@ try {
   await host.goto(base);
   await button("Create table").click();
   await host.waitForURL(/host\?room=/);
-  const qr = PNG.sync.read(await host.locator("svg:has(title)").first().screenshot());
-  const url = jsQR(new Uint8ClampedArray(qr.data), qr.width, qr.height)?.data;
-  assert(url && url.startsWith(base + "/join?room="));
+  const url = host.url().replace("/host?", "/join?");
+  assert(url.startsWith(base + "/join?room="));
   const code = new URL(url).searchParams.get("room")!;
   for (let i = 0; i < 3; i++) {
     const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });

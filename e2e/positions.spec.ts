@@ -91,12 +91,6 @@ test("a compact roster holds its slots across the 21-seat boundary", async ({ pa
       });
     await send(1, { type: "pick", value: "2", round: 1 });
     await expect(page.getByText("1 / 21 voted")).toBeVisible();
-    await btn("Show QR code").click();
-    const invite = page.locator("svg:has(title)").first();
-    const roster = page.getByRole("list", { name: "Table roster" });
-    const area = await roster.boundingBox();
-    expect((await invite.boundingBox())!.x).toBeGreaterThan(area!.x + area!.width);
-    await btn("Show QR code").click();
     await btn("Reveal cards").click();
     await expect(btn("Revealing…")).toBeVisible();
     const player = page.locator('[data-seat]:has([title="Guest 1"])');

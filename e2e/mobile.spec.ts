@@ -46,7 +46,7 @@ test("a touch host and private hand can finish a round at phone widths", async (
     await expect(action(host, "Join table")).toBeInViewport({ ratio: 1 });
     await action(host, "Create table").tap();
     await expect(host).toHaveURL(/host\?room=/);
-    await expect(host.getByText("Join table", { exact: true })).toBeVisible();
+    await expect(action(host, "Copy join link")).toBeInViewport({ ratio: 1 });
     await inspect(host, "invite");
     const code = new URL(host.url()).searchParams.get("room")!;
     await hand.goto("/join");

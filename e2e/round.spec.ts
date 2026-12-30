@@ -1,7 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createRequire } from "node:module";
-const jsQR: typeof import("jsqr").default = createRequire(import.meta.url)("jsqr");
-import { PNG } from "pngjs";
 import type { View } from "../packages/contracts/src/index.ts";
 const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 async function shot(page: Page, name: string) {
@@ -17,7 +14,7 @@ function listen(page: Page) {
   );
   return views;
 }
-test("freehand from scanned and manual entry through closure", async ({
+test("freehand from shared link and manual entry through closure", async ({
   browser,
   page: host,
   browserName,
@@ -41,15 +38,13 @@ test("freehand from scanned and manual entry through closure", async ({
   await btn(host, "Create table").click();
   await expect(host).toHaveURL(/host\?room=/);
   const code = new URL(host.url()).searchParams.get("room")!;
-  const qr = PNG.sync.read(await host.locator("svg:has(title)").first().screenshot());
-  const link = jsQR(new Uint8ClampedArray(qr.data), qr.width, qr.height)?.data;
-  expect(link).toBe(baseURL + "/join?room=" + code);
+  const link = baseURL + "/join?room=" + code;
   if (browserName === "chromium") {
     await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await btn(host, "Copy join link").click();
     expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(link);
   }
-  await a.goto(link!);
+  await a.goto(link);
   await expect(a.getByLabel("Room code")).toHaveValue(code);
   await expect(btn(a, "Join table")).toBeEnabled();
   await shot(a, "join");
@@ -142,7 +137,7 @@ test("freehand from scanned and manual entry through closure", async ({
       ),
     ).toEqual([]);
   }
-  await a.goto(link!);
+  await a.goto(link);
   await expect(a.getByRole("alert")).toContainText("unavailable");
   await a.close();
   await b.close();

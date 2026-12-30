@@ -111,14 +111,6 @@
   font: 650 13px "Inter Variable";
   color: var(--ink);
 }
-.invite {
-  position: absolute;
-  align-items: center;
-}
-.invite strong {
-  font-size: 24px;
-  letter-spacing: 0.09em;
-}
 .drawer {
   padding: 20px;
   width: 320px;
@@ -321,8 +313,7 @@
   max-width: 100vw;
 }
 .bar,
-.stage footer,
-.invite {
+.stage footer {
   animation: hud 120ms ease-out;
 }
 @keyframes hud {
@@ -364,23 +355,6 @@
   }
 }
 
-.space[data-inviting="true"] {
-  margin-right: 240px;
-}
-.space[data-inviting="true"] .invite {
-  left: calc(100% + 12px);
-  width: 222px;
-}
-@container stage (max-width: 860px) {
-  .space[data-inviting="true"] {
-    margin-right: 0;
-    margin-top: 306px;
-  }
-  .space[data-inviting="true"] .invite {
-    left: auto;
-    bottom: calc(100% + 12px);
-  }
-}
 @media (max-width: 1040px) {
   .drawer {
     position: fixed;
@@ -432,9 +406,6 @@
   .space[data-scene="compact"] {
     min-height: 150px;
     max-height: 38dvh;
-  }
-  .space[data-scene="compact"][data-empty="true"] {
-    min-height: 296px;
   }
   .space[data-scene="compact"] .roster {
     padding: 10px;
