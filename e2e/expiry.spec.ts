@@ -57,8 +57,8 @@ test("expiry warnings, accessible fallback and renewed seats share one room dead
     await check();
     for (const page of [a, b, host]) {
       await expect(page.getByText(/expired after inactivity/)).toBeVisible();
-      await expect(page.getByRole("link", { name: "Create table" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Join table" })).toBeVisible();
+      await expect(page.getByRole("button")).toHaveCount(1);
+      await expect(page.getByRole("button", { name: "Back to home" })).toBeVisible();
     }
     expect(registry.counts()).toEqual({ rooms: 0, connections: 0 });
     expect(errors).toEqual([]);

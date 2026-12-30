@@ -130,7 +130,7 @@ test("freehand from shared link and manual entry through closure", async ({
   host.once("dialog", (d) => d.accept());
   await btn(host, "Close room").click();
   for (const p of [host, a, b]) {
-    await expect(p.getByText("This room has ended")).toBeVisible();
+    await expect(p.getByText("Session has ended")).toBeVisible();
     expect(
       await p.evaluate(() =>
         Object.keys(localStorage).filter((k) => k.startsWith("storypointer:")),

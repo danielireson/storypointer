@@ -1,15 +1,10 @@
 import { useState, useEffect } from "react";
-import { Layers, Copy as CopyIcon, Check } from "lucide-react";
+import { Copy as CopyIcon, Check } from "lucide-react";
 import type { Live } from "../session/useRoom.ts";
-export function Brand({ sub = "Planning poker" }: { sub?: string }) {
+export function Brand() {
   return (
     <div className="brand">
-      <span className="mark">
-        <Layers size={21} />
-      </span>
-      <div>
-        Storypointer<small>{sub}</small>
-      </div>
+      Storypointer<small>Planning poker</small>
     </div>
   );
 }

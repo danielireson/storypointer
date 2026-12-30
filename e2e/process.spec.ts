@@ -63,7 +63,7 @@ test("active tabs end cleanly on termination and after a forced process replacem
       await expect(readCounts(port)).rejects.toThrow();
       if (signal === "SIGKILL") await boot();
       for (const page of [host, hand]) {
-        await expect(page.getByText("This room has ended")).toBeVisible();
+        await expect(page.getByText("Session has ended")).toBeVisible();
         expect(await page.evaluate(() => localStorage.length)).toBe(0);
       }
     }

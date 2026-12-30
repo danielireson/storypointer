@@ -90,6 +90,6 @@ test("keyboard-only estimation and WCAG checks across primary views", async ({
   await expect(button(hand, "Vote 3")).toBeEnabled();
   host.once("dialog", (d) => d.accept());
   await press(host, "Close room");
-  await expect(hand.getByText("This room has ended")).toBeVisible();
+  await expect(hand.getByText("Session has ended")).toBeVisible();
   await hand.close();
 });

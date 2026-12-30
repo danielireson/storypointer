@@ -9,7 +9,7 @@ export default function Hand({ s }: { s: Live }) {
   return (
     <main className={"stack " + css.hand}>
       <header className="row">
-        <Brand sub={v.code} />
+        <Brand />
         <b>{self?.name}</b>
         <span role="status" className="pill">
           {watching ? "Spectator" : "Player"}

@@ -98,7 +98,7 @@ export default function Entry({ s }: { s: Session }) {
   return (
     <main className={joining ? styles.join : styles.entry}>
       <header className="row">
-        <Brand sub={joining ? "Pocket hand" : "Planning poker"} />
+        <Brand />
         <span className="pill">{joining ? code || "Join table" : "Free forever · No sign-up"}</span>
       </header>
       {!joining && (

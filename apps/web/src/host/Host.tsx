@@ -128,7 +128,7 @@ export default function Host({ s }: { s: Live }) {
       <div className={css.stage} inert={narrow && drawer}>
         <header className={css.bar}>
           <div className="panel row">
-            <Brand sub={v.code} />
+            <Brand />
             <Copy label="Copy join link" text={invite} />
           </div>
           <div className="panel row">

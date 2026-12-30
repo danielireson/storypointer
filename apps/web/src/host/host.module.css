@@ -339,14 +339,8 @@
   .bar :global(.brand) {
     font-size: 16px;
   }
-  .bar :global(.mark) {
-    padding: 6px;
-  }
 }
 @container stage (max-width:980px) {
-  .bar :global(.brand) :global(.mark) {
-    display: none;
-  }
   .bar button {
     font-size: 13px;
   }

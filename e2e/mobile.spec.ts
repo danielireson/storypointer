@@ -111,7 +111,7 @@ test("a touch host and private hand can finish a round at phone widths", async (
     await inspect(host, "summary");
     host.once("dialog", (d) => d.accept());
     await action(host, "Close room").tap();
-    await expect(hand.getByText("This room has ended")).toBeVisible();
+    await expect(hand.getByText("Session has ended")).toBeVisible();
   } finally {
     await Promise.all([host.close(), hand.close()]);
   }

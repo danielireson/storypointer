@@ -98,7 +98,7 @@ test("players privately flag scope and a minority dependency across reveals", as
     }
     host.once("dialog", (d) => d.accept());
     await button(host, "Close room").click();
-    await expect(first.getByText("This room has ended")).toBeVisible();
+    await expect(first.getByText("Session has ended")).toBeVisible();
   } finally {
     await Promise.all(hands.map((p) => p.close()));
   }

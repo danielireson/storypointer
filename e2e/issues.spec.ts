@@ -68,7 +68,7 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   expect(outbound).toEqual([]);
   host.once("dialog", (d) => d.accept());
   await button(host, "Close room").click();
-  await expect(p.getByText("This room has ended")).toBeVisible();
+  await expect(p.getByText("Session has ended")).toBeVisible();
   await p.close();
 });
 test("queue edits stay in sync between tabs and active votes stay attached to their item", async ({

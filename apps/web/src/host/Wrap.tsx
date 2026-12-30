@@ -45,14 +45,14 @@ export function CloseRoom({ s }: { s: Live }) {
   );
 }
 export function Wrap({ s, children }: { s: Live; children: React.ReactNode }) {
-  const { summary, title, code } = s.view;
+  const { summary, title } = s.view;
   if (!summary) return null;
   const { items, consensus, total, text } = summary;
   const reveals = items.reduce((n, i) => n + i.attempts.length, 0);
   return (
     <main className={css.wrap}>
       <header className="row">
-        <Brand sub={code} />
+        <Brand />
         <span className="pill">Session summary</span>
       </header>
       <Status s={s} />

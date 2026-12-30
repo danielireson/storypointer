@@ -103,11 +103,48 @@ test("storage denial allows voting and stale credentials are cleared on return",
   await first.close();
   host.once("dialog", (d) => d.accept());
   await button(host, "Close room").click();
-  await expect(p.getByText("This room has ended")).toBeVisible();
+  await expect(p.getByText("Session has ended")).toBeVisible();
   const returned = await other.newPage();
   await returned.goto(url);
-  await expect(returned.getByText("This room has ended")).toBeVisible();
+  await expect(returned.getByText("Session has ended")).toBeVisible();
   expect(await returned.evaluate(() => localStorage.length)).toBe(0);
   await other.close();
   await p.close();
+});
+
+test("host and mobile player see a centered status while restoring a table", async ({
+  page: host,
+  browser,
+}) => {
+  await blockScene(host);
+  await host.goto("/");
+  await button(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const hand = await browser.newPage({
+    viewport: { width: 320, height: 568 },
+    reducedMotion: "reduce",
+  });
+  await hand.goto(host.url().replace("/host?", "/join?"));
+  await hand.getByLabel("Your name").fill("Rin");
+  await button(hand, "Join table").click();
+  await expect(button(hand, "Vote 5")).toBeEnabled();
+  for (const page of [host, hand]) {
+    const gate = Promise.withResolvers<void>();
+    await page.routeWebSocket("**/socket.io/**", async (ws) => {
+      await gate.promise;
+      ws.connectToServer();
+    });
+    await page.reload();
+    const status = page.getByRole("status").filter({ hasText: "Returning to the session" });
+    await expect(status).toBeInViewport();
+    const box = await status.boundingBox();
+    const viewport = page.viewportSize()!;
+    expect(Math.abs(box!.x + box!.width / 2 - viewport.width / 2)).toBeLessThan(2);
+    expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThan(110);
+    gate.resolve();
+    await expect(status).toBeHidden();
+  }
+  await expect(button(hand, "Vote 5")).toBeEnabled();
+  await expect(host.locator("[data-seat]")).toHaveCount(1);
+  await hand.close();
 });

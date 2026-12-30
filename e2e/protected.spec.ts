@@ -58,6 +58,10 @@ test("protected release rehearsal from private import to size estimate and closu
   await expect(d!.getByText("You were removed")).toBeVisible();
   await d!.goto(link);
   await people[3]!.join();
+  await expect(d!.getByRole("button")).toHaveCount(1);
+  await expect(btn(d!, "Back to home")).toBeInViewport();
+  await btn(d!, "Back to home").click();
+  await expect(d!).toHaveURL(new URL("/", link).href);
   await btn(host, "Close queue").click();
   await btn(host, "Mute").click();
   await btn(host, "Start timer").click();
@@ -87,7 +91,7 @@ test("protected release rehearsal from private import to size estimate and closu
   host.once("dialog", (dlg) => dlg.accept());
   await btn(host, "Close room").click();
   for (const { page } of people) {
-    await expect(page.getByText("This room has ended")).toBeVisible();
+    await expect(page.getByText("Session has ended")).toBeVisible();
     await page.close();
   }
 });

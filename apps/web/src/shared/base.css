@@ -100,16 +100,12 @@ label {
   outline-offset: 3px;
 }
 .row,
-.brand,
 .stack {
   display: flex;
   gap: 12px;
 }
-.row,
-.brand {
-  align-items: center;
-}
 .row {
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
 }
@@ -118,7 +114,6 @@ label {
 }
 .brand {
   font: 750 18px/1 var(--display);
-  gap: 8px;
 }
 .brand small {
   font:
@@ -126,14 +121,6 @@ label {
     monospace;
   display: block;
   margin-top: 4px;
-}
-.mark {
-  background: var(--felt);
-  color: var(--pine);
-  padding: 9px;
-  display: flex;
-  border-radius: 12px;
-  border: 1px solid #b4cabc;
 }
 .panel {
   padding: 16px;
@@ -180,10 +167,59 @@ label {
   color: #992811;
   text-align: center;
 }
-.ended {
-  max-width: 460px;
-  margin: 15vh auto;
+.table-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
   padding: 24px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, #edf6ef, white 72%);
+}
+.table-screen > .stack {
+  width: min(100%, 380px);
+  align-items: center;
+}
+.table-screen button {
+  margin-top: 12px;
+}
+.table-screen [role="status"] {
+  font: 650 20px/1.25 var(--display);
+  color: var(--pine);
+}
+.fan {
+  display: grid;
+  margin: 24px 0 18px;
+}
+.fan .back {
+  grid-area: 1 / 1;
+  width: 44px;
+  transform-origin: bottom center;
+  background: repeating-linear-gradient(45deg, #ffffff15 0 1px, transparent 1px 5px), var(--green);
+}
+.fan .back:first-child {
+  transform: translateX(-14px) rotate(-22deg);
+}
+.fan .back:last-child {
+  transform: translateX(14px) rotate(22deg);
+}
+.fan .back:nth-child(2) {
+  translate: 0 -6px;
+  z-index: 1;
+}
+.dealing .back {
+  animation: deal-card 1.4s ease-in-out infinite;
+}
+.dealing .back:nth-child(2) {
+  animation-delay: 120ms;
+}
+.dealing .back:last-child {
+  animation-delay: 240ms;
+}
+@keyframes deal-card {
+  30% {
+    translate: 0 -14px;
+  }
 }
 .results {
   justify-content: center;
