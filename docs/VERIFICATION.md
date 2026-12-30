@@ -12,11 +12,13 @@ The latest recorded public release is [5aa6469](#discussion-and-mobile-release).
 
 The local checks above do not establish a full cross-browser or container pass for this tree. Use [release preflight](DEPLOYMENT.md#preflight-for-every-release) before deploying.
 
-The eight-seat 1280 × 720 visual review used synthetic votes and software WebGL. The host showed static figures, aligned emerald backs, a countdown in the header and readable values after the flip. The center remained empty. The result panel changed the available stage height. Compare the [next pass](TASKS.md#next-session--the-host-reveal) against the same viewport and keep the roster aligned during the transition.
+The eight-seat 1280 × 720 visual review used synthetic votes and software WebGL. The host showed static figures, aligned emerald backs, a countdown in the header and readable values after the flip. The center remained empty. The result panel changed the available stage height. The [host reveal](TASKS.md#delivered-locally--the-host-reveal) used this viewport to check roster alignment during the transition.
 
 ## Browser performance
 
 Run `pnpm build`, then `node --conditions=development scripts/measure.ts`. The script starts a disposable loopback server, opens three fresh touch controllers and samples browser frame callbacks during simultaneous deals, resizing and reveals. The samples include application updates, automation and idle frames. Set `MEASURE_GL=1` for separate counts of WebGL draw calls per sampling window and outstanding buffers, textures and shader programs at the end of each window. The probe counts explicit allocation and deletion in the page. These are neither GPU memory measurements nor frame counts. See [load checks](../README.md#local-load-checks) for server measurements.
+
+The headless default uses SwiftShader. Set `MEASURE_NATIVE=1` to let Chrome choose its own renderer. Check the reported renderer, scene mode and canvas pixel ratio before comparing runs. A browser may still choose software rendering. Use `MEASURE_MUTED=1` to start with table sounds muted in the disposable host tab. Record that choice with the results.
 
 **Before the 3D pass.** Built `eef7b59` on MacBookPro14,3, macOS 13.7.8, headless Chrome 159.0.8154.113 with SwiftShader and no screen sharing. The lazy scene bundle measured 934.05 kB, 246.80 kB gzip, with the existing size warning. The host resized from 1366 × 768 to 1280 × 720 and back. One run gave the following results.
 
@@ -143,4 +145,83 @@ At `e04eec1`, formatting, lint, workspace boundaries, strict type checks, 74 uni
 
 Chrome 159.0.8154.113 on macOS used SwiftShader. The original build and an early batched build both hit a 30-second pre-sampling timeout on Create session once. Both ran with an extended setup allowance. With the graphics probe, the original `0686ab0` build recorded 51/43/40 and 45/47/42 browser callbacks per second at 5 and 12 seats respectively for deal/resize/reveal. The first unbatched pass under CPU throttling fell to 19/55/4 and 2/2/1, including a 2,922ms gap. Even the compact, zero-WebGL 50-seat resize fell to 2 on that run. After batching, a 12-seat resize used 24 draw calls instead of 68. The open scene held 49 buffers, 12 textures and 10 programs through the 5- and 12-seat rounds. Counts track explicit WebGL calls across the page, including resources outside the scene.
 
-A separate local probe held the same six-seat deal pose and timed continuous browser frames. With multisampling, frames averaged 72–93ms. Without it they averaged 39–49ms. Suppressing all draws gave 17ms in both cases. The resting pass now uses higher resolution, with a lower pixel ratio during movement on slow devices. These samples guide quality decisions. They cannot establish the hardware frame rate targets, particularly as the reported CPU speed limit varied between 24% and 100%.
+A separate local probe held the same six-seat deal pose and timed continuous browser frames. With multisampling, frames averaged 72–93ms. Without it they averaged 39–49ms. Suppressing all draws gave 17ms in both cases. That intermediate build used higher resolution at rest and a lower pixel ratio during movement on slow devices. These samples guide quality decisions. They cannot establish the hardware frame rate targets, particularly as the reported CPU speed limit varied between 24% and 100%.
+
+### Host reveal follow-up
+
+At `7fe7e0c`, a slower repeat of the 51-case run passed 46 directly, needed a retry for a queue assertion and failed four cases involving controller startup or connection changes. The summary check now targets its own row. Three of the four passed in isolation. The protected custom session still stalled as a second browser page opened during shader compilation. One cold six-seat setup also exceeded its old 15-second canvas wait.
+
+At `a6f2a29`, all 52 built Chrome tests passed without retries in 25.1 minutes. The new case holds shader preparation open, joins a real socket, votes and reveals in HTML, then releases the gate and checks the settled value and re-vote control in 3D. The startup checks allow up to 60 seconds for optional WebGL after checking the host controls with the ordinary timeout. The scene keeps a stable drawing buffer while preparing. Slow mode now stays at pixel ratio 1 to avoid resizing the buffer on every transition. Higher quality uses 1.5 or 1.25 for crowded or reduced-motion scenes.
+
+At `e7ddbf7`, 80 unit tests and the six-seat capture and interruption cases passed after adding a disconnect during an entrance. In the 1280 × 720 rehearsal, all six cards crossed edge-on together, the split showed 3 low and 13 high, and agreement showed six 5s. The alternative distribution stacks repeated the existing totals and made ownership harder to read. They were removed after this comparison. A separate controlled-clock run checked the full lighting path, including the impression for an accepted zero. It exposed an arc below the open rim. At `fe2ba54` the solid underside cast a continuous shadow in the same view.
+
+#### Rendering measurements
+
+At `e7ddbf7`, a local comparison alternated the starting build (`0686ab0`) and the current build twice per seat count on Chrome 159 with SwiftShader at 1366 × 768. It held each deal 100ms into the motion while measuring real time between browser frames with draws. The original canvas was 933 pixels wide and the new one 1,334. The CPU speed limit varied from 24% to 100%.
+
+| Seats | Calls per active frame, original → current | Original median frame gaps | Current median frame gaps |
+| --- | --- | --- | --- |
+| 5 | 23 → 12 | 86 and 166ms | 75 and 42ms |
+| 12 | 44 → 12 | 252 and 147ms | 204 and 130ms |
+
+The standard `MEASURE_GL=1` run at the same revision recorded the following normal-motion browser callback rates and worst gaps. Samples include idle callbacks. The 12-seat reveal recorded three callbacks in 6.33 seconds. Even the 50-seat HTML view stalled without issuing a draw.
+
+| Seats | Deal, resize, reveal (callbacks/s) | Worst gaps (ms) | Total draw calls |
+| --- | --- | --- | --- |
+| 5 | 4 / 15 / 32 | 703 / 1,593 / 306 | 60 / 36 / 44 |
+| 12 | 3 / 10 / <1 | 929 / 3,173 / 4,980 | 84 / 24 / 45 |
+| 50 | 0 / 1 / 11 | 1,268 / 738 / 1,085 | 0 / 0 / 0 |
+
+Three controller joins took 4.3–9.5 seconds. Acknowledgements took 6.9–12.3ms. No controller requested the scene. A separate six-round probe alternated tied extremes and consensus. In rounds two through six it counted 57 buffers, 11 textures and nine programs after acceptance, returning to 53, ten and nine after reset. Draw calls stopped at rest. Fewer calls do not establish the 60/30 FPS targets. Repeat the attended benchmark on a named GPU before drawing conclusions about screen sharing.
+
+#### Cross-browser checks
+
+At `fe2ba54`, formatting, lint, boundaries, type checks, 80 unit tests and the production build passed. All 52 Chrome cases passed without retries in 26.3 minutes. A silent 1280 × 720 capture used 240 controlled frames over ten seconds. The host used real socket messages with synthetic participants and a controlled clock for timing and full lighting. The MP4 decoded correctly and had no audio tracks. This shows choreography only.
+
+In the offline Playwright 1.66.1 Noble container, Firefox passed 22 checks across shell, rounds, settings, facilitation, discussion and mobile emulation. WebKit passed 20 of 22. Both failures repeated on the first focused rerun.
+
+- The late-join case missed the transient “You can vote next round” state. The original build passed, two instrumented reruns received the countdown view, and the unchanged round case passed on a later rerun. The cause is unresolved.
+- After clicking a prefilled code, WebKit left the caret at position six with no selection. Typing into the full field did nothing. The same check failed on `0686ab0`. Explicitly selecting all before typing worked in a separate diagnostic. The entry flow was outside the host animation work and remains unchanged.
+
+#### Final label and renderer checks
+
+In a local Chrome Metal probe with twelve seats, repeatedly advancing the turning and settling poses averaged 29–36ms between callbacks. Hiding the HTML labels for diagnosis brought this down to 17ms. Keeping text layout on whole pixels and moving visible labels with transforms averaged 17–18ms with compositing enabled. The comparison used synthetic timing and measured wall time between callbacks.
+
+At `39485e6`, eight focused built tests passed with capture enabled. The six-seat flip and split and the twelve-seat drawer view kept names separate from values. All 80 unit tests, formatting, lint, boundaries, type checks and the build passed. The lazy scene is 947.30 kB minified and 252.40 kB gzip, up from 934.05 and 246.80 kB on `0686ab0`. The existing Vite chunk warning remains.
+
+The first post-optimisation normal-motion samples used Chrome 159 at 1366 × 768, graphically reduced 3D at pixel ratio 1 through twelve seats, and compact HTML at fifty. Each cell lists deal, resize and reveal. There was no screen share.
+
+| Renderer | Seats | Browser callbacks/s | Worst gaps (ms) |
+| --- | --- | --- | --- |
+| AMD Radeon Pro 560 via Metal | 5 | 60 / 59 / 52 | 30 / 26 / 92 |
+| AMD Radeon Pro 560 via Metal | 12 | 58 / 59 / 54 | 42 / 40 / 62 |
+| SwiftShader | 5 | 12 / 45 / 36 | 378 / 255 / 238 |
+| SwiftShader | 12 | 8 / 35 / 4 | 393 / 372 / 944 |
+| SwiftShader | 50 | 2 / 1 / 37 | 1,103 / 916 / 311 |
+
+The Metal run timed out on re-vote after the twelve-seat reduced-motion sample. A muted repeat timed out launching Chrome. Earlier native runs on both starting and updated builds also timed out intermittently. One extended diagnostic reported audio device errors. Muted tests also stalled, so audio alone does not explain these delays. SwiftShader completed the matrix. Controller joins took 2.35–4.49 seconds and acknowledgements took 13.3–57ms with no scene request. These observations leave the attended GPU and phone checks open.
+
+#### Final regression run
+
+With the label changes and benchmark options through `46b0cb7`, Chrome passed 51 cases directly and the timer case on retry in 22.6 minutes. The host notice was still present at the five-second assertion. Isolated reruns hit the 90-second overall test limit after reload, then the same five-second notice assertion. An isolated rerun passed in 51.5 seconds including setup. It used a 270-second overall limit and the original five-second assertion. Two further consecutive runs passed in 46.2 seconds total after the reported CPU speed limit recovered.
+
+A temporary observer saw the three-second notice clear in 2.99 seconds with WebGL starting up and 2.98 seconds in HTML. A muted 3D run saw a 3.8-second main-thread task and a delayed timer callback. The observed delays are intermittent. Repeat the timer and reload flow on the target laptop while profiling the browser and keep the five-second check.
+
+#### Closing comparison
+
+The final scene at `39485e6` was captured again with full lighting, including the label changes. All 240 controlled frames completed. A decoded frame of the silent ten-second MP4 showed the split with readable extremes. Inspection also covered the hand release, countdown, edge-on turn and accepted 8.
+
+With the reported CPU speed limit back at 100% at the start and end of both runs, the same headless Radeon Pro 560 completed the whole benchmark twice. Use `MEASURE_NATIVE=1 MEASURE_GL=1 node --conditions=development scripts/measure.ts` and add `MEASURE_MUTED=1` for the muted trial. These normal-motion samples used pixel ratio 1 in 3D. Each triple is deal, resize and reveal.
+
+| Table sounds | Seats | Browser callbacks/s | Worst gaps (ms) |
+| --- | --- | --- | --- |
+| Muted | 5 | 60 / 60 / 60 | 18 / 18 / 26 |
+| Muted | 12 | 61 / 60 / 60 | 18 / 18 / 24 |
+| Muted | 50 | 61 / 59 / 60 | 18 / 18 / 25 |
+| Enabled | 5 | 59 / 60 / 60 | 18 / 18 / 24 |
+| Enabled | 12 | 61 / 60 / 60 | 19 / 18 / 21 |
+| Enabled | 50 | 61 / 59 / 60 | 18 / 20 / 28 |
+
+The six touch-emulated controller joins took 1.73–2.25 seconds, with 13.2–15.9ms to acknowledge a pick. Neither run tested audible output, physical touch hardware or a real video call.
+
+An immediate repeat with the original `0686ab0` web build, identical server and same benchmark also reported a 100% CPU speed limit at both endpoints. On the Radeon it averaged 60 callbacks/s for all three phases at five and twelve seats, at pixel ratio 0.7. The original worst gaps were 18 / 18 / 24ms and 19 / 25 / 50ms respectively. Individual runs cannot establish an improvement in tail latency.

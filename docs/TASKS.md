@@ -1,20 +1,18 @@
 # Storypointer roadmap
 
-## Next session · The host reveal
+## Delivered locally · The host reveal
 
-**Six-hour session** · 30 December 2026, 17:31:52–23:31:52 UTC. Started at `0686ab0` on master with a clean tree. Begin at P24. Follow the [session and commit rules](../AGENTS.md#autonomous-development). Record the start, deadline and starting revision here at kickoff. Keep the deadline through interruptions. Commit each verified improvement separately. This is local work. Leave deployment and external sharing for separate authorisation.
+The 30 December 2026 session started at 17:31:52 UTC on `0686ab0` with a clean tree and a 23:31:52 UTC deadline. P24–P30 are complete locally through `46b0cb7`. See [verification](VERIFICATION.md#host-reveal-follow-up) for checks, caveats and measurements. No release was made.
+
+**Next priority.** Repeat the five- and twelve-seat rehearsal while sharing a window on a named GPU. Headless Radeon runs measured 52–54 browser callbacks per second during reveal under load and 60 after the reported CPU limit recovered. The [frame-rate targets](PRODUCT.md#quality-targets) still need a live call. Keep the other [attended checks](#remaining-checks) open.
 
 **Goal.** A silent ten-second recording of six people voting should explain Storypointer. A recognisable miniature person sends each card onto the felt. The whole table anticipates the flip. Every submitted value appears together. A viewer can immediately identify who voted what and which estimates differ. The final frame should be calm enough for a long discussion.
 
 **Scope.** Give the existing host experience a distinctive appearance and physical motion. Preserve the current header, footer, sidebars, entry preview, private hand, controls, voting rules and server deadlines. Do not add features, settings, character selection, themes, participant reactions, routes, protocol messages or persistent state. Use existing public data, Three.js, React Three Fiber and local assets. Keep test controls outside the shipped app.
 
-**Order of work.** Aim to finish P24–P29. Get one convincing hand-to-card gesture and a simultaneous reveal running together early. Spend the largest share on what viewers can see. If time gets tight, cut variants, scenery and P30 first. Reserve the closing stretch for P29 even if an earlier item remains open. If ahead, take P30 in order and rerun affected checks. Leave the last verified version playable.
-
-**Minimum complete sequence.** At six seats, show a character reaching, a card passing cleanly from hand to felt, and six synchronised flips with readable results. Preserve this sequence on the normal 3D path even if secondary decoration has to go. At the halfway point, check the sequence in the browser and prioritise any missing link before adding detail.
-
 ## P24 · Establish a repeatable shot
 
-[Baseline evidence](VERIFICATION.md#six-seat-animation-rehearsal). The fixture fixes seat order and samples the first deal. Per-seat variation will use fixed test IDs in the pure motion tests.
+[Baseline evidence](VERIFICATION.md#six-seat-animation-rehearsal). The fixture fixes seat order and samples the first deal. Per-seat variation uses fixed test IDs in the pure motion tests.
 
 - [x] Check Git status, recent commits and the [local baseline](VERIFICATION.md#local-host-baseline). Start from [Host.tsx](../apps/web/src/host/Host.tsx), [Scene.tsx](../apps/web/src/host/table3d/Scene.tsx), [layout.ts](../apps/web/src/host/layout.ts), [host styles](../apps/web/src/host/host.module.css) and [Cues.tsx](../apps/web/src/host/Cues.tsx). Trace a public vote from snapshot to mesh, projected HTML and sound. Record any baseline failures separately.
 - [x] Reuse the loopback Socket.IO setup in `e2e/table.spec.ts` or `scripts/measure.ts`. With a real host, seat six synthetic participants at 1280 × 720. Deal in seat order 4, 1, 6, 2, 5, 3 with a short burst in the middle. Use `3, 5, 5, 8, 13, ?` in seat order. Reveal and check a 6.8 mean, 33% agreement, low 3, high 13 and a suggested 8. Re-vote with six 5s, reveal and accept. Verify a single celebration and two attempts on one item. Repeat the same sequence after each visual pass.
@@ -23,7 +21,7 @@
 
 ## P25 · Give each vote a physical origin
 
-[Six-seat captures and motion tests](VERIFICATION.md#seated-figures-and-dealing). Dense viewports remain part of P29.
+[Six-seat captures and motion tests](VERIFICATION.md#seated-figures-and-dealing). P29 covers dense viewports.
 
 - [x] Replace the static torso, sphere and hair cap with seated miniature figures. Start with a readable side silhouette, a chair back, rounded shoulders, bent sleeves, hands near the rail, shaped hair and a small face. Check near, side and far seats before adding detail. Hands must clear the rim and heads must clear name labels.
 - [x] Build one articulated shoulder, elbow and wrist chain in seat-local coordinates. Aim it along the vector from the seated figure to its actual landing slot. Use the same attachment point for the held card and the start of its flight. Check the handoff frame by frame for a jump, mirrored wrist, backwards throw or penetration through the tabletop.
@@ -61,8 +59,8 @@
 - [x] Repeat the P24 sequence with real sockets. Inspect pre-reveal host traffic and the DOM. Check the host with two isolated controllers and a separate controller tab in the host browser. Verify the question mark, accepted zero, tied extremes, re-vote, discussion and summary. Compare names, values, counts and results with the controllers.
 - [x] Run the [visual matrix](DESIGN.md#visual-acceptance), including the 20→21 seat boundary, long labels, both sidebars, reduced motion, WebGL denial and context loss during reveal. Check the HTML fallback and compact phone host. Switch reduced motion on mid-deal and verify all cards reach the correct pose without camera movement or confetti. Confirm no scene assets on join or controller routes.
 - [x] Run the checks below from the root. Rebuild after source changes. Run the full built browser suite if time permits. If a slow case fails, rerun it alone and record both outcomes. Keep missing evidence explicit.
-- [ ] Repeat the [benchmark](VERIFICATION.md#browser-performance) under comparable conditions. Compare phase timings, worst gaps, draw calls where available and lazy bundle size. Inspect resource counts over repeated rounds. Reduce materials, shadows, geometry and density before sacrificing legibility. Preserve automatic fallback and rendering on demand.
-- [ ] Review a silent ten-second capture or matched frame sequence. Record the revision, environment, measurements, checks, failures, open items and next priority in [Verification](VERIFICATION.md). Update [Design](DESIGN.md#motion--micro-interaction) with shipped timings. Check off only verified work. Keep recordings, credentials and room data out of Git.
+- [x] Repeat the [benchmark](VERIFICATION.md#browser-performance) under comparable conditions. Compare phase timings, worst gaps, draw calls where available and lazy bundle size. Inspect resource counts over repeated rounds. Reduce materials, shadows, geometry and density before sacrificing legibility. Preserve automatic fallback and rendering on demand.
+- [x] Review a silent ten-second capture or matched frame sequence. Record the revision, environment, measurements, checks, failures, open items and next priority in [Verification](VERIFICATION.md). Update [Design](DESIGN.md#motion--micro-interaction) with shipped timings. Check off only verified work. Keep recordings, credentials and room data out of Git.
 
 ```sh
 pnpm format:check
@@ -82,6 +80,12 @@ The arrival, gesture variants and acceptance impression are in the host scene. T
 - [x] Animate an arriving seat with a chair settling and a small nod. Keep initial load, refresh and temporary disconnects quiet. Add a careful placement and a low sideways throw to the dealing repertoire.
 - [x] Prototype physical distribution stacks after reveal. Discard them if they compete with ownership or exact totals. The first comparison ruled out this treatment before further deck variants.
 - [x] Try a brief impression in the felt on confirmed acceptance. Use the existing selected value, including zero. Clear it on navigation. Avoid persistent decoration, new prompts or another decision step.
+
+## Browser follow-up
+
+- [ ] Profile [intermittent timer expiry](VERIFICATION.md#final-regression-run) during a host reveal rehearsal. Verify the notice clears on time with sound on and off and after a cold launch.
+
+- [ ] Reproduce the [WebKit findings](VERIFICATION.md#cross-browser-checks) on Safari. Preserve first-click replacement of a prefilled session code and allow subsequent caret placement. Investigate late joins with a controlled server deadline before changing timing assertions.
 
 ## Remaining checks
 
