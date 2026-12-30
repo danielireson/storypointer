@@ -76,3 +76,18 @@ it("clears the acceptance impression fully at rest or on a recovered result", ()
   expect(impression(820)).toEqual({ opacity: 0, scale: 1, moving: false });
   expect(impression(Infinity)).toEqual({ opacity: 0, scale: 1, moving: false });
 });
+
+it("makes room for results before the turn without moving the table on the first flip frame", () => {
+  const fit = followSize(1248, 536);
+  for (const [t, height] of [
+    [0, 536],
+    [425, 497],
+    [850, 458],
+    [3000, 458],
+  ] as const) {
+    const pose = revealPose(3000 - t, Infinity, false, false);
+    expect(fit(1248, 536 - pose.reserve, t, !pose.reserve).height).toBeCloseTo(height);
+  }
+  expect(fit(1248, 458, 3000, true)).toEqual({ height: 458, moving: false });
+  expect(revealPose(100, Infinity, false, true).reserve).toBe(0);
+});

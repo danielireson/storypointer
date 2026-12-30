@@ -20,6 +20,9 @@ export function revealPose(
   const settle = running ? smooth((age - 380) / 220) : revealed ? 1 : 0;
   return {
     turn,
+    // Ease into the space above the normal results row and footer gap.
+    // Reconcile wrapped or smaller results with the actual measured height.
+    reserve: watching ? 78 * smooth((3000 - remaining) / 850) : 0,
     lean: anticipation,
     lift,
     height: lift * 0.14 + Math.sin(Math.PI * turn) * 0.56 + Math.sin(settle * Math.PI) * 0.028,

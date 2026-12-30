@@ -29,18 +29,21 @@ export function projection() {
     now: number,
     animate: boolean,
   ) {
-    const size = fit(width, height, now, animate);
+    const targetHeight = Math.max(280, height - pose.reserve);
+    const size = fit(width, targetHeight, now, animate && !pose.reserve);
     const distance = 26;
     // A taller results footer can remove an entire row of vertical space.
     // Never interpolate through a frame that crops the nearest chair.
-    const safeHeight = Math.min(size.height, height + 8);
+    const safeHeight = Math.min(size.height, height);
     const elevation = 19 + 0.32 * pose.lean;
     camera.position.set(0, elevation, Math.sqrt(distance ** 2 - elevation ** 2));
     camera.lookAt(0, 0, 0.35 - 0.1 * pose.lean);
     camera.fov =
       (2 * Math.atan(height / (2 * tableSize(width, safeHeight) * distance)) * 180) / Math.PI;
     camera.zoom = pose.zoom;
-    camera.updateProjectionMatrix();
+    // Anchor the miniature set to the top of the available space. As
+    // the real footer replaces the allowance the same points stay put.
+    camera.setViewOffset(width, height, 0, (height - safeHeight) / 2, width, height);
     camera.updateMatrixWorld();
     return size.moving;
   }
