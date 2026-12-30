@@ -453,11 +453,13 @@ Requires complete P1–P15 flows for sign-off. Start independent checks on finis
 
 ### C · Browser and human evidence
 
-- [ ] Run critical flows in supported Chromium, Firefox and WebKit environments. Record versions, skipped coverage, console errors and fixes. Add targeted regression tests for discovered failures.
+- [x] Run critical flows in supported Chromium, Firefox and WebKit environments. Record versions, skipped coverage, console errors and fixes. Add targeted regression tests for discovered failures.
 - [ ] With available hardware, check real phone touch input and screen-reader navigation. Record the actual device and software. Keep automated accessibility results separate from manual use.
 - [ ] With an available authorised test group, review through a compressed screen share. Check names, estimates and status with the queue open. Record anonymised observations and retest corrections.
 
 **P16 keyboard and size checks.** In Chrome, keyboard-only entry, voting, withdrawal, swap, CSV import, reorder, reveal, estimate confirmation, copy, resume and close passed. axe-core scanned six views for WCAG A/AA rules. The timer’s visible value was missing from its accessible name and the retest passed after correction. Tested missing scene, 1024 × 768 tablet host, 320 × 568 hand, 100 issues, 240-character title, 2,000-character details, 40-character name, 64 custom labels of 32 characters plus utilities, long-label reveal, 100-item summary and Escape returning focus to Queue. Human checks remain open.
+
+**P16 engine matrix.** Local Chrome 159.0.8154.113 on macOS 13.7.8 and Playwright 1.66.1 Linux Firefox 162.0.1 and WebKit 27.2. Native Playwright Firefox installation was unsupported on this Mac. Used the matching local Playwright Noble container for Firefox and WebKit. Both passed all ten shell, freehand, settings and facilitation tests after the early-wake fix (server revision 0d08698). Clipboard permission automation was Chromium-only. The Linux subset excludes hardware WebGL/context loss, platform clipboard reads, issue editing and process management. No Safari or physical device claims.
 
 ## P17 — Performance, privacy and operational resilience
 

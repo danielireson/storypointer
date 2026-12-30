@@ -20,6 +20,7 @@ function listen(page: Page) {
 test("freehand from scanned and manual entry through closure", async ({
   browser,
   page: host,
+  browserName,
   baseURL,
 }) => {
   test.setTimeout(120000);
@@ -40,9 +41,11 @@ test("freehand from scanned and manual entry through closure", async ({
   const qr = PNG.sync.read(await host.locator("svg:has(title)").first().screenshot());
   const link = jsQR(new Uint8ClampedArray(qr.data), qr.width, qr.height)?.data;
   expect(link).toBe(baseURL + "/join?room=" + code);
-  await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  await btn(host, "Copy join link").click();
-  expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(link);
+  if (browserName === "chromium") {
+    await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await btn(host, "Copy join link").click();
+    expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(link);
+  }
   await a.goto(link!);
   await expect(a.getByLabel("Room code")).toHaveValue(code);
   await expect(btn(a, "Join table")).toBeEnabled();

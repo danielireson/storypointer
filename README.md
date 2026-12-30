@@ -70,3 +70,7 @@ Players and spectators choose a seated player or the whole table, then send a he
 Run `node --conditions=development --expose-gc scripts/load.ts` from the workspace root. It creates a disposable loopback server, three rooms with up to 50 participants each and synthetic issue queues. It advances the room clock for repeatable reveals and expiry. Reported memory includes clients and server in the same process. The byte count measures JSON views received by all tabs.
 
 With more than 12 participants the server sends the acting member a fresh snapshot before acknowledging the command. It combines simultaneous changes for other viewers within one event-loop turn. The rules still process each command in receipt order. Deadlines and reveal transitions flush immediately.
+
+### Additional browser coverage
+
+On a Playwright-supported system, install the matching engines with `pnpm exec playwright install firefox webkit`. After building, run `E2E_BROWSER=firefox pnpm test:e2e shell round settings facilitation` and repeat with `E2E_BROWSER=webkit`. These checks include freehand reveal, invitation decoding, clipboard fallback and recovery. Use the default Chromium suite for clipboard permissions, WebGL context loss and the complete acceptance run.
