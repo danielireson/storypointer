@@ -1,66 +1,490 @@
 # TASKS.md
 
-This is the ordered roadmap for autonomous sessions. Work from the highest actionable priority within the requested scope and time budget. Keep tasks unchecked until their results are verified. Record blockers and provisional work beside the relevant task, with the evidence needed to resume.
+Follow P1–P18 in priority order. Start with the highest actionable unchecked task in scope. Each priority describes a product outcome, its dependencies and the checks that demonstrate it works.
 
-When planning UI work, pair each [product flow](PRODUCT.md) with its [high-fidelity screenshot and HTML](DESIGN.md#high-fidelity-references). Compare the shared table and private hand during the same round, both before and after reveal.
+- [x] Define the [product](PRODUCT.md), [design](DESIGN.md) and [deployment model](DEPLOYMENT.md).
+- [x] Agree the [stack and package boundaries](../AGENTS.md#stack-and-boundaries).
 
-## P1 — Product and architecture
+## Roadmap
 
-- [x] Define the [product](PRODUCT.md), [design](DESIGN.md) and [deployment model](DEPLOYMENT.md). Track remaining validation in [open decisions](PRODUCT.md#open-decisions).
-- [x] Agree the [stack and package boundaries](../AGENTS.md#stack-and-boundaries). Keep implementation checks open below.
+| Priorities                                                    | Demonstrable outcome                                                                |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [P1–P3](#p1--workspace-and-production-shell)                  | Runnable production shell, room service and tested private voting over real sockets |
+| [P4–P5](#p4--desktop-entry-invitations-and-mobile-joining)    | One host and two private hands can replay a freehand round in browsers              |
+| [P6–P8](#p6--recovery-removal-and-expiry)                     | Recovery, room lifecycle, polished 3D table and accessible 2D fallback              |
+| [P9–P10](#p9--room-configuration-and-decks)                   | Configurable rooms, decks, spectators and automatic reveal                          |
+| [P11–P13](#p11--issue-queue-and-round-navigation)             | Issue management, imports, agreement, history and export                            |
+| [P14–P15](#p14--discussion-timer-sound-and-agreement)         | Timer, audio, reactions, targeted throws and celebrations                           |
+| [P16–P18](#p16--product-wide-visual-and-accessibility-review) | Cross-device review, performance, operational verification and release candidate    |
 
-## P2 — Foundation
+## Working autonomously
 
-- [ ] Scaffold the four workspace packages. Verify dependency compatibility, pin Node and pnpm and commit the root lockfile.
-- [ ] Configure typechecking, formatting, lint, Vitest and Playwright. Prove import checks reject indirect browser access to server-only code.
-- [ ] Serve a React shell, health endpoint and Socket.IO connection. Verify Vite proxying and production static serving, including the WebSocket path.
-- [ ] Build the non-root multi-stage image with a revision header. Verify startup, health, revision, asset caching and exclusions. Record environment variables and verified paths in [Deployment](DEPLOYMENT.md).
-- [ ] Run all available root checks and document verified setup, development, test, build and start commands in the [README](../README.md).
+1. **Orient.** Follow the [working rules](../AGENTS.md#autonomous-development). Review `git status --short --branch`, `git log -5 --oneline`, relevant diffs and the latest handoff. Reconcile them with this checklist whenever resuming. Preserve unrelated changes.
+2. **Choose work.** Resolve prerequisites first. Follow A, B and C within each priority. Work in small, testable changes and continue to the next actionable task within scope.
+3. **Handle blockers.** Record the failing step, attempted fixes and what would unblock it. Leave unfinished checks open, advance independent work and revisit blockers when circumstances change.
+4. **Verify.** Apply the [definition of done](../AGENTS.md#definition-of-done). Run focused tests and relevant root checks, inspect the result and replay the longest playable flow. Fix regressions. Update affected guides and attach evidence to each verified task or grouped progress entry.
+5. **Commit and hand off.** Review the staged diff, run `git diff --check` and check status. Commit coherent verified changes with concise lowercase action-led subjects. Keep exploratory work and private artifacts out of commits. Use the progress log for handoff.
 
-## P3 — Room engine
+### Evidence and safe alternatives
 
-- [ ] Define typed commands, errors, acknowledgements and recipient snapshots. Test input limits, malformed messages and private field exclusion.
-- [ ] Implement in-memory rooms, separate credentials, unique names and shared-tab presence. Test simultaneous joins, create and join rate limits and seat ownership.
-- [ ] Implement the default deck, pick, swap, withdrawal and frozen countdown roster. Use a controlled clock to test deadline boundaries, departures and late arrivals.
-- [ ] Test ordered commands, duplicate retries, stale rounds and attempts to use another role’s permissions.
-- [ ] Verify numeric results, abstentions, utility cards, ties, single-player voting and re-vote history against the [product examples](PRODUCT.md#results-and-agreement).
+- Use [Product](PRODUCT.md) for rules, [Design](DESIGN.md) for visual behaviour and [Deployment](DEPLOYMENT.md) for release operations. For UI work inspect each relevant [reference screenshot and matching HTML](DESIGN.md#high-fidelity-references) when available. Use synthetic fixtures. Keep reference exports, credentials, private traces and screenshots out of Git and builds.
+- If references are missing, implement from written guidance and leave that comparison open. If WebGL is unavailable, verify layout maths, DOM and fallback flows. If a phone, team, Docker or target hardware is unavailable, run independent browser, server and production-build checks. Record exactly what remains unverified. Emulation cannot sign off physical checks.
+- If a prerequisite is blocked, work on the next independent contract, pure rule, fixture, component or regression test. Keep test doubles out of production. Rejoin the real flow before checking integration tasks. Do not add accounts, persistence, paid services or other [out-of-scope work](PRODUCT.md#outside-v1).
+- The roadmap authorises no push, deployment, Dokku change, destructive operation or expense. Prepare release evidence locally. Keep external checks separate. Do not contact teams or publish artifacts without authorisation.
 
-## P4 — First playable freehand round
+### Progress log
 
-- [ ] Build desktop entry, room creation, QR invitation, link and manual-code joining. Check field errors and retry behaviour.
-- [ ] Connect the accessible 2D host layout and private hand. Check pending swaps, rejected picks, withdrawal, countdown, reveal and re-vote.
-- [ ] Run one host and two isolated controllers in Playwright. Inspect pre-reveal payloads and verify the facilitator can play in a separate tab.
-- [ ] Restore the host and controller on refresh. Implement room closure and verify that closed credentials fail.
-- [ ] Run the local [freehand smoke test](DEPLOYMENT.md#freehand-smoke-test). Record remaining recovery or device checks under P6 and P9.
+Append an entry for each group of related changes. Reference the priority, section and task name, for example P3-B countdown. Preserve earlier evidence.
 
-## P5 — Tabletop experience
+```text
+Priority / scope / base commit
+Verified tasks / commands and outcomes / environment / evidence location
+Commits / uncommitted files / provisional work
+Failed or blocked checks / attempts / what would unblock them
+Longest playable flow / local URL and controls / next actionable task
+```
 
-- [ ] Add local fonts, shared tokens, fictional entry preview and the procedural host scene. Verify production join and controller paths download no 3D code.
-- [ ] Share seat positions with the fallback. Check labels, cards and controls from empty to 50 seats, including tablet and compact layouts.
-- [ ] Add deals, simultaneous flips and extreme cues. Compare host and hand before and after reveal. Verify reduced motion and fallback without losing state.
+## P1 — Workspace and production shell
 
-## P6 — Recovery and resilience
+Start from the specifications. Finish with a clean install, a browser connected to Fastify and a reproducible container.
 
-- [ ] Verify refresh and reconnect snapshots, shared tabs, host loss and return, voluntary departure, removal, fresh joins and code reuse. Recheck private payloads.
-- [ ] Test inactivity warnings, keep-open, expiry, closure and restart with a controlled clock and browser recovery flows.
-- [ ] Verify aggregate room counts including disconnected seats, graceful termination and abrupt loss. Document the operator check in [Deployment](DEPLOYMENT.md#release-identity-and-active-rooms).
+### A · Toolchain and ownership
 
-## P7 — Estimation workflow
+- [ ] Inspect local Node, package manager, Docker and browser availability. Pin compatible Node 26 and pnpm versions consistently for development and Docker. Record prerequisites.
+- [ ] Create `apps/web`, `apps/server`, `packages/contracts` and `packages/game` with workspace exports, strict TypeScript 6, ESM and one root lockfile. Build dependencies in order.
+- [ ] Configure Oxlint, Oxfmt, Vitest and Playwright. Add a TypeScript import check with positive and negative fixtures for forbidden direct, indirect and re-exported dependencies. Allow the host-only renderer boundary.
 
-- [ ] Implement session settings, passwords, preset and custom decks. Test numeric equivalence, non-numeric ranking and input limits.
-- [ ] Add spectators, role switching, wider reveal permissions and auto-reveal. Test [reveal precedence](PRODUCT.md#reveal-precedence), pending roles and host return.
-- [ ] Implement issue entry, paste, CSV preview, reordering and selection. Check limits, invalid rows and discard confirmations.
-- [ ] Verify final estimates, revisits, re-votes, first-flip consensus, unresolved items, summary copying and resume. Test long histories and snapshot sizes.
+### B · Development and production serving
 
-## P8 — Facilitation and polish
+- [ ] Add root install instructions and scripts for dev, build, start, lint, format, format checking, typecheck, unit/integration tests and end-to-end tests. Resolve aliases consistently across tools.
+- [ ] Serve a React 19 shell with Vite 8. Verify direct navigation and refresh for entry, host and join paths. Keep missing assets and unknown API paths out of the HTML fallback.
+- [ ] Bind Fastify 5 to `0.0.0.0` on `PORT` or 3000. Attach Socket.IO 4 to the same HTTP server with WebSocket transport. Proxy API and socket paths in development.
+- [ ] Serve the production build with HTML revalidation, long-lived fingerprinted assets, uncached session responses and uncached `GET /api/health` returning `{"ok":true}`. Include the revision header.
+- [ ] Prove a real browser connects in both modes and reconnects after a local server restart. Keep diagnostic test connections out of the shipped entry screen.
 
-- [ ] Add timer start, pause, reset and expiry. Prove expiry never triggers reveal.
-- [ ] Add targeted throws and room reactions. Test rate limits, overlapping effects and spectator access.
-- [ ] Implement celebrations, host sounds and mute. Verify reduced motion, quiet controllers and uninterrupted round transitions.
+### C · Reproducible build
 
-## P9 — Release readiness
+- [ ] Add a multi-stage Dockerfile, frozen install, non-root runtime, port 3000 and `GIT_REVISION` build argument. Exclude secrets, local exports, test output, Git metadata and host dependencies.
+- [ ] Build and run the image. Check process user, health body, revision header, cache headers, direct routes, asset loading and WebSocket upgrade. Repeat with a different runtime port.
+- [ ] Verify clean install and all root commands. Record working commands and URLs in [README](../README.md) and runtime variables and socket path in [Deployment](DEPLOYMENT.md). Use these commands for subsequent checks.
 
-- [ ] Record [visual acceptance](DESIGN.md#visual-acceptance) across host, controller, drawer, fallback and recovery states. Check keyboard use, announcements and screen sharing.
-- [ ] Select reference hardware and browsers. Record [quality targets](PRODUCT.md#quality-targets), physical phone joining, frame rates and large-room results separately from simulations. Validate the idle window with teams.
-- [ ] Run the full [production image preflight](DEPLOYMENT.md#preflight-for-every-release). Record checks, revision and outstanding gaps. Obtain authorisation before deployment.
-- [ ] After an authorised deployment or rollback, verify public health, revision, QR joining and the full [smoke test](DEPLOYMENT.md#smoke-test).
+## P2 — Room identity and live connections
+
+Requires P1 package boundaries. Finish with isolated rooms that can be created, joined, resumed and closed through actual sockets.
+
+### A · Wire contracts
+
+- [ ] Define Zod 4 schemas for create, public room lookup, join, credential issue, resume, leave, removal and closure. Infer types. Separate private credential replies from reusable view schemas.
+- [ ] Specify stable error codes, acknowledgement IDs, room instance, revision, server time, permissions and role-specific snapshots. Permit only safe pre-join metadata. Reject malformed and unexpected fields.
+- [ ] Choose and document input, payload and in-memory rate limits. Test exact boundaries and normal shared-network join bursts. Return actionable errors without reflecting submitted secrets.
+
+### B · Room and connection ownership
+
+- [ ] Create a process-local registry with collision handling for public codes, distinct instance IDs, opaque facilitator and seat credentials and injectable time. Store socket handles separately.
+- [ ] Create a host without a voting seat. Trim names, compare case-insensitively and reserve disconnected names. Test simultaneous joins with equivalent names and isolation across rooms.
+- [ ] Bind authenticated sockets to one identity. Track all connections per identity. Closing one tab must preserve remaining presence. Explicit departure releases the seat across tabs.
+- [ ] Serialise room mutations by receipt order. Validate membership and permissions for each action. Bound retry receipts by actor, instance, applicable round and command ID. Test lost acknowledgements and duplicate submissions.
+- [ ] Revoke credentials and remove connection bindings on leave, removal and closure. Test fresh joins, reused codes, closed rooms and stale credentials. Rate-limit create and join without retaining user content.
+
+### C · Integration harness
+
+- [ ] Start a real ephemeral server with isolated clients in Vitest. Provide reusable create, join, disconnect, resume, event capture and teardown helpers with deterministic time.
+- [ ] Verify one host, two players, a duplicate tab and a separate room. Assert that a player cannot remove another participant or close a room. Check wrong-room credentials fail.
+- [ ] Inspect success, error and reconnect payloads for leaked credentials. Check logs and test failure output use redacted synthetic data. Confirm closed rooms release listeners and registry entries.
+
+## P3 — Authoritative freehand rounds
+
+Requires P2 for socket integration. Pure game tests can start independently. Finish with a complete default round through the server.
+
+### A · Pure state and results
+
+- [ ] Model a freehand item, distinct round IDs, seat eligibility, private picks, phase, deadline and immutable attempts in `packages/game`. Inject time and keep transport and rendering outside.
+- [ ] Open voting immediately with the full Fibonacci deck and optional cards enabled. Implement select, replace and explicit withdrawal. Reject unknown cards, wrong rounds and unauthorised actors.
+- [ ] Calculate distribution, abstentions, mean, agreement, extremes, consensus and suggested estimate under [results rules](PRODUCT.md#results-and-agreement). Retain precision until presentation.
+- [ ] Test 3 and 8 → mean 5.5, agreement 50%, suggestion 5. Test 3, 5, 5, 8, ? → 5.25 and 40%. Cover tied extremes, utilities only, lone voter, unanimity and upward tie-breaking.
+
+### B · Countdown and ordering
+
+- [ ] Require a present host, authorised reveal and at least one accepted vote. Freeze the roster for the [reveal countdown](PRODUCT.md#reveal-precedence). Include offline voters with picks and exclude offline non-voters.
+- [ ] Allow roster members to vote and swap until the deadline. Reject withdrawal during countdown. Test late arrivals, reconnects, host loss, voluntary departure and removal of the final vote.
+- [ ] Apply elapsed transitions before commands and through the same scheduled callback. Test immediately before, exactly at and after cutoff, including a late timer and duplicate wake-up.
+- [ ] Publish one immutable reveal, record missing voters separately and block later mutations of that result. Re-vote with a fresh round ID on the same item. Reject previous-round commands.
+- [ ] Project host and individual player snapshots from allowed fields. Send accepted picks only to the owning identity before reveal. Broadcast results together after the transition.
+
+### C · Privacy regression suite
+
+- [ ] Drive the real socket harness through pick, swap, withdrawal, countdown, reconnect, reveal and re-vote. Inspect every recipient’s acknowledgements, snapshots and errors, including a rejected late swap.
+- [ ] Distinguish card labels in the public deck from assignments to individual voters. Assert a private swap cannot disclose the new value in shared progress, events or diagnostics.
+- [ ] Exercise overlapping commands, duplicate reveal requests and out-of-order client retries. Assert one attempt, one reveal and no stale pick in the next round.
+
+## P4 — Desktop entry, invitations and mobile joining
+
+Requires P1 and P2. Finish with real guests joining a shared table and restoring their identities on refresh.
+
+### A · Browser foundation
+
+- [ ] Set up `entry/`, `host/`, `controller/`, `session/` and `shared/`. Route explicitly to each experience. Keep host code out of the join entry graph.
+- [ ] Implement one session layer per experience. Validate incoming snapshots, ignore superseded revisions, distinguish connection loss from rejection and clear pending state on room replacement.
+- [ ] Store opaque credentials by room and role in local storage. Handle stale entries and unavailable storage gracefully. No names, tickets, passwords or votes in persistent storage, history state or URLs.
+- [ ] Add local Bricolage Grotesque, Inter and IBM Plex Mono with licence records. Implement shared CSS tokens, focus states, fields, buttons, status messages and accessible dialogs.
+
+### B · Create and join
+
+- [ ] Match the desktop entry composition with a lightweight fictional preview, consistent progress, default deck summary and adjacent join form. Make **Create table** one click with no setup required.
+- [ ] Render the empty host with code, toggleable QR and **Copy join link**. Generate links from the browser-facing origin. Provide selectable text when clipboard access fails.
+- [ ] Support manual code, copied link and scanned entry. Preselect the room, display public room and deck details, then collect a display name. Reserve settings and spectator UI for P9–P10.
+- [ ] Preserve input after duplicate-name and validation errors. Handle missing room, closed room, retry delay, slow submission and reconnect. Prevent accidental double creation and duplicate seating.
+- [ ] Show real connected players on the host and room identity on each controller. Refresh each role and open a facilitator’s controller in a second tab without replacing host credentials.
+
+### C · Entry acceptance
+
+- [ ] Decode the QR in a browser test. Assert its destination matches the copied link and contains no facilitator credential. Join two isolated contexts by different paths.
+- [ ] Check desktop and mobile entry against references, with keyboard, narrow screen, long name, invalid code and clipboard denial. Confirm a cold join downloads no host rendering code.
+- [ ] Practise closure and reopening an invalid link. Provide a fresh-start route and verify stale local credentials are cleared without clearing unrelated rooms.
+
+## P5 — First playable round in accessible HTML
+
+Requires P3 and P4. Finish with a repeatable host and two-controller browser flow before adding 3D.
+
+### A · Shared host layout
+
+- [ ] Define seat positions keyed by seat identity, shared with the future 3D scene. Render a flat felt oval, readable labels, face-down backs, freehand title, progress and accessible roster.
+- [ ] Add the collapsible drawer with the freehand empty state, invitation controls and facilitator actions. Keep controls clear of near seats and available when the drawer is open.
+- [ ] Connect **Reveal cards**, **Re-vote** and confirmed **Close room** to server permissions and phase. Explain unavailable actions. Show connection and host presence changes.
+
+### B · Hand, countdown and results
+
+- [ ] Build the private sage hand with a large selection, complete deck, two-row fan, reachable utility cards and visible room, issue, role and progress. Wrap or scroll at small sizes.
+- [ ] Give immediate tap feedback, keep pending and accepted states distinct, preserve the accepted card after a failed swap and support tap-to-withdraw during voting. Reconcile rapid taps by command ID.
+- [ ] Synchronise countdown displays using the server deadline and time sample. Retain permitted swaps, show waiting status for excluded players and wait for the server result even if local time reaches zero.
+- [ ] Reveal values by seat. Replace the hand with announced results, distribution, abstentions, average, agreement and labelled extremes when applicable. Handle utility-only and solo results.
+- [ ] Re-vote without stale selections or old countdowns. Restore host and player on refresh during voting and after reveal. Close the room across all clients.
+
+### C · First playable checkpoint
+
+- [ ] Automate the [freehand smoke test](DEPLOYMENT.md#freehand-smoke-test) in Playwright against the production build. Use one host and two isolated controllers. Inspect actual private traffic before and after refresh.
+- [ ] Repeat with the facilitator voting in another tab. Verify the host window and accessible tree contain no private selection. Cover a rejected swap and late join.
+- [ ] Compare the same round on host and controller against the hand, table and reveal references. Record exact local URLs and controls in the README. Keep the HTML layout usable as the permanent fallback.
+
+## P6 — Recovery, removal and expiry
+
+Requires P5. Finish with reliable behaviour through disconnects, identity changes and room loss.
+
+### A · Presence and recovery
+
+- [ ] Reconnect with bounded backoff, revalidate identity and replace local state with a fresh projection. Disable unavailable actions while offline and prevent obsolete commands firing on resume.
+- [ ] Exercise two facilitator tabs, two tabs for one voter and an independent voter. Verify one tab closing does not disconnect the identity and both controller tabs converge on the last accepted pick.
+- [ ] Test host absence before and during countdown. Preserve voting, block new reveals, finish an existing countdown and restore controls only to the facilitator. Check offline non-voters returning after roster freeze.
+
+### B · Departure and idle lifecycle
+
+- [ ] Add **Leave table** with a clear all-tabs warning and a facilitator removal control. Distinguish leaving from temporary loss. Verify released names, fresh identities and immutable revealed attempts.
+- [ ] Reset activity only for accepted [deliberate actions](PRODUCT.md#privacy-recovery-and-expiry). Cover creation, joins, departures, votes and facilitator commands now. Extend the tests as roles and reactions land.
+- [ ] Follow the [room expiry rules](PRODUCT.md#privacy-recovery-and-expiry). Show the warning and **Keep room open** on all screens. Clear warnings on activity. Verify expiry even when every participant is offline.
+- [ ] Use a controlled clock to test exact boundaries, late wake-ups, reconnect during warning, duplicate retries, heartbeats and passive viewing. Refuse expired credentials before background cleanup.
+- [ ] Cancel room timers and clear sockets, receipts, history and credentials on final closure or expiry. Explain closure, expiry or restart when known. Provide fresh create and join actions.
+
+### C · Failure drills
+
+- [ ] Interrupt connections before acknowledgement, during countdown and after reveal. Restore the same seat and latest accepted state. Test a missed reveal without requiring the animation.
+- [ ] Restart a local server with active clients. Reuse a code in a deterministic fixture. Prove neither old credentials nor buffered commands can act in the new room.
+- [ ] Run repeated join, leave, close and expire cycles. Check registry, listeners and scheduled work return to baseline. Inspect reconnect traffic and logs for private content.
+
+## P7 — Procedural 3D tabletop
+
+Requires P5 public view and seat model. Finish with a recognisable, readable host table driven by live public state.
+
+### A · Scene boundary and camera
+
+- [ ] Lazy-load Three.js and React Three Fiber inside `host/table3d/`. Feed the scene only the public table view. Keep DOM controls, roster and results usable while rendering loads.
+- [ ] Frame an elevated three-quarter camera with gentle perspective. Compute safe bounds from the actual stage, near controls, labels and drawer width. Reframe on resize and drawer changes.
+- [ ] Handle missing WebGL, failed scene load and context loss by switching to the HTML layout without rejoining, resetting the vote or replaying events.
+
+### B · Materials, seats and cards
+
+- [ ] Build a bevelled oval, oak rim, pale sage felt, subtle grain, bright white stage, warm light and soft contact shadows using the [table guidance](DESIGN.md#3d-tabletop).
+- [ ] Add simple rounded seated figures with varied clothing and skin tones. Keep their appearance and seat identity stable through votes, reconnect and discussion.
+- [ ] Build thin white cards with emerald patterned backs. Keep faces upright toward the viewer. Never assign hidden values to meshes, labels, textures or scene metadata.
+- [ ] Anchor HTML name tags and status to projected seats. Preserve legibility through perspective and long names. Prevent overlap with cards, QR, issue title and bottom actions.
+- [ ] Share geometry and materials, batch repeated meshes and release resources on unmount. Reduce shadows and pixel density before sacrificing readable text.
+
+### C · Composition review
+
+- [ ] Compare empty, solo, pair, five and ten seats against the host reference at 1366 × 768 with the drawer open and closed. Iterate framing, proportions, shadows and type.
+- [ ] Drive the same live round through WebGL and forced fallback. Check identical ownership, progress, reveal and controls. Test scene recovery during a round.
+- [ ] Inspect production chunks and browser network requests on entry, join and controller refresh. Fail a regression check if a controller fetches the renderer or scene assets.
+
+## P8 — Motion, responsive seating and freehand polish
+
+Requires P7. Finish the polished freehand experience before expanding the workflow.
+
+### A · Stable layouts
+
+- [ ] Implement every [seat range](DESIGN.md#3d-tabletop), including three and four players, staggered labels for 11–20 and compact grouped seating with scrollable roster from 21.
+- [ ] Exercise 0, 1, 2, 3, 4, 5, 10, 11, 20, 21, 50 and 51 synthetic seats. Keep totals, ownership and extremes visible. Verify no hard cutoff at 50.
+- [ ] Check late joins, removals, long names, orientation and drawer transitions. Keep eligible seats stable through reveal and preserve focus in the roster.
+
+### B · Motion and visual refinement
+
+- [ ] Deal on the first accepted vote, remove on withdrawal and keep private swaps visually indistinguishable on the host. Follow the [motion guidelines](DESIGN.md#motion--micro-interaction) for deals and coordinated reveals.
+- [ ] Begin the flip on server reveal, adjust the camera subtly, lift and ring every extreme in amber with High and Low text. Avoid false highlights for one ordinary value.
+- [ ] Implement HUD transitions and drawer motion. Restrict DOM animation to transform and opacity. Cancel obsolete effects on re-vote, reconnect or rapid navigation.
+- [ ] Replace flips and camera moves with immediate cues under reduced motion. Keep all voting paths available when the scene is busy or unavailable.
+- [ ] Polish the mobile hand at 320 × 568, 390 × 844 and desktop-tab sizes. Check thumb reach, safe areas, keyboard focus, selected card, rapid tapping and live progress.
+
+### C · Paired visual acceptance
+
+- [ ] Inspect the host at 1920 × 1080, 1366 × 768 and 1280 × 720 with both drawer states. Check tablet controls. Compare host and controller captures for the same round before and after reveal.
+- [ ] Run repeated rounds with slow acknowledgements, interrupted flips and immediate re-votes. Verify no stale effects, hidden value flashes or duplicate attempts.
+- [ ] Repeat the freehand smoke test in the production image. Record measured frame rates and remaining visual discrepancies, with separate notes for unavailable physical checks.
+
+## P9 — Room configuration and decks
+
+Requires P5 and the P8 freehand baseline. Finish with configurable creation and complete private hands for all supported decks.
+
+### A · Deck rules
+
+- [ ] Encode every [preset](PRODUCT.md#decks) in its specified order. Support the optional utility pair on each. Keep the default one-click Fibonacci experience unchanged.
+- [ ] Parse comma-separated custom labels in facilitator order. Trim, reject blanks, duplicates, reserved labels and numerically equivalent values including ½ and 0.5. Reject overlong labels and oversized decks with field errors.
+- [ ] Rank numeric cards by value and other decks by listed order. Test unsorted numeric labels, mixed labels, fractions, equivalent decimal forms, extremes, upward ties and non-numeric results.
+
+### B · Settings and access
+
+- [ ] Add optional session name, password, deck selection, custom editor, utility toggle and live preview before creation. Show field-level errors and preserve non-secret input. Keep the deck fixed after creation.
+- [ ] Enforce all settings and bounds server-side. Keep only a password verifier in memory. Expose a password-required flag to joining clients. Exclude passwords from URLs, QR, logs, public snapshots and persistent storage.
+- [ ] Prompt on protected entry. Handle wrong password, retries, rate limits, correct admission and credential-based resume. Confirm a removed participant must satisfy entry requirements again.
+- [ ] Render full decks consistently in hand, host reveal, fallback and distribution. Preserve exact display labels including ½. Keep every card reachable with large decks and long custom text.
+
+### C · Verification
+
+- [ ] Round-trip each preset and representative valid and invalid custom decks through creation, join, vote and reveal. Check T-shirt votes S, M, M, L → 50% agreement, no average or automatic suggestion.
+- [ ] Test a password-protected room with two independent browsers, refresh, removal and fresh join. Inspect payloads for unintended disclosure. Compare the default entry against both entry references.
+- [ ] Repeat the default smoke flow unchanged. Document the chosen input and payload limits with their boundary tests.
+
+## P10 — Spectators, roles and automatic reveal
+
+Requires P6 and P9. Finish with a tested permission matrix for every phase and connection state.
+
+### A · Role lifecycle
+
+- [ ] Support direct spectator entry and role changes. Exclude spectators from seats, eligibility, calculations, private picks and reveal permissions. Give them public progress, results and keep-open access.
+- [ ] During voting withdraw a switching player’s pick and recalculate eligibility immediately. During countdown record pending roles without changing the frozen roster.
+- [ ] Apply deferred roles at the next round including re-vote. Preserve previously revealed results and reconnect pending state. Check a cancelled countdown admits waiting players while deferred roles remain pending.
+
+### B · Reveal policy and UI
+
+- [ ] Expose independent auto-reveal and wider manual reveal options at creation. Default to facilitator-only manual reveal. Enforce the [precedence rules](PRODUCT.md#reveal-precedence) on the server.
+- [ ] Re-evaluate after votes, swaps, withdrawal, joins, leave, removal, role changes, disconnect, reconnect and host return. Require a vote. Include disconnected voters with picks and exclude offline non-voters.
+- [ ] Permit manual reveal with missing votes even in auto mode. Wider permission grants only reveal to connected players. While hostless reject new manual reveals and defer auto-reveal. Continue any existing countdown.
+- [ ] Add player and spectator entry choices, role badge, switch action and pending-role explanation. Render a spectator view with no hand. Expose controller reveal only when authorised.
+- [ ] Extend activity tracking for role changes. Keep expiry warning, countdown and public result consistent across host, player and spectator.
+
+### C · Race and privacy checks
+
+- [ ] Table-test each actor against vote, reveal, removal, room settings, re-vote and close. Send disallowed commands directly through the integration harness to check server enforcement.
+- [ ] Race the last vote, manual reveal and disconnect. Verify one countdown and attempt. Remove the only vote during countdown and confirm cancellation. Test host return with all remaining players ready.
+- [ ] Run one host, two players and a spectator in isolated contexts. Verify role switching during voting and countdown, spectator reconnect privacy and re-vote eligibility.
+
+## P11 — Issue queue and round navigation
+
+Requires P10 for full roles. Finish with a facilitator able to alternate between freehand and queued issues without losing attempts.
+
+### A · Item identity and transitions
+
+- [ ] Give issues and freehand items stable IDs independent of title, order and attempt number. Assign stable freehand names. Keep a re-vote on the same item and a new freehand round on a fresh item.
+- [ ] Implement facilitator-only add, reorder and select commands. Validate title, optional link and description with shared limits. Allow repeated titles while preserving distinct histories.
+- [ ] Require confirmation before discarding hidden votes or leaving an undecided reveal for another item. Reject target changes during countdown. Bind confirmations to the current round and relevant state to protect against stale tabs.
+
+### B · Queue and active item
+
+- [ ] Build **Add issue** with labelled fields, inline validation and focus return. Render user text literally. Allow safe web links without fetching ticket content or exposing credentials.
+- [ ] Populate the 320 px drawer with selectable rows, active state and accessible reorder controls. Keep selection stable during reorder. Support keyboard and touch and scroll the active issue into view.
+- [ ] Synchronise active title and details across host, private hand and spectator. Preserve voting controls with long titles, descriptions and links. Reframe the scene for the drawer.
+- [ ] Wire **Re-vote**, new freehand and issue selection through one transition path. Explain discard consequences. Cancel must leave votes, active target and queue intact.
+- [ ] Keep the revealed attempt on navigation. Ensure new rounds clear accepted picks, apply deferred roles and admit waiting participants.
+
+### C · Queue acceptance
+
+- [ ] Exercise two host tabs with overlapping reorder, confirmation and reveal commands. Verify stale actions cannot discard a newer round.
+- [ ] In browsers alternate freehand → issue A → re-vote A → issue B → A. Check stable IDs, attempt counts, role changes, reload and absence of inherited votes.
+- [ ] Verify non-facilitators cannot change the queue. Inspect screen-share readability with drawer open and closed and long content in the fallback.
+
+## P12 — Bulk entry and CSV import
+
+Requires P11 queue commands. Parsing fixtures can start independently. Finish with reliable imports and explicit feedback before mutation.
+
+### A · Parsing and bounds
+
+- [ ] Parse pasted titles and URLs one per line. Preserve titles as written, identify valid web links and skip blank input lines. Never contact the ticket provider.
+- [ ] Handle CSV with required `title` and optional `url` and `description`. Support quoted commas, escaped quotes, multiline values, UTF-8 BOM and common line endings. Choose a maintained parser if needed.
+- [ ] Specify file byte, row, field and message limits. Report missing headers, malformed quoting, invalid links, empty titles and oversized input with actionable row or file errors. Test exact boundaries.
+
+### B · Preview and commit
+
+- [ ] Add paste and file entry points in the issue drawer. Show source order, normalised preview, valid count, errors and correction guidance. Keep imported titles intact.
+- [ ] Keep preview separate from room state. Allow cancellation and correction without creating issues. Explain which rows will be added and require explicit confirmation.
+- [ ] Revalidate submitted rows and actor on the server. Make confirmed batches idempotent. Prevent duplicate or partial additions on retry, disconnect or stale submission.
+- [ ] Preserve queue order, active target, countdown and existing votes while appending. Avoid storing raw file contents or exposing import errors to other participants.
+- [ ] Make long previews scrollable with accessible error navigation. Clear temporary import data when dismissed.
+
+### C · Import acceptance
+
+- [ ] Add synthetic fixtures for valid, mixed-error, empty, Unicode, duplicate-title, large and malformed files. Verify quoted descriptions and URL-only paste. Check browser network activity for unintended ticket requests.
+- [ ] Exercise preview → correct → confirm → refresh → select → vote in Playwright. Test cancellation and double submit. Compare counts and order across host tabs.
+- [ ] Check peak-size imports against socket limits and UI responsiveness. Record the chosen boundaries. Keep accepted history intact if the next batch is too large.
+
+## P13 — Final estimates, history and export
+
+Requires P11, with P12 fixtures for end-to-end review. Finish with a team able to agree estimates, revisit items and take away a plain-text summary.
+
+### A · Agreement model
+
+- [ ] Store immutable attempts per item and a separate latest confirmed estimate. Require facilitator confirmation of an ordinary card. Reject utilities, invalid labels, stale attempts and duplicate actions.
+- [ ] Suggest the nearest numeric card to the unrounded mean with upward ties. Permit overrides. Require manual choice for non-numeric and utility-only rounds. Preserve prior estimates until a replacement is accepted.
+- [ ] Compute numeric totals once per item. Calculate first-flip consensus from qualifying first reveals over items with a reveal. Exclude never-revealed issues from that denominator. Omit unavailable metrics.
+
+### B · Reveal and wrap-up
+
+- [ ] Group distribution, suggestion, override and **Accept estimate** as in the reveal reference. Distinguish proposed and confirmed values. Update queue badges and public results only after acceptance.
+- [ ] Add summary navigation with the same hidden-vote and undecided-result guards as issue changes. Block summary opening during countdown. Keep current state on cancelled confirmation.
+- [ ] Match the wrap-up reference with totals, expandable items, distribution for each attempt, accepted values, reveal counts and unresolved queued items. Render sensible empty and non-numeric states.
+- [ ] Implement **Copy summary** with plain-text titles and accepted values or unresolved markers. Provide a selectable fallback. Exclude participant metadata, credentials and internal IDs.
+- [ ] Resume with a fresh round and existing history. Confirm final closure and explain data loss. Refresh a summary and verify credentials cannot restore a closed room.
+
+### C · Worked acceptance cases
+
+- [ ] Issue A first reveals 3 and 3, accepts 3, re-votes 5 and 8 and accepts 8. Issue B reveals 3 and 5 and accepts 5. Leave C untouched. Verify three attempts, total 13, first-flip consensus 50% and C unresolved.
+- [ ] Test a lone voter, abstentions, only utilities, muted and reduced-motion unanimity, T-shirt decks and repeated freehand items. Confirm no replay changes first-flip metrics.
+- [ ] Run the [full smoke test](DEPLOYMENT.md#smoke-test) locally. Inspect copied text and summary recovery. Grow history over many rounds and measure snapshot size and render cost without dropping earlier attempts.
+
+## P14 — Discussion timer, sound and agreement
+
+Requires P13 for the complete discussion loop. Finish with optional cues that never advance the round.
+
+### A · Authoritative timer
+
+- [ ] Define timer duration input, running deadline, paused remainder and reset state. Validate sensible bounds and document the selected default. Restrict start, pause and reset to the facilitator.
+- [ ] Use the shared server clock. Include timer state in snapshots, handle delayed wake-ups exactly once and cancel stale callbacks. Separate timer expiry from room expiry and reveal.
+- [ ] Test pause near zero, repeated starts, reset, host disconnection, reconnect and simultaneous reveal. Confirm active timer ticks never extend idle lifetime.
+
+### B · Host cues and controls
+
+- [ ] Place compact timer controls away from reveal actions. Use tabular digits and an accessible expiry signal on host and controllers. Avoid announcing every tick.
+- [ ] Add brief original or appropriately licensed local deal, reveal and agreement sounds. Document source and permission. Initialise sound from a user gesture and handle unavailable audio quietly.
+- [ ] Keep controllers silent. Provide a visible, keyboard-operable host mute throughout the session. Preserve the choice through screen changes and prevent late playback after mute.
+- [ ] Trigger a short light and confetti celebration only for qualifying ordinary-card unanimity. Use an attempt identifier to prevent replay on refresh or reconnect. Keep discussion controls usable.
+- [ ] Provide static agreement and timer cues under reduced motion. Ensure neither sound availability nor visual effects participate in state or consensus calculations.
+
+### C · Cue verification
+
+- [ ] Compare identical, split, utility, single and abstaining ballots. Verify one qualifying celebration, correct result text and no repeated sound after recovery.
+- [ ] Exercise mute, reduced motion, suspended audio, hidden tab and quick re-vote. Check cleanup of timers, audio and animation resources on room closure.
+- [ ] Verify the discussion timer never triggers a reveal, changes estimates or overwrites the countdown. Confirm spectator and player attempts to control it are rejected.
+
+## P15 — Room reactions and targeted throws
+
+Requires P7 and P10. Finish with bounded cosmetic interactions for players and spectators.
+
+### A · Event rules
+
+- [ ] Define a small fixed set of original reactions, a seated target or whole-table destination and a unique event ID. Validate membership, valid targets and current room instance.
+- [ ] Enforce per-sender frequency and room-wide overlap limits. Test bursts, duplicate IDs, a target leaving mid-flight and rejected events. Count only newly accepted reactions as deliberate activity.
+- [ ] Keep effects out of authoritative voting state, history and reconnect snapshots. Send short-lived events without private picks. Do not replay missed effects.
+
+### B · Interaction and animation
+
+- [ ] Add thumb-reachable reaction and target controls above the private hand and in the spectator view. Offer accessible names, keyboard navigation, cancellation and rate-limit feedback.
+- [ ] Make it clear who or what will receive the reaction. Use seat IDs so roster changes or a reused name cannot redirect a throw to a fresh joiner.
+- [ ] Animate a short arc toward the correct seat or table, bounce on contact and release resources promptly. Share projected positions with the renderer. Keep trajectories clear of key controls.
+- [ ] Bound simultaneous props and reduce or suppress distracting effects during reveal. Keep votes, labels and results readable. Use brief static equivalents for fallback and reduced motion.
+- [ ] Keep basic reactions functional without adding a physics framework unless a measured requirement justifies one. Ensure controller animations stop at rest.
+
+### C · Interaction verification
+
+- [ ] Exercise a player, spectator and removed participant with targeted and room-wide events. Verify available targets, no duplicate playback and no reaction access after removal.
+- [ ] Send concurrent synthetic reactions with 12 and 50 participants. Observe frame time, object counts, vote responsiveness and resource release on navigation.
+- [ ] Run a full estimation cycle with timer, throws, celebration and mute. Recheck privacy, reveal ordering, first-flip metrics and summary text with effects disabled.
+
+## P16 — Product-wide visual and accessibility review
+
+Requires complete P1–P15 flows for sign-off. Start independent checks on finished screens earlier. Fix and retest defects.
+
+### A · Reference comparison
+
+- [ ] Build reproducible synthetic states for all six [reference screens](DESIGN.md#high-fidelity-references). Compare screenshot composition and corresponding HTML details. Record differences and fix the most visible discrepancies.
+- [ ] Check typography, local font loading, material colours, action hierarchy, spacing and exact [control labels](DESIGN.md#voice-and-controls). Preserve product calculations over illustrative sample content.
+- [ ] Capture the same room before and after reveal across host and controllers. Verify legibility at each [acceptance size](DESIGN.md#visual-acceptance), drawer state and seating range. Repeat with long text and large decks.
+
+### B · Inclusive interaction
+
+- [ ] Complete create, join, vote, swap, withdraw, reveal, accept, reorder, import, copy, resume and close using only the keyboard. Repair focus order, visible focus, dialog trapping and return focus.
+- [ ] Inspect accessible names and live regions for vote status, role changes, countdown, results, timer, connection loss and expiry. Check accessible HTML parity with the scene and absence of other players’ hidden values.
+- [ ] Check contrast, labelled extremes, readable zoom, text wrapping, safe areas, touch targets and on-screen keyboard overlap. Test tablets, small phones and controller desktop tabs.
+- [ ] Test reduced motion, mute, missing WebGL, context loss, unavailable clipboard and rejected storage. Fix any path that loses a session unnecessarily or leaves controls inaccessible.
+- [ ] Inspect empty, loading, error, retry, late arrival, spectator, host-away, expiry warning and room-ended screens. Ensure every recoverable failure has a working next action.
+
+### C · Browser and human evidence
+
+- [ ] Run critical flows in supported Chromium, Firefox and WebKit environments. Record versions, skipped coverage, console errors and fixes. Add targeted regression tests for discovered failures.
+- [ ] With available hardware, check real phone touch input and screen-reader navigation. Record the actual device and software. Keep automated accessibility results separate from manual use.
+- [ ] With an available authorised test group, review through a compressed screen share. Check names, estimates and status with the queue open. Record anonymised observations and retest corrections.
+
+## P17 — Performance, privacy and operational resilience
+
+Requires P13 for long histories and P15 for peak effects. Finish with measured limits, recovery evidence and a tested operator procedure.
+
+### A · Performance measurements
+
+- [ ] Record named laptop and phone models, browser versions, resolution, quality settings and screen-sharing conditions against the [quality targets](PRODUCT.md#quality-targets). Separate actual hardware from emulation.
+- [ ] Check the journey from unprotected QR scan to usable hand against the [joining target](PRODUCT.md#quality-targets). Record repeat runs, cold asset requests, local tap feedback and acknowledgement delays. Check the idle controller has no continuous render loop.
+- [ ] Measure host frame times while dealing, revealing, reacting and resizing with 5–12 players. Compare normal and reduced effects against the product targets. Record actual results and repeat after tuning.
+- [ ] Exercise 50 participants in one room, spectator mixes and a compact layout above 50. Check progress, roster scrolling, command latency and allocations. Treat performance beyond 50 as unverified.
+
+### B · Reliability and live ownership
+
+- [ ] Use a repeatable local TypeScript harness for simultaneous rooms, long queues, repeated reveals, tab churn and reconnection bursts. Measure snapshot size, memory, event-loop delays and cleanup after expiry.
+- [ ] Address measured bottlenecks first. Recheck rendering resolution, object reuse, unnecessary broadcasts and retained listeners. Preserve every accepted attempt and private projection. Repeat the same scenario after each fix.
+- [ ] Verify length, size and rate limits at and beyond documented values, including normal office-network bursts. Ensure rejected inputs cannot partially mutate room state or extend idle lifetime.
+- [ ] Implement the [operator-only check](DEPLOYMENT.md#release-identity-and-active-rooms) against the live process. Verify counts for empty, connected, fully disconnected, closed and expired rooms. Keep the check off public routes.
+- [ ] Handle termination by stopping admission, signalling clients, closing sockets and HTTP, then cancelling scheduled work. Test graceful stop and forced local process loss with active sessions. Document verified inspection and shutdown commands.
+
+### C · Privacy and recovery audit
+
+- [ ] Review real synthetic traffic across roles, failed commands, snapshots and reconnects. Check invitations, logs, errors, public endpoints, clipboard, URL history and storage against the [privacy policy](PRODUCT.md#privacy-recovery-and-expiry).
+- [ ] Recheck overlapping credentials, code reuse, stale actions, conflicting host tabs and deadlines under load. Verify no promotion or accidental seat transfer. Fix and add regressions for failures.
+- [ ] With available teams validate the compact layout and idle warning window. Record actual feedback separately from clock-driven tests. Retain product defaults pending a documented change.
+
+## P18 — Release candidate and final verification
+
+Requires the full product for release sign-off. Local release preparation can proceed without production access.
+
+### A · Close implementation gaps
+
+- [ ] Reconcile each preceding priority with Git history and evidence. For every applicable [product requirement](PRODUCT.md#v1-priorities), identify a passing test or recorded check. Reopen missing or regressed work.
+- [ ] Fix outstanding privacy, lost-vote, recovery, incorrect-result and blocked-flow defects first. Follow with accessibility, visual and performance defects. Add a focused regression for each fix and rerun affected flows.
+- [ ] Rehearse a clean checkout using the README alone. Correct prerequisites, commands, local URLs, supported browser notes and troubleshooting. Check internal links and reconcile implemented limits, deployment paths and environment variables.
+
+### B · Production verification
+
+- [ ] Run frozen install, formatting check, lint and boundaries, typecheck, unit and integration tests, build and Playwright. Investigate flakes and rerun failures. Record skipped checks explicitly.
+- [ ] Commit verified fixes and identify the exact clean revision. Follow [preflight](DEPLOYMENT.md#preflight-for-every-release) using that revision. If code changes, rebuild and repeat affected checks before reporting a candidate.
+- [ ] Verify non-root runtime, health body and revision header, HTML and asset caching, direct routing, socket upgrades, shutdown and exclusion of local references, secrets and development output.
+- [ ] Run local freehand and [full release smoke tests](DEPLOYMENT.md#smoke-test). Add a protected-room rehearsal with a spectator, imported issues, automatic reveal, re-vote, final estimate, export and closure.
+- [ ] Repeat the phone join and vote on a trusted LAN when available. Record the device, scan time and outcome independently of local QR decoding. Keep missing physical evidence open.
+
+### C · Release handoff
+
+- [ ] Confirm branch, reviewed SHA, intended Dokku target and whether this is the first release. Identify the last verified release where available. Prepare the operator count check, session-loss warning and [rollback procedure](DEPLOYMENT.md#later-releases-and-rollback).
+- [ ] Review release status by category below. Give reproducible local review steps, tested environments, known limitations, unfinished work and the next concrete action. Record exactly which commit the tested image contains, even if later documentation commits exist.
+- [ ] Record the authorisation status and hand off the release candidate. Follow the separate checklist below only for authorised operations. Keep production verification open until exercised.
+
+## Release status and authorised follow-up
+
+Track each outcome independently and record the evidence for it.
+
+- [ ] **Feature complete.** Core, estimation and facilitation flows work end to end. Product behaviour, private payloads, recovery, accessibility and fallback have passing evidence. No known blocking regression remains.
+- [ ] **Device and team validation complete.** Named hardware, real phone joining, screen sharing, large-room and idle-window observations are recorded. Document any targets missed and follow-up work.
+- [ ] **Local preflight passed.** Exact reviewed revision, clean image, root checks, smoke test, operator procedure and recovery rehearsal are recorded.
+- [ ] **Authorised release performed.** Only after explicit authorisation, verify the target and active rooms again. Defer replacement while rooms remain. Follow the [first deployment](DEPLOYMENT.md#first-deployment) or later release guide. Confirm permission for any required configuration changes.
+- [ ] **Public verification passed.** Check HTTPS, serving revision, health, assets and WSS through the public domain. Scan the QR on a phone and repeat the full smoke test after deployment or rollback. Record the last good revision only after success.
+- [ ] **Release outcome recorded.** If verification fails, identify the live revision, preserve a healthy predecessor and follow the authorised recovery procedure. Record defects, recovery evidence and outstanding checks without exposing user data.
