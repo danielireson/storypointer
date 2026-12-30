@@ -82,7 +82,7 @@ try {
   console.log({ chrome: browser.version(), interactive });
   if (process.env.MEASURE_GL) await host.addInitScript(probeGraphics);
   await host.goto(base);
-  await button("Create session").click();
+  await button("Create session").click({ timeout: 120000 });
   await host.waitForURL(/host\?room=/);
   const url = host.url().replace("/host?", "/join?");
   assert(url.startsWith(base + "/join?room="));
