@@ -70,6 +70,26 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await expect(button(host, title)).toHaveAttribute("aria-current", "true");
   await host.keyboard.press("Escape");
   await expect(button(host, "Queue")).toBeFocused();
+  const panel = host.locator("header .panel.row");
+  for (const width of [320, 1141, 1366, 1024]) {
+    await host.setViewportSize({ width, height: 768 });
+    await expect(panel).toBeInViewport({ ratio: 1 });
+    expect(await panel.locator("strong").evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+      true,
+    );
+    const centers = await panel.locator("strong, .pill, .mono").evaluateAll((items) =>
+      items.map((item) => {
+        const box = item.getBoundingClientRect();
+        return box.y + box.height / 2;
+      }),
+    );
+    expect(centers).toHaveLength(3);
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1);
+    await checkWidth(host);
+  }
+  await panel.getByRole("button").click();
+  await expect(host.locator("#issue-details")).toContainText("D".repeat(2000));
+  await host.keyboard.press("Escape");
   await hand.goto(host.url().replace("/host?", "/join?"));
   await hand.getByLabel("Your name").fill("W".repeat(40));
   await button(hand, "Join session").click();

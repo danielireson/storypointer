@@ -96,7 +96,7 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
   await expect(button(page, "Move First up")).toBeEnabled();
   await button(page, "First").click();
   await mirror.reload();
-  await expect(mirror.getByText("First", { exact: true })).toBeVisible();
+  await expect(button(mirror, "Issue details for First")).toBeVisible();
   const hand = await browser.newPage();
   await hand.goto(page.url().replace("/host?", "/join?"));
   await hand.getByLabel("Your name").fill("Alice");

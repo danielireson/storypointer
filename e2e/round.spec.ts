@@ -298,7 +298,7 @@ test("new quick votes keep separate history while re-votes stay on the same item
   await expect(host).toHaveURL(/host\?room=/);
   const header = host.locator("header");
   await expect(header.getByText("Quick vote 1")).toBeVisible();
-  await expect(header.getByText("Voting ad-hoc")).toBeVisible();
+  await expect(header.getByText("Voting ad-hoc")).toHaveCount(0);
   const hand = await browser.newPage();
   try {
     await hand.goto(host.url().replace("/host?", "/join?"));
@@ -321,6 +321,7 @@ test("new quick votes keep separate history while re-votes stay on the same item
     await reveal("5");
     await btn(host, "Accept estimate").click();
     await expect(host.getByText("Accepted · 5")).toBeVisible();
+    await expect(header.locator(".pill")).toHaveText("Revealed");
     await next.click();
     await expect(hand.getByRole("heading", { name: "Quick vote 2" })).toBeVisible();
     await expect(btn(host, "Reveal cards")).toBeDisabled();

@@ -13,7 +13,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { List, Users, RotateCcw, Eye, WifiOff } from "lucide-react";
+import { ChevronDown, List, Users, RotateCcw, Eye, WifiOff } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
 import type { Live } from "../session/useRoom.ts";
 import css from "./host.module.css";
@@ -131,24 +131,36 @@ export default function Host({ s }: { s: Live }) {
         <Brand />
         <div className={css.issue}>
           <div className="panel row">
-            <div className={css.active}>
+            {v.active.freehand ? (
+              <strong className={css.title}>{v.active.title}</strong>
+            ) : (
+              <button
+                className={css.detailsButton}
+                popoverTarget="issue-details"
+                aria-label={"Issue details for " + v.active.title}
+              >
+                <strong className={css.title}>{v.active.title}</strong>
+                <ChevronDown aria-hidden="true" />
+              </button>
+            )}
+            <Progress s={s} />
+          </div>
+          {!v.active.freehand && (
+            <div
+              key={v.active.id}
+              popover="auto"
+              id="issue-details"
+              className={"panel " + css.details}
+            >
               <strong>{v.active.title}</strong>
-              {v.active.accepted && <span className="pill">{v.active.accepted}</span>}
-              {v.active.freehand && <small className={css.quickHint}>Voting ad-hoc</small>}
+              {v.active.description && <p>{v.active.description}</p>}
               {v.active.url && (
                 <a href={v.active.url} rel="noreferrer" target="_blank">
                   Open link
                 </a>
               )}
-              {v.active.description && (
-                <details>
-                  <summary>Details</summary>
-                  {v.active.description}
-                </details>
-              )}
             </div>
-            <Progress s={s} />
-          </div>
+          )}
           {v.title && <div className={css.session}>{v.title}</div>}
         </div>
         <div className={css.tools}>
