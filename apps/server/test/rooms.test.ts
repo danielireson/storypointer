@@ -647,3 +647,49 @@ it("keeps discussion private across tabs and resumes until one aggregate reveal"
   expect(replacement.current.discussion.state).toBe("unavailable");
   expect((await client().send({ type: "resume", credentials })).error).toBe("ended");
 });
+
+it("survives host absence and timer expiry but discards choices on removal and room expiry", async () => {
+  const host = client(),
+    a = client(),
+    b = client(),
+    c = client();
+  const owner = (await host.send({ type: "create" })).credentials!;
+  for (const [i, p] of [a, b, c].entries())
+    await p.send({ type: "join", name: "Member " + i, code: owner.code });
+  await a.send({ type: "pick", round: 1, value: "5" });
+  await host.send({ type: "reveal", round: 1 });
+  time = 3000;
+  await host.send({ type: "discussion", round: 1, action: "open" });
+  await host.send({ type: "timer", action: "start", seconds: 2 });
+  await c.send({ type: "reason", round: 1, value: "risk" });
+  host.socket.close();
+  await vi.waitFor(() => expect(a.current.hostPresent).toBe(false));
+  time = 5000;
+  await a.send({ type: "reason", round: 1, value: "scope" });
+  expect(a.current.timer.expired).toBe(true);
+  expect(a.current.discussion).toMatchObject({ state: "collecting", count: 2, choice: "scope" });
+  const back = client();
+  await back.send({ type: "resume", credentials: owner });
+  expect(back.current.discussion).toEqual({
+    state: "collecting",
+    count: 2,
+    choice: null,
+    eligible: false,
+  });
+  await back.send({ type: "remove", seat: c.current.self });
+  expect(back.current.discussion.state).toBe("unavailable");
+  expect((await back.send({ type: "discussion", round: 1, action: "open" })).error).toBe("denied");
+  const extra = client();
+  await extra.send({ type: "join", name: "New", code: owner.code });
+  await back.send({ type: "revote", round: 1 });
+  await a.send({ type: "pick", round: 2, value: "8" });
+  await back.send({ type: "reveal", round: 2 });
+  time += 3000;
+  await back.send({ type: "discussion", round: 2, action: "open" });
+  await extra.send({ type: "reason", round: 2, value: "testing" });
+  expect(extra.current.discussion).toMatchObject({ choice: "testing" });
+  time = extra.current.expires;
+  expect((await extra.send({ type: "keep" })).error).toBe("ended");
+  expect(server.registry.counts()).toEqual({ rooms: 0, connections: 0 });
+  expect((await client().send({ type: "resume", credentials: owner })).error).toBe("ended");
+});
