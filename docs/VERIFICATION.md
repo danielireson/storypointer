@@ -16,7 +16,7 @@ The eight-seat 1280 × 720 visual review used synthetic votes and software WebGL
 
 ## Browser performance
 
-Run `pnpm build`, then `node --conditions=development scripts/measure.ts`. The script starts a disposable loopback server, opens three fresh touch controllers and samples browser frame callbacks during simultaneous deals, resizing and reveals. The samples include application updates, automation and idle frames. They do not count WebGL draws. See [load checks](../README.md#local-load-checks) for server measurements.
+Run `pnpm build`, then `node --conditions=development scripts/measure.ts`. The script starts a disposable loopback server, opens three fresh touch controllers and samples browser frame callbacks during simultaneous deals, resizing and reveals. The samples include application updates, automation and idle frames. Set `MEASURE_GL=1` for separate counts of WebGL draw calls per sampling window and outstanding buffers, textures and shader programs at the end of each window. The probe counts explicit allocation and deletion in the page. These are neither GPU memory measurements nor frame counts. See [load checks](../README.md#local-load-checks) for server measurements.
 
 **Before the 3D pass.** Built `eef7b59` on MacBookPro14,3, macOS 13.7.8, headless Chrome 159.0.8154.113 with SwiftShader and no screen sharing. The lazy scene bundle measured 934.05 kB, 246.80 kB gzip, with the existing size warning. The host resized from 1366 × 768 to 1280 × 720 and back. One run gave the following results.
 

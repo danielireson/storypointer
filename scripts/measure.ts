@@ -1,3 +1,4 @@
+import { probeGraphics } from "./webglProbe.ts";
 import { chromium } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
 import { existsSync } from "node:fs";
@@ -37,6 +38,7 @@ async function measure(
   reduced: boolean,
   action: () => Promise<unknown>,
 ) {
+  const initial = await host.evaluate(() => window.readGraphics?.().calls ?? 0);
   await host.evaluate(() => {
     window.framesSeen = [performance.now()];
 
@@ -65,10 +67,20 @@ async function measure(
       p95FrameMs: Math.round(gaps[Math.floor(gaps.length * 0.95)]!),
     };
   });
-  console.log(JSON.stringify({ event, count, reduced, ...record }));
+  const end = await host.evaluate(() => window.readGraphics?.());
+  console.log(
+    JSON.stringify({
+      event,
+      count,
+      reduced,
+      ...record,
+      ...(end ? { ...end, calls: end.calls - initial } : {}),
+    }),
+  );
 }
 try {
   console.log({ chrome: browser.version(), interactive });
+  if (process.env.MEASURE_GL) await host.addInitScript(probeGraphics);
   await host.goto(base);
   await button("Create session").click();
   await host.waitForURL(/host\?room=/);
