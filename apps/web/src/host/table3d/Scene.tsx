@@ -1,17 +1,16 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
-  CanvasTexture,
-  DoubleSide,
   Group,
   PlaneGeometry,
-  RingGeometry,
-  MeshBasicMaterial,
   MeshLambertMaterial,
+  MeshPhongMaterial,
   PerspectiveCamera,
-  SRGBColorSpace,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { contacts } from "./shadows.ts";
+import { Surface } from "./Surface.tsx";
+import { cardPrint, sheen } from "./materials.ts";
 import { figures } from "./figures.ts";
 import { anchor, createDirector, deal, smooth, type PublicFrame } from "./motion.ts";
 import { projection } from "./projection.ts";
@@ -24,70 +23,26 @@ type Props = PublicFrame & {
   onFailure: () => void;
   onReady: () => void;
 };
-function grain() {
-  const el = document.createElement("canvas");
-  el.width = el.height = 512;
-  const ctx = el.getContext("2d")!;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, 512, 512);
-  for (let y = 0; y < 512; y++) {
-    ctx.strokeStyle = `rgba(127,88,43,${(Math.sin(y * 27.1) + 1) * 0.075})`;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(90, y + 8, 310, y - 9, 512, y + Math.cos(y / 27) * 6);
-    ctx.stroke();
-  }
-  const texture = new CanvasTexture(el);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
-function Surface({ lite }: { lite: boolean }) {
-  const wood = useMemo(grain, []);
-  useEffect(() => () => wood.dispose(), [wood]);
-  return (
-    <group>
-      <mesh position={[0, -0.23, 0]} scale={[4.8, 1, 3.28]} castShadow receiveShadow>
-        <cylinderGeometry args={[1, 0.986, 0.36, 128]} />
-        <meshLambertMaterial color="#dfcbb0" map={wood} />
-      </mesh>
-      <mesh scale={[4.76, 3.25, 1]} position={[0, -0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.956, 0.047, 16, 128]} />
-        <meshLambertMaterial map={wood} color="#dfd1bc" />
-      </mesh>
-      <mesh scale={[4.48, 1, 3.06]} position={[0, -0.055, 0]} receiveShadow>
-        <cylinderGeometry args={[1, 1, 0.11, 128]} />
-        <meshLambertMaterial color="#d7e8dd" />
-      </mesh>
-      <mesh scale={[4.08, 2.77, 1]} position={[0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.996, 1, 128]} />
-        <meshBasicMaterial color="#99b5a2" />
-      </mesh>
-      {lite ? (
-        <mesh position={[0.1, -0.89, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[4.95, 3.44, 1]}>
-          <circleGeometry args={[1, 96]} />
-          <meshBasicMaterial color="#64462a" transparent opacity={0.08} />
-        </mesh>
-      ) : (
-        <mesh position={[0, -0.9, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[60, 60]} />
-          <shadowMaterial transparent opacity={0.085} />
-        </mesh>
-      )}
-    </group>
-  );
-}
 function cardResources() {
+  const map = cardPrint(),
+    glint = sheen();
   return {
     front: new RoundedBoxGeometry(0.64, 0.055, 1, 2, 0.027),
-    back: new PlaneGeometry(0.56, 0.92),
-    mark: new RingGeometry(0.09, 0.13, 4),
-    white: new MeshLambertMaterial({ color: "#ffffff" }),
-    green: new MeshLambertMaterial({ color: "#1b4d35", side: DoubleSide }),
-    ivory: new MeshBasicMaterial({ color: "#f9f7ed" }),
+    back: new PlaneGeometry(0.595, 0.955),
+    map,
+    glint,
+    white: new MeshPhongMaterial({
+      color: "#fff9ea",
+      emissive: "#908575",
+      specular: "#fff5df",
+      shininess: 28,
+    }),
+    green: new MeshLambertMaterial({ map, emissiveMap: glint, emissive: "#a8997c" }),
   };
 }
 function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
-  const cast = useMemo(figures, []);
+  const shadows = useMemo(contacts, []);
+  const cast = useMemo(() => figures(shadows.hand), [shadows]);
   const director = useMemo(createDirector, []);
   const geometry = useMemo(cardResources, []);
   const hands = useRef(new Map<string, Group>());
@@ -107,9 +62,10 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
   useEffect(
     () => () => {
       cast.dispose();
+      shadows.dispose();
       for (const item of Object.values(geometry)) item.dispose();
     },
-    [cast, geometry],
+    [cast, geometry, shadows],
   );
   useLayoutEffect(() => {
     const snap = () => {
@@ -130,8 +86,11 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
     const resize = view.frame(camera, size.width, size.height, pose, now, !reduced);
 
     cast.begin();
+    shadows.begin(pose.height);
+    geometry.glint.offset.x = frame.revealed ? -0.12 - pose.turn * 2 : 1 - pose.lift * 1.12;
     for (const { seat, a } of actors) {
       const t = director.elapsed(seat, now);
+      shadows.seat(a);
       cast.draw(a, seat.id, t, pose.lean);
       const card = hands.current.get(seat.id)!;
       card.visible = t > 0;
@@ -151,14 +110,17 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
       );
       card.rotation.set(0, path.yaw * (1 - turn) * (1 - lift), path.roll + turn * Math.PI, "YXZ");
       card.scale.setScalar(path.size * a.cardScale);
+      if (card.visible) shadows.stock(card.position, card.scale.x, card.rotation.y);
       view.project(camera, seat, a, card, turn, size.width, size.height);
     }
     cast.finish();
+    shadows.finish();
     if (director.active(now) || pose.moving || resize) invalidate();
   });
   return (
     <>
       <primitive object={cast.root} />
+      <primitive object={shadows.root} />
       {actors.map(({ seat }) => (
         <group
           key={seat.id}
@@ -173,12 +135,6 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
             rotation={[-Math.PI / 2, 0, 0]}
             geometry={geometry.back}
             material={geometry.green}
-          />
-          <mesh
-            position={[0, 0.036, 0]}
-            rotation={[-Math.PI / 2, 0, Math.PI / 4]}
-            geometry={geometry.mark}
-            material={geometry.ivory}
           />
         </group>
       ))}
@@ -226,10 +182,11 @@ function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () 
   }, [gl, onReady, onFailure]);
   return (
     <>
-      <hemisphereLight intensity={1.75} color="#fffcf4" groundColor="#f7eee0" />
+      <hemisphereLight intensity={1.48} color="#fffdf8" groundColor="#ffe3c9" />
       <directionalLight
-        position={[-4, 10, 4]}
-        intensity={1.7}
+        position={[-5, 9, 4]}
+        color="#fff3dd"
+        intensity={1.94}
         castShadow
         shadow-mapSize={[512, 512]}
         shadow-camera-left={-7}
@@ -238,6 +195,7 @@ function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () 
         shadow-camera-bottom={-7}
         shadow-bias={-0.0005}
       />
+      <directionalLight position={[3, 4, -6]} intensity={0.67} color="#e8f5ff" />
       <Surface lite={props.lite} />
       <Ensemble frame={props} reduced={reduced} />
     </>

@@ -25,10 +25,10 @@ const skin = ["#d68e5e", "#8d5137", "#fac59a", "#b66e4b", "#f1aa75"];
 const hair = ["#412a22", "#2a2228", "#bc6635", "#734735", "#e4b66d", "#4b3331"];
 
 // A batch per shape keeps draw calls independent of the number of seats.
-export function figures() {
+export function figures(shadow: (x: number, z: number, k: number) => void) {
   const root = new Group();
   const material = new MeshLambertMaterial();
-  const sphere = new InstancedMesh(new SphereGeometry(1, 14, 10), material, 20 * 42);
+  const sphere = new InstancedMesh(new SphereGeometry(1, 14, 10), material, 20 * 50);
   const rounded = new InstancedMesh(new RoundedBoxGeometry(2, 2, 2, 1, 0.52), material, 20 * 9);
   const cap = new InstancedMesh(
     new SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, 1.55),
@@ -47,6 +47,7 @@ export function figures() {
     part = new Object3D();
   const head = new Object3D();
   const world = new Matrix4();
+  const touch = new Vector3();
   const direction = new Vector3(),
     up = new Vector3(0, 1, 0);
   function put(mesh: InstancedMesh, tone: string, parent = model.matrix) {
@@ -139,6 +140,14 @@ export function figures() {
       detail("#2a2020", side * 0.132, -0.026, 0.32, 0.026, 0.04, 0.016);
       detail(locks, side * 0.134, 0.055, 0.311, 0.053, 0.015, 0.019, 0, -side * 0.09);
     }
+    if (variation(id, "glasses") < 0.3) {
+      for (const side of [-1, 1]) {
+        detail("#3c2d29", side * 0.137, -0.027, 0.321, 0.121, 0.094, 0.023);
+        detail(face, side * 0.137, -0.027, 0.34, 0.095, 0.071, 0.016);
+        detail("#2a2020", side * 0.132, -0.026, 0.355, 0.026, 0.04, 0.016);
+      }
+      detail("#3c2d29", 0, 0, 0.35, 0.065, 0.015, 0.014);
+    }
     shape(cap, locks, 0, 0.036, -0.026, 0.395, 0.376, 0.37, -0.37, 0, head.matrix);
     detail(locks, 0, 0.015, -0.182, 0.347, 0.26, 0.219);
     if (style < 0.26) {
@@ -167,6 +176,8 @@ export function figures() {
       palm.y += cheer * 0.62;
       palm.z -= cheer * 0.31;
       palm.x += cheer * side * 0.18;
+      touch.set(palm.x, palm.y, palm.z).applyMatrix4(model.matrix);
+      if (touch.y < 0.35) shadow(touch.x, touch.z, a.scale * (1 - touch.y));
       const elbow = {
         x: side * (0.497 - 0.12 * reach),
         y: 0.046 + cheer * 0.25 + reach * 0.069,
@@ -174,6 +185,16 @@ export function figures() {
       };
       segment(shirt, shoulder, elbow, 0.14);
       segment(shirt, elbow, palm, 0.116);
+      shape(
+        sphere,
+        "#fff2de",
+        palm.x * 0.86 + elbow.x * 0.14,
+        palm.y * 0.86 + elbow.y * 0.14,
+        palm.z * 0.86 + elbow.z * 0.14,
+        0.111,
+        0.102,
+        0.045,
+      );
       shape(sphere, face, palm.x, palm.y, palm.z, 0.107, 0.093, 0.124);
       shape(sphere, face, palm.x - side * 0.08, palm.y + 0.043, palm.z + 0.03, 0.057, 0.049, 0.055);
     }
