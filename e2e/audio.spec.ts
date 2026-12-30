@@ -32,6 +32,7 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
           return probe.suspended ? "suspended" : "running";
         }
         sampleRate = 48000;
+        currentTime = 0;
         resume() {
           return Promise.reject(new Error("User gesture required"));
         }
@@ -45,7 +46,10 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
         createBufferSource() {
           return {
             connect() {},
-            start() {
+            stop() {},
+            start(delay: number) {
+              document.body.dataset.delays ??= "";
+              document.body.dataset.delays += delay + ",";
               probe.starts++;
             },
           };
@@ -114,6 +118,7 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
   await press("Reveal cards");
   await expect(host.getByText("Let’s discuss")).toBeVisible();
   await expect.poll(probe).toMatchObject({ starts: 4, celebrations: 1 });
+  await expect(host.locator("body")).toHaveAttribute("data-delays", "0.19,0.48,0.19,0.15,");
   host.once("dialog", (d) => d.accept());
   await press("Close session");
   await expect.poll(async () => (await probe()).closed).toBe(3);

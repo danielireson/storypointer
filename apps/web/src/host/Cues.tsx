@@ -30,7 +30,10 @@ function sound(context: AudioContext, cue: "deal" | "reveal" | "agreement" | "ti
   const node = context.createBufferSource();
   node.buffer = buffer;
   node.connect(context.destination);
-  node.start();
+  // Keep the browser audio clock independent of React and frame rate.
+  const delay = cue === "deal" ? 0.19 : cue === "reveal" ? 0.15 : cue === "agreement" ? 0.48 : 0;
+  node.start(context.currentTime + delay);
+  return node;
 }
 export function useCues(s: Live) {
   const [muted, mute] = useState(() => {
@@ -43,6 +46,13 @@ export function useCues(s: Live) {
   const [celebrate, set] = useState<number | null>(null);
   const ctx = useRef<AudioContext | null>(null);
   const previous = useRef(s.view);
+  const connected = useRef(s.online);
+  const lastDeal = useRef(-Infinity);
+  const pending = useRef<AudioBufferSourceNode | null>(null);
+  function cancelCue() {
+    pending.current?.stop();
+    pending.current = null;
+  }
   function enable() {
     if (document.hidden) return;
     try {
@@ -54,6 +64,7 @@ export function useCues(s: Live) {
   }
   function stop() {
     const current = ctx.current;
+    pending.current = null;
     ctx.current = null;
     if (current) void current.close().catch(() => {});
   }
@@ -76,25 +87,47 @@ export function useCues(s: Live) {
     const v = s.view,
       old = previous.current;
     previous.current = v;
-    if (!s.online || document.hidden || v.instance !== old.instance) return;
+    const live = connected.current && s.online && !document.hidden && v.instance === old.instance;
+    connected.current = s.online;
+    if (!live || v.round !== old.round) {
+      cancelCue();
+      lastDeal.current = -Infinity;
+      set(null);
+    }
+    if (!live) return;
     // A timer can span several rounds. Only a live running-to-expired transition rings.
     if (old.timer.end !== null && v.timer.expired && ctx.current && !muted)
       sound(ctx.current, "timer");
     if (old.revision + 1 !== v.revision || v.round !== old.round) return;
     if (v.result && !old.result) {
-      if (v.result.consensus) set(v.round);
-      if (ctx.current && !muted) sound(ctx.current, v.result.consensus ? "agreement" : "reveal");
+      cancelCue();
+      if (v.result.consensus && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        set(v.round);
+      if (ctx.current && !muted)
+        pending.current = sound(ctx.current, v.result.consensus ? "agreement" : "reveal") ?? null;
     } else if (
       !v.result &&
       v.seats.some((p) => p.voted && !old.seats.find((o) => o.id === p.id)?.voted)
     ) {
-      if (ctx.current && !muted) sound(ctx.current, "deal");
+      const now = performance.now();
+      if (ctx.current && !muted && now - lastDeal.current >= 190) {
+        pending.current = sound(ctx.current, "deal") ?? null;
+        if (pending.current) lastDeal.current = now;
+      }
     }
   }, [s.view, s.online, muted]);
   useEffect(() => {
     if (celebrate === null) return;
-    const timeout = setTimeout(() => set(null), 1400);
-    return () => clearTimeout(timeout);
+    const clear = () => set(null);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const timeout = setTimeout(clear, 1400);
+    document.addEventListener("visibilitychange", clear);
+    motion.addEventListener("change", clear);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", clear);
+      motion.removeEventListener("change", clear);
+    };
   }, [celebrate]);
   return {
     muted,
@@ -112,12 +145,12 @@ export function useCues(s: Live) {
 export function Confetti() {
   return (
     <div className={css.confetti} aria-hidden="true">
-      {Array.from({ length: 36 }, (_, i) => (
+      {Array.from({ length: 28 }, (_, i) => (
         <i
           key={i}
           style={{
-            left: ((i * 37) % 100) + "%",
-            animationDelay: (i % 5) * 40 + "ms",
+            left: (i % 2 ? 89 : 1) + ((i * 17) % 10) + "%",
+            animationDelay: 420 + (i % 5) * 36 + "ms",
             background: ["#1b4d35", "#dfd1bc", "#edb956", "#78b69b"][i % 4],
           }}
         />
