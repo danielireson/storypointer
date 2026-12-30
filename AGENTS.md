@@ -43,12 +43,17 @@ Keep private room state out of contracts. Use package exports across boundaries 
 - Generate the table, cards and simple figures procedurally first. Share seat positions between the scene and fallback. Use HTML overlays for names and controls. Serve fonts and runtime assets locally. No Blender pipeline is required for scaffolding.
 - Keep rendering inside the web app. Defer a separate studio package, physics engine, animation framework or post-processing stack until a specific tabletop requirement justifies it.
 
+## Git commits
+
+- Automatically make an atomic commit as soon as each coherent change is complete and verified, unless the user asks otherwise. Apply this to every task, including autonomous sessions.
+- Review and stage only relevant files or hunks. Include related tests and documentation. Preserve unrelated edits and leave exploratory work uncommitted. Use concise, lowercase, action-led subjects.
+- Obtain authorization before pushing, deploying, changing Dokku configuration, rewriting history, discarding changes or incurring costs.
+
 ## Autonomous development
 
 - Follow the requested scope and priorities. Check the working tree, recent commits and [roadmap](docs/TASKS.md). Record the start and deadline for timed sessions. Preserve the original deadline across interruptions and context compaction.
 - Make routine decisions within the specs. Verify each change and continue through actionable priorities. Check elapsed time between tasks. Before stopping early, review the remaining scope for independent work.
 - Record provisional work, failed attempts and what would unblock each task. Leave unverified items unchecked. After interruption reconcile the roadmap with Git history and local edits before resuming.
-- Commit coherent, verified work during autonomous sessions or when requested. Review and stage only relevant files. Use concise, lowercase, action-led subjects. Preserve unrelated edits. Obtain authorization before pushing, deploying, changing Dokku configuration, rewriting history, discarding changes or incurring costs.
 - At the deadline or when work is exhausted, report commits, uncommitted changes, checks, failures, gaps and the next task. Include reproducible review steps with commands and URLs when available.
 
 ## Definition of done
