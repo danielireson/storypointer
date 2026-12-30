@@ -77,11 +77,11 @@ node --conditions=development scripts/measure.ts
 
 ## P30 · Stretch work within the same experience
 
-Take these only after the core sequence passes. Skip any effect that competes with estimates, adds a control or needs new data.
+The arrival, gesture variants and acceptance impression are in the host scene. The distribution experiment stopped after the six-seat comparison. Stacks repeated five labels and made the pair of 5s harder to count. Keep the exact totals in the footer and leave the center clear.
 
-- [ ] Animate an arriving seat with a chair settling and a small nod. Keep initial load, refresh and temporary disconnects quiet. Add a careful placement and a low sideways throw to the dealing repertoire.
-- [ ] Try a physical echo of the existing distribution in the empty center. Build small card stacks in deck order only after reveal and only where space permits. Preserve individual cards and exact HTML totals. Check ties, unsure votes and custom labels. Remove the effect if it obscures ownership.
-- [ ] Try a brief impression in the felt on confirmed acceptance. Use the existing selected value, including zero. Clear it on navigation. Avoid persistent decoration, new prompts or another decision step.
+- [x] Animate an arriving seat with a chair settling and a small nod. Keep initial load, refresh and temporary disconnects quiet. Add a careful placement and a low sideways throw to the dealing repertoire.
+- [x] Prototype physical distribution stacks after reveal. Discard them if they compete with ownership or exact totals. The first comparison ruled out this treatment before further deck variants.
+- [x] Try a brief impression in the felt on confirmed acceptance. Use the existing selected value, including zero. Clear it on navigation. Avoid persistent decoration, new prompts or another decision step.
 
 ## Remaining checks
 
