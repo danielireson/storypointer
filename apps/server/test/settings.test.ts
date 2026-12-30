@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { defaults, presets, type View, type Command, type Reply } from "@storypointer/contracts";
 import { createApp } from "../src/app.ts";
 it("guards custom and preset decks, removed participants and password recovery", async () => {
-  const { app } = createApp(false);
+  let time = 0;
+  const { app } = createApp(false, { now: () => time });
   const origin = await app.listen({ host: "127.0.0.1", port: 0 });
   const connections = new Set<ReturnType<typeof io>>();
   function browser() {
@@ -53,6 +54,11 @@ it("guards custom and preset decks, removed participants and password recovery",
       expect(b.view.self).toEqual(a.view.self);
       expect((await b.send({ type: "pick", value: "?", round: 1 })).error).toBe("invalid");
       expect((await a.send({ type: "pick", value: cards[0]!, round: 1 })).error).toBeUndefined();
+      await host.send({ type: "reveal", round: 1 });
+      time += 3000;
+      await host.send({ type: "keep" });
+      expect(host.view.result?.distribution).toEqual([{ label: cards[0], count: 1 }]);
+      expect(host.view.result?.consensus).toBe(false);
       await host.send({ type: "remove", seat: a.view.self });
       expect((await b.send({ type: "resume", credentials: saved })).error).toBe("ended");
       expect((await a.send({ ...join, password: "" })).error).toBe("password");

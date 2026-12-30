@@ -452,3 +452,103 @@ it("accepts the exact issue byte budget without erasing history on oversized ret
   expect(host.current.summary?.items).toHaveLength(101);
   expect(host.current.summary?.total).toBe(5);
 });
+it("keeps pending roles on a cancelled countdown and admits new voters", async () => {
+  const { host, a, b, code, credentials } = await table();
+  time = 100;
+  await b.send({ type: "pick", round: 1, value: "3" });
+  await host.send({ type: "reveal", round: 1 });
+  time = 500;
+  await a.send({ type: "switch", round: 1, spectator: true });
+  expect(a.current.expires).toBe(1800500);
+  const tab = client(),
+    late = client();
+  await tab.send({ type: "resume", credentials });
+  expect(tab.current.nextRole).toBe("spectator");
+  expect(tab.current.canVote).toBe(true);
+  await late.send({ type: "join", code, name: "Later" });
+  expect(late.current.canVote).toBe(false);
+  time = 600;
+  await b.send({ type: "leave" });
+  await vi.waitFor(() => expect(late.current.canVote).toBe(true));
+  expect(late.current.expires).toBe(1800600);
+  expect(tab.current.nextRole).toBe("spectator");
+  expect(tab.current.role).toBe("player");
+  await late.send({ type: "pick", round: 1, value: "8" });
+  await host.send({ type: "reveal", round: 1 });
+  time = 3600;
+  await host.send({ type: "keep" });
+  expect(host.current.result?.votes).toHaveLength(2);
+  await host.send({ type: "revote", round: 1 });
+  await vi.waitFor(() => expect(a.current.role).toBe("spectator"));
+  expect(tab.current.nextRole).toBeNull();
+});
+it("keeps facilitator commands private and denies forged role and room changes", async () => {
+  const { host, a, b } = await table();
+  await b.send({ type: "switch", round: 1, spectator: true });
+  await a.send({ type: "pick", round: 1, value: "5" });
+  const requests: Command[] = [
+    { type: "remove", seat: a.current.self },
+    { type: "revote", round: 1 },
+    { type: "timer", action: "start" },
+    { type: "add", queueVersion: 0, rows: [{ title: "Title", url: "", description: "" }] },
+    { type: "move", queueVersion: 0, target: 2, delta: 1 },
+    {
+      type: "navigate",
+      round: 1,
+      target: "summary",
+      revision: a.current.revision,
+      confirmed: true,
+    },
+    { type: "accept", round: 1, value: "5" },
+    { type: "reveal", round: 1 },
+    { type: "close" },
+  ];
+  time = 123;
+  for (const participant of [a, b]) {
+    for (const cmd of requests) expect((await participant.send(cmd)).error).toBeDefined();
+  }
+  for (const denied of [host, b])
+    expect((await denied.send({ type: "pick", round: 1, value: "3" })).error).toBe("denied");
+  for (const actor of [host, a, b]) {
+    const reply = await actor.socket.emitWithAck("command", {
+      id: randomUUID(),
+      instance: host.current.instance,
+      command: { type: "keep", role: "host", settings: { auto: true } },
+    });
+    expect(reply).toEqual({ id: null, error: "invalid" });
+  }
+  expect(a.current.pick).toBe("5");
+  expect(host.current.expires).toBe(1800000);
+  expect(host.current.queue).toEqual([]);
+});
+it("orders a last vote, manual request and disconnect into one reveal", async () => {
+  const host = client(),
+    a = client(),
+    b = client();
+  const { credentials } = await host.send({
+    type: "create",
+    settings: { title: "", auto: true, wider: true, cards: ["3", "5"], utilities: false },
+  });
+  const code = credentials!.code;
+  await a.send({ type: "join", code, name: "A" });
+  await b.send({ type: "join", code, name: "B" });
+  await a.send({ type: "pick", round: 1, value: "3" });
+  await Promise.all([
+    b.send({ type: "pick", round: 1, value: "5" }),
+    host.send({ type: "reveal", round: 1 }),
+  ]);
+  b.socket.close();
+  await vi.waitFor(() => expect(host.current.seats.at(-1)?.online).toBe(false));
+  expect(host.current.deadline).toBe(3000);
+  time = 3000;
+  await host.send({ type: "keep" });
+  expect(host.current.result?.mean).toBe(4);
+  await host.send({
+    type: "navigate",
+    round: 1,
+    revision: host.current.revision,
+    target: "summary",
+    confirmed: true,
+  });
+  expect(host.current.summary?.items[0]?.attempts).toHaveLength(1);
+});

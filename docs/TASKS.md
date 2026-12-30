@@ -184,7 +184,7 @@ Requires P5. Finish with reliable behaviour through disconnects, identity change
 ### B · Departure and idle lifecycle
 
 - [x] Add **Leave table** with a clear all-tabs warning and a facilitator removal control. Distinguish leaving from temporary loss. Verify released names, fresh identities and immutable revealed attempts.
-- [ ] Reset activity only for accepted [deliberate actions](PRODUCT.md#privacy-recovery-and-expiry). Cover creation, joins, departures, votes and facilitator commands now. Extend the tests as roles and reactions land.
+- [x] Reset activity only for accepted [deliberate actions](PRODUCT.md#privacy-recovery-and-expiry). Cover creation, joins, departures, votes and facilitator commands now. Extend the tests as roles and reactions land.
 - [x] Follow the [room expiry rules](PRODUCT.md#privacy-recovery-and-expiry). Show the warning and **Keep room open** on all screens. Clear warnings on activity. Verify expiry even when every participant is offline.
 - [x] Use a controlled clock to test exact boundaries, late wake-ups, reconnect during warning, duplicate retries, heartbeats and passive viewing. Refuse expired credentials before background cleanup.
 - [x] Cancel room timers and clear sockets, receipts, history and credentials on final closure or expiry. Explain closure, expiry or restart when known. Provide fresh create and join actions.
@@ -283,7 +283,7 @@ Requires P6 and P9. Finish with a tested permission matrix for every phase and c
 
 - [x] Support direct spectator entry and role changes. Exclude spectators from seats, eligibility, calculations, private picks and reveal permissions. Give them public progress, results and keep-open access.
 - [x] During voting withdraw a switching player’s pick and recalculate eligibility immediately. During countdown record pending roles without changing the frozen roster.
-- [ ] Apply deferred roles at the next round including re-vote. Preserve previously revealed results and reconnect pending state. Check a cancelled countdown admits waiting players while deferred roles remain pending.
+- [x] Apply deferred roles at the next round including re-vote. Preserve previously revealed results and reconnect pending state. Check a cancelled countdown admits waiting players while deferred roles remain pending.
 
 ### B · Reveal policy and UI
 
@@ -291,12 +291,12 @@ Requires P6 and P9. Finish with a tested permission matrix for every phase and c
 - [x] Re-evaluate after votes, swaps, withdrawal, joins, leave, removal, role changes, disconnect, reconnect and host return. Require a vote. Include disconnected voters with picks and exclude offline non-voters.
 - [x] Permit manual reveal with missing votes even in auto mode. Wider permission grants only reveal to connected players. While hostless reject new manual reveals and defer auto-reveal. Continue any existing countdown.
 - [x] Add player and spectator entry choices, role badge, switch action and pending-role explanation. Render a spectator view with no hand. Expose controller reveal only when authorised.
-- [ ] Extend activity tracking for role changes. Keep expiry warning, countdown and public result consistent across host, player and spectator.
+- [x] Extend activity tracking for role changes. Keep expiry warning, countdown and public result consistent across host, player and spectator.
 
 ### C · Race and privacy checks
 
-- [ ] Table-test each actor against vote, reveal, removal, room settings, re-vote and close. Send disallowed commands directly through the integration harness to check server enforcement.
-- [ ] Race the last vote, manual reveal and disconnect. Verify one countdown and attempt. Remove the only vote during countdown and confirm cancellation. Test host return with all remaining players ready.
+- [x] Table-test each actor against vote, reveal, removal, room settings, re-vote and close. Send disallowed commands directly through the integration harness to check server enforcement.
+- [x] Race the last vote, manual reveal and disconnect. Verify one countdown and attempt. Remove the only vote during countdown and confirm cancellation. Test host return with all remaining players ready.
 - [ ] Run one host, two players and a spectator in isolated contexts. Verify role switching during voting and countdown, spectator reconnect privacy and re-vote eligibility.
 
 
@@ -385,24 +385,26 @@ Requires P13 for the complete discussion loop. Finish with optional cues that ne
 
 - [x] Define timer duration input, running deadline, paused remainder and reset state. Validate sensible bounds and document the selected default. Restrict start, pause and reset to the facilitator.
 - [x] Use the shared server clock. Include timer state in snapshots, handle delayed wake-ups exactly once and cancel stale callbacks. Separate timer expiry from room expiry and reveal.
-- [ ] Test pause near zero, repeated starts, reset, host disconnection, reconnect and simultaneous reveal. Confirm active timer ticks never extend idle lifetime.
+- [x] Test pause near zero, repeated starts, reset, host disconnection, reconnect and simultaneous reveal. Confirm active timer ticks never extend idle lifetime.
 
 ### B · Host cues and controls
 
 - [x] Place compact timer controls away from reveal actions. Use tabular digits and an accessible expiry signal on host and controllers. Avoid announcing every tick.
 - [x] Add brief original or appropriately licensed local deal, reveal and agreement sounds. Document source and permission. Initialise sound from a user gesture and handle unavailable audio quietly.
 - [x] Keep controllers silent. Provide a visible, keyboard-operable host mute throughout the session. Preserve the choice through screen changes and prevent late playback after mute.
-- [ ] Trigger a short light and confetti celebration only for qualifying ordinary-card unanimity. Use an attempt identifier to prevent replay on refresh or reconnect. Keep discussion controls usable.
+- [x] Trigger a short light and confetti celebration only for qualifying ordinary-card unanimity. Use an attempt identifier to prevent replay on refresh or reconnect. Keep discussion controls usable.
 - [x] Provide static agreement and timer cues under reduced motion. Ensure neither sound availability nor visual effects participate in state or consensus calculations.
 
 ### C · Cue verification
 
-- [ ] Compare identical, split, utility, single and abstaining ballots. Verify one qualifying celebration, correct result text and no repeated sound after recovery.
-- [ ] Exercise mute, reduced motion, suspended audio, hidden tab and quick re-vote. Check cleanup of timers, audio and animation resources on room closure.
+- [x] Compare identical, split, utility, single and abstaining ballots. Verify one qualifying celebration, correct result text and no repeated sound after recovery.
+- [x] Exercise mute, reduced motion, suspended audio, hidden tab and quick re-vote. Check cleanup of timers, audio and animation resources on room closure.
 - [x] Verify the discussion timer never triggers a reveal, changes estimates or overwrites the countdown. Confirm spectator and player attempts to control it are rejected.
 
 
 **P14 checkpoint.** 41 Vitest checks passed with controlled deadlines, including simultaneous reveal, host absence and timer permission checks. Chrome verified expiry without reveal, unanimous results, mute across refresh, no confetti replay and a fresh vote. Audio playback and resource checks remain open.
+
+**Role and cue retest.** Direct commands verified permissions and activity across roles, pending roles after cancellation, entry during a cancelled countdown and concurrent manual, automatic and disconnect triggers. Chrome with a Web Audio test double verified deal, agreement and ordinary reveal triggers, one confetti burst, hidden and suspended suppression, unmute from a gesture, re-vote and audio cleanup. Listening on actual speaker hardware remains unverified.
 
 ## P15 — Room reactions and targeted throws
 

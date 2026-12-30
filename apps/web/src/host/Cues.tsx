@@ -31,23 +31,33 @@ export function useCues(s: Live) {
   const [celebrate, set] = useState<number | null>(null);
   const ctx = useRef<AudioContext | null>(null);
   const previous = useRef(s.view);
-  useEffect(() => {
-    function enable() {
-      if (muted || document.hidden) return;
-      try {
-        const context = (ctx.current ??= new AudioContext());
-        if (context.state === "suspended") void context.resume().catch(() => {});
-      } catch {
-        /* Visual cues work independently. */
-      }
+  function enable() {
+    if (document.hidden) return;
+    try {
+      const context = (ctx.current ??= new AudioContext());
+      if (context.state === "suspended") void context.resume().catch(() => {});
+    } catch {
+      /* Visual cues work independently. */
     }
+  }
+  function stop() {
+    const current = ctx.current;
+    ctx.current = null;
+    if (current) void current.close().catch(() => {});
+  }
+  useEffect(() => {
+    if (muted) return;
+    function hide() {
+      if (document.hidden) stop();
+    }
+    document.addEventListener("visibilitychange", hide);
     document.addEventListener("pointerdown", enable);
     document.addEventListener("keydown", enable);
     return () => {
+      document.removeEventListener("visibilitychange", hide);
       document.removeEventListener("pointerdown", enable);
       document.removeEventListener("keydown", enable);
-      if (ctx.current) void ctx.current.close().catch(() => {});
-      ctx.current = null;
+      stop();
     };
   }, [muted]);
   useEffect(() => {
@@ -77,6 +87,8 @@ export function useCues(s: Live) {
       try {
         sessionStorage.setItem("storypointer:muted", String(!muted));
       } catch {}
+      if (muted) enable();
+      else stop();
       mute(!muted);
     },
     celebrating: celebrate === s.view.round && !!s.view.result,
