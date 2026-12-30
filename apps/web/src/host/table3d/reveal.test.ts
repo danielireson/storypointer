@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { celebration, followSize, revealPose } from "./reveal.ts";
+import { impression, celebration, followSize, revealPose } from "./reveal.ts";
 import { createDirector, type PublicFrame } from "./motion.ts";
 
 const voting: PublicFrame = { seats: [], round: 1, instance: "a", online: true, revealed: false };
@@ -68,4 +68,11 @@ it("gives only live agreement a single gesture after the turn", () => {
   expect(celebration(700, true).light).toBeGreaterThan(0.4);
   expect(celebration(1260, true)).toMatchObject(quiet);
   expect(celebration(Infinity, true)).toMatchObject(quiet);
+});
+
+it("clears the acceptance impression fully at rest or on a recovered result", () => {
+  expect(impression(0).opacity).toBe(0);
+  expect(impression(150)).toEqual({ opacity: 1, scale: 1, moving: true });
+  expect(impression(820)).toEqual({ opacity: 0, scale: 1, moving: false });
+  expect(impression(Infinity)).toEqual({ opacity: 0, scale: 1, moving: false });
 });

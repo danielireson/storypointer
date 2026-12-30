@@ -14,11 +14,11 @@ import {
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { contacts } from "./shadows.ts";
 import { Surface } from "./Surface.tsx";
-import { cardPrint, sheen } from "./materials.ts";
+import { cardPrint, sheen, imprint } from "./materials.ts";
 import { figures } from "./figures.ts";
 import { anchor, createDirector, deal, smooth, type PublicFrame } from "./motion.ts";
 import { projection } from "./projection.ts";
-import { revealPose, celebration } from "./reveal.ts";
+import { revealPose, celebration, impression } from "./reveal.ts";
 type Props = PublicFrame & {
   consensus: boolean;
   deadline: number | null;
@@ -66,6 +66,12 @@ function Ensemble({
     backs = useRef<InstancedMesh>(null);
   const { gl, size, camera, invalidate } = useThree();
   const view = useMemo(projection, []);
+  const stamp = useRef<Mesh<PlaneGeometry, MeshBasicMaterial>>(null);
+  const ink = useMemo(
+    () => (frame.accepted == null ? null : imprint(frame.accepted)),
+    [frame.accepted],
+  );
+  useEffect(() => () => ink?.dispose(), [ink]);
   useLayoutEffect(() => {
     view.bind(gl.domElement);
     gl.domElement
@@ -154,10 +160,16 @@ function Ensemble({
       }
       view.project(camera, seat, home, card, turn, pose.emphasis, size.width, size.height);
     }
+    const mark = impression(director.stampAge(now));
+    if (stamp.current) {
+      stamp.current.visible = mark.opacity > 0;
+      stamp.current.scale.setScalar(mark.scale);
+      stamp.current.material.opacity = mark.opacity * 0.75;
+    }
     paper.instanceMatrix.needsUpdate = print.instanceMatrix.needsUpdate = true;
     cast.finish();
     shadows.finish();
-    const moving = director.active(now) || pose.moving || agreement.moving || resize;
+    const moving = mark.moving || director.active(now) || pose.moving || agreement.moving || resize;
     // Use a single sample during a slow deal. Spend more pixels on the
     // final frame that stays visible for the whole discussion.
     if (slow) {
@@ -172,6 +184,12 @@ function Ensemble({
         <ringGeometry args={[0.975, 1, 128]} />
         <meshBasicMaterial transparent color="#fffbce" depthWrite={false} />
       </mesh>
+      {ink && (
+        <mesh ref={stamp} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.014, 0]} visible={false}>
+          <planeGeometry args={[1.45, 1.45]} />
+          <meshBasicMaterial transparent map={ink} depthWrite={false} />
+        </mesh>
+      )}
       <primitive object={cast.root} />
       <primitive object={shadows.root} />
       <instancedMesh
@@ -278,6 +296,7 @@ export default memo(
     a.round === b.round &&
     a.deadline === b.deadline &&
     a.consensus === b.consensus &&
+    a.accepted === b.accepted &&
     a.revealed === b.revealed &&
     a.high === b.high &&
     a.low === b.low &&

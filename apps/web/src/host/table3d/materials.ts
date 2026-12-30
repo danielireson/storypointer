@@ -142,3 +142,21 @@ export function sheen() {
     c.fillRect(0, 0, 128, 128);
   });
 }
+
+export function imprint(label: string) {
+  return texture(256, 256, (ctx) => {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold " + (label.length === 1 ? 170 : 132) + "px sans-serif";
+    // Offset the lit edge slightly to suggest a shallow press into the cloth.
+    for (const [index, tone] of ["#ecf8ed", "#275841"].entries()) {
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = ctx.fillStyle = tone;
+      const y = index === 0 ? 132 : 128;
+      ctx.beginPath();
+      ctx.arc(128, y, 114, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.fillText(label, 128, y + 8, 172);
+    }
+  });
+}

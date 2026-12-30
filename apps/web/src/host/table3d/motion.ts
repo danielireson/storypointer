@@ -100,6 +100,7 @@ export type PublicFrame = {
   instance: string;
   online: boolean;
   revealed: boolean;
+  accepted?: string | null;
 };
 type Movement = { from: number; at: number; direction: 1 | -1 | -1.6 };
 function sample(m: Movement, now: number) {
@@ -113,20 +114,29 @@ export function createDirector() {
   const arrivals = new Map<string, number>();
   let previous: PublicFrame | undefined;
   let flip = -Infinity;
+  let stamp = -Infinity;
   function update(next: PublicFrame, now: number, still: boolean) {
     const oldFrame = previous;
     previous = next;
     if (still || !oldFrame?.online || !next.online || oldFrame.instance !== next.instance) {
       arrivals.clear();
       moves.clear();
-      flip = -Infinity;
+      flip = stamp = -Infinity;
       return;
     }
     if (oldFrame.round !== next.round) {
       arrivals.clear();
       moves.clear();
-      flip = -Infinity;
+      flip = stamp = -Infinity;
     }
+    if (
+      oldFrame.round === next.round &&
+      oldFrame.revealed &&
+      next.revealed &&
+      next.accepted != null &&
+      oldFrame.accepted == null
+    )
+      stamp = Math.max(now, flip + 600);
     if (next.revealed) {
       arrivals.clear();
       // A last-moment pick keeps its current hand position, then catches
@@ -173,6 +183,7 @@ export function createDirector() {
       if (progress === 1) arrivals.delete(id);
       return progress;
     },
+    stampAge: (now: number) => now - stamp,
     flipAge: (now: number) => now - flip,
     active: (now: number) => moves.size > 0 || arrivals.size > 0 || now - flip < 420,
   };

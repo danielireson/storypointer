@@ -63,3 +63,11 @@ export function celebration(age: number, live: boolean) {
     moving: time < 810,
   };
 }
+
+export function impression(age: number) {
+  return {
+    opacity: smooth(age / 95) * (1 - smooth((age - 420) / 400)),
+    scale: 1 + 0.18 * (1 - smooth(age / 115)),
+    moving: age < 820,
+  };
+}

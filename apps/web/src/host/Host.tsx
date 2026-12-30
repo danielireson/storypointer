@@ -201,6 +201,7 @@ export default function Host({ s }: { s: Live }) {
                     online={s.online}
                     deadline={v.deadline}
                     consensus={v.result?.consensus ?? false}
+                    accepted={v.active.acceptedRound === v.round ? v.active.accepted : null}
                     sync={s.sync}
                     seats={seats}
                     high={v.result?.high ?? null}
