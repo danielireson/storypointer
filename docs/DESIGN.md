@@ -242,6 +242,12 @@ Use warm, direct sentence case. Use **Create table**, **Join table**, **Copy joi
 - **Room ended.** Reuse one recovery screen for closure, expiry and restart. Explain the reason when known, say that history is unavailable and offer **Create table** and **Join table**.
 - **Summary.** Keep copy and resume available before closure. Confirm closing and explain that the history will disappear.
 
+### Discussion after reveal
+
+- Place **Ask the table** near the decision controls. When fewer than three seats remain, explain the minimum. Keep the original result visible while collecting. Display a single response count, the threshold and the consequences of moving on. Never mark individual seats.
+- On phones put the question before reactions. Use two columns of touch controls, with the fifth choice spanning both columns. Pair the selected fill with a check, pressed state and text. Keep the last confirmed selection visible during a swap. Give spectators and late arrivals a waiting message.
+- Publish an accessible row of white cards with exact counts and one question per topic. Wrap on small screens. Keep categories in a consistent order, including minority responses. Animate cards in place once on reveal and use static cards with reduced motion. Never associate a reason with a seat.
+
 ## Visual acceptance
 
 Inspect the rendered host at 1920 × 1080, 1366 × 768 and 1280 × 720 with the drawer open and closed. Check the private hand at 320 × 568, 390 × 844 and in a desktop tab. Wrap or scroll long decks so every card remains reachable. Keep the selected card and voting status clear. Verify long names and issue titles, and test 0, 1, 2, 3, 4, 5, 10, 20 and 50 seats. Check tablet hosting and the spectator, waiting, offline and ended states.

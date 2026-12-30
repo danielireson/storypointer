@@ -1,3 +1,4 @@
+import { Discussion } from "../shared/Discussion.tsx";
 import { Reactions } from "./Reactions.tsx";
 import type { Live } from "../session/useRoom.ts";
 import { Brand, Progress, Results, Status } from "../shared/ui.tsx";
@@ -32,6 +33,7 @@ export default function Hand({ s }: { s: Live }) {
         {v.active.accepted && <span className="pill">Accepted · {v.active.accepted}</span>}
       </section>
       <Status s={s} />
+      <Discussion s={s} />
       {v.phase !== "summary" && (watching || v.result) && <Reactions key={v.round} s={s} />}
       {v.phase === "summary" ? (
         <p>Reviewing the summary on the shared table.</p>

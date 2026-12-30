@@ -125,6 +125,23 @@ export function useRoom() {
       if (socket.connected && (entry || command.type === "recover" || command.type === "resume")) {
         socket.disconnect().connect();
       }
+      // A complete room view may arrive even if the separate command receipt times out.
+      const latest = current.current;
+      if (
+        latest &&
+        (command.type === "discussion" || command.type === "reason") &&
+        latest.round === command.round
+      ) {
+        const d = latest.discussion;
+        if (
+          command.type === "reason"
+            ? d.state === "collecting" && d.choice === command.value
+            : (command.action === "publish" && d.state === "published") ||
+              (command.action === "open" && d.state === "collecting") ||
+              (command.action === "cancel" && d.state === "unavailable")
+        )
+          return;
+      }
       setError("No confirmation received. Check your connection and retry.");
     } finally {
       busy.current = false;

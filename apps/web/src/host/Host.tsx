@@ -1,3 +1,4 @@
+import { Discussion } from "../shared/Discussion.tsx";
 import { Throws } from "./Throws.tsx";
 import { Confetti, Timer, Mute, useCues } from "./Cues.tsx";
 import Queue, { navigate } from "./Queue.tsx";
@@ -256,6 +257,7 @@ export default function Host({ s }: { s: Live }) {
         </div>
         <footer className="stack">
           <Results s={s} />
+          {v.discussion.state !== "ready" && <Discussion s={s} />}
           <div className="panel row">
             {v.result ? (
               <button
@@ -277,6 +279,7 @@ export default function Host({ s }: { s: Live }) {
               </button>
             )}
             {!v.result && !v.canReveal && !v.deadline && <small>Waiting for a vote</small>}
+            {v.discussion.state === "ready" && <Discussion s={s} />}
             <Estimate key={v.round + v.phase} s={s} />
             <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "summary")}>
               Summary
