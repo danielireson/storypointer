@@ -8,6 +8,7 @@ export const displayName = z.string().trim().min(1).max(40);
 const id = z.uuid();
 const label = z.string().min(1).max(32);
 const role = z.enum(["host", "player", "spectator"]);
+export const entrySecret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const credentials = z.strictObject({
   code: roomCode,
   instance: id,
@@ -114,6 +115,7 @@ export const command = z.discriminatedUnion("type", [
     password: z.string().max(128).optional(),
   }),
   z.strictObject({ type: z.literal("resume"), credentials }),
+  z.strictObject({ type: z.literal("recover"), secret: entrySecret }),
   z.strictObject({ type: z.enum(["leave", "close", "keep"]) }),
   z.strictObject({ type: z.literal("switch"), spectator: z.boolean(), round: z.int() }),
   z.strictObject({ type: z.literal("remove"), seat: id }),

@@ -392,3 +392,42 @@ it("bounds transient reactions per actor and room, including retries and seat re
   time = 5600;
   expect((await b.send({ ...prop, target: null })).error).toBeUndefined();
 });
+
+it("accepts only a live, unclaimed entry secret and never replays it in views", async () => {
+  const original = client();
+  const entry = await new Promise<string>((resolve) => original.socket.once("entry", resolve));
+  const { credentials } = await original.send({ type: "create" });
+  expect(JSON.stringify(original.views)).not.toContain(entry);
+  original.socket.close();
+  time = 9000;
+  expect((await client().send({ type: "recover", secret: "A".repeat(43) })).error).toBe("ended");
+  const host = client();
+  expect((await host.send({ type: "recover", secret: entry })).credentials).toEqual(credentials);
+  expect(host.current.expires).toBe(1800000);
+  host.socket.emit("claimed");
+  await host.send({ type: "keep" });
+  expect((await client().send({ type: "recover", secret: entry })).error).toBe("ended");
+  const seat = client();
+  const claim = await new Promise<string>((resolve) => seat.socket.once("entry", resolve));
+  await seat.send({ type: "join", code: host.current.code, name: "First" });
+  await host.send({ type: "remove", seat: seat.current.self! });
+  expect((await client().send({ type: "recover", secret: claim })).error).toBe("ended");
+});
+
+it("reschedules an early wake until the authoritative deadline", async () => {
+  const { host, a } = await table();
+  await a.send({ type: "pick", round: 1, value: "5" });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    await host.send({ type: "reveal", round: 1 });
+    const revision = host.current.revision;
+    time = 2999;
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(host.current.revision).toBe(revision);
+    time = 3000;
+    await vi.advanceTimersByTimeAsync(1);
+  } finally {
+    vi.useRealTimers();
+  }
+  await vi.waitFor(() => expect(host.current.phase).toBe("revealed"));
+});

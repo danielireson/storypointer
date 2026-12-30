@@ -13,6 +13,7 @@ import {
 } from "@storypointer/game";
 
 type Member = {
+  entry?: string;
   nextReaction?: number;
   actor: string;
   token: string;
@@ -42,6 +43,13 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
     createHmac("sha256", secret).update(instance).update(password).digest();
   const rooms = new Map<string, Live>();
   const bindings = new Map<Socket, Binding>();
+  // A transport can disappear after the room mutation and before its first reply.
+  // Only the original client knows its server-issued entry secret.
+  const entries = new Map<string, Binding>();
+  function forget(m: Member) {
+    if (m.entry) entries.delete(m.entry);
+    m.entry = undefined;
+  }
   const limits = new Map<string, { until: number; count: number }>();
   function allow(key: string, max: number, time: number) {
     let bucket = limits.get(key);
@@ -57,6 +65,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       bindings.delete(s);
       s.emit("ended", reason);
     }
+    forget(m);
     m.sockets.clear();
     m.receipts.clear();
     l.members.delete(m.actor);
@@ -85,12 +94,15 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       r.deadline ?? Infinity,
       r.expires - (r.warning ? 0 : 300000),
     );
-    l.timer = setTimeout(
-      () => {
-        if (rooms.get(r.code) === l) tick(l, now());
-      },
-      Math.max(1, due - time),
-    ).unref();
+    // Node timers can wake before the wall-clock deadline. Keep the same
+    // deadline pending instead of leaving a countdown frozen at zero.
+    function wake() {
+      if (rooms.get(r.code) !== l) return;
+      const current = now();
+      if (current < due) l.timer = setTimeout(wake, Math.max(1, due - current)).unref();
+      else tick(l, current);
+    }
+    l.timer = setTimeout(wake, Math.max(1, due - now())).unref();
   }
   function tick(l: Live, time: number) {
     if (time >= l.state.expires) {
@@ -169,7 +181,13 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       if (m.receipts.size > 256) m.receipts.delete(m.receipts.keys().next().value!);
       return response;
     }
-    if (c.type !== "create" && c.type !== "join" && c.type !== "resume" && c.type !== "lookup")
+    if (
+      c.type !== "create" &&
+      c.type !== "join" &&
+      c.type !== "resume" &&
+      c.type !== "recover" &&
+      c.type !== "lookup"
+    )
       return { id, error: "denied" };
     const creating = c.type === "create";
     if (
@@ -180,6 +198,17 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       )
     )
       return { id, error: "limited" };
+    if (c.type === "recover") {
+      const entry = entries.get(c.secret);
+      if (!entry || !tick(entry.live, time)) return { id, error: "ended" };
+      const { live, member } = entry;
+      bind(socket, live, member.actor, member);
+      publish(live, time);
+      return {
+        id,
+        credentials: { code: live.state.code, instance: live.state.id, token: member.token },
+      };
+    }
     let live: Live;
     const actor = randomUUID();
     if (creating) {
@@ -203,6 +232,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       if (c.type === "resume") {
         const member = [...live.members.values()].find((m) => m.token === c.credentials.token);
         if (r.id !== c.credentials.instance || !member) return { id, error: "ended" };
+        forget(member);
         bind(socket, live, member.actor, member);
         publish(live, time);
         return { id };
@@ -224,11 +254,23 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       id,
       credentials: { code: live.state.code, instance: live.state.id, token: member.token },
     };
+    if (socket.data.entry) {
+      const secret: string = socket.data.entry;
+      delete socket.data.entry;
+      member.entry = secret;
+      entries.set(secret, { live, member });
+    }
     member.receipts.set("room:" + id, response);
     publish(live, time, true);
     return response;
   }
   io.on("connection", (socket) => {
+    socket.data.entry = randomBytes(32).toString("base64url");
+    socket.emit("entry", socket.data.entry);
+    socket.on("claimed", () => {
+      const binding = bindings.get(socket);
+      if (binding) forget(binding.member);
+    });
     socket.on("command", (data: unknown, ack: unknown) => {
       if (typeof ack === "function") ack(handle(socket, data));
     });

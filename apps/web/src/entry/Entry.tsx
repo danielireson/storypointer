@@ -66,9 +66,15 @@ export default function Entry({ s }: { s: Session }) {
   const config = { ...defaults, auto, wider, title, cards: parsed.data ?? [], utilities };
   const deck = info?.deck ?? [];
   useEffect(() => {
-    if (!s.online || !joining || !initialCode || s.restoring) return;
-    void s.send({ type: "lookup", code: initialCode }).then((r) => setInfo(r?.room));
-  }, [s.online]);
+    if (!s.online || !/^[A-Z0-9]{6}$/.test(code) || s.restoring) return;
+    let cancelled = false;
+    void s.send({ type: "lookup", code }).then((r) => {
+      if (!cancelled) setInfo(r?.room);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [s.online, code]);
   const disabled = !s.online || !!s.pending;
   return (
     <main className={joining ? styles.join : styles.entry}>
@@ -191,6 +197,7 @@ export default function Entry({ s }: { s: Session }) {
               placeholder="ABC234"
               value={code}
               onChange={(e) => {
+                s.clearError();
                 setInfo(undefined);
                 setPassword("");
                 setCode(e.target.value.trim().toUpperCase());

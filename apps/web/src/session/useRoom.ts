@@ -3,6 +3,7 @@ import { io } from "socket.io-client";
 import {
   reaction,
   type Reaction,
+  entrySecret,
   credentials,
   reply,
   snapshot,
@@ -50,6 +51,8 @@ export function useRoom() {
   const [ended, setEnded] = useState("");
   const [pending, setPending] = useState<Command | null>(null);
   const [effects] = useState(() => new Set<(event: Reaction) => void>());
+  const secret = useRef("");
+  const unconfirmed = useRef<{ secret: string; host: boolean } | null>(null);
   const busy = useRef(false);
   const sync = useRef(0);
   function finish(reason: string) {
@@ -60,6 +63,7 @@ export function useRoom() {
         if (JSON.parse(localStorage.getItem(k) ?? "null")?.token === t.token)
           localStorage.removeItem(k);
       } catch {}
+    unconfirmed.current = null;
     ticket.current = undefined;
     current.current = null;
     setView(null);
@@ -67,6 +71,8 @@ export function useRoom() {
   }
   async function send(command: Command): Promise<Reply | undefined> {
     if (busy.current || !socket.connected) return;
+    const entry = command.type === "create" || command.type === "join";
+    if (entry) unconfirmed.current = { secret: secret.current, host: command.type === "create" };
     busy.current = true;
     setPending(command);
     setError("");
@@ -85,13 +91,23 @@ export function useRoom() {
           .emitWithAck("command", { id, instance: current.current?.instance, command }),
       );
       if (response.error) {
+        if (entry) unconfirmed.current = null;
+        if (command.type === "recover" && response.error === "ended") {
+          unconfirmed.current = null;
+          current.current = null;
+          setView(null);
+          setError("Entry was interrupted. Try again.");
+          return response;
+        }
         if (command.type === "resume" && response.error === "ended") finish("ended");
         else setError(errors[response.error]);
         return response;
       }
       if (response.credentials) {
         const t = response.credentials;
-        const host = command.type === "create";
+        const host = unconfirmed.current?.host ?? command.type === "create";
+        unconfirmed.current = null;
+        socket.emit("claimed");
         ticket.current = t;
         history.replaceState(null, "", `/${host ? "host" : "join"}?room=${t.code}`);
         try {
@@ -102,6 +118,9 @@ export function useRoom() {
       }
       return response;
     } catch {
+      if (socket.connected && (entry || command.type === "recover" || command.type === "resume")) {
+        socket.disconnect().connect();
+      }
       setError("No confirmation received. Check your connection and retry.");
     } finally {
       busy.current = false;
@@ -109,11 +128,27 @@ export function useRoom() {
     }
   }
   useEffect(() => {
-    socket.on("connect", async () => {
-      if (ticket.current) await send({ type: "resume", credentials: ticket.current });
+    let retry: number | undefined;
+    socket.on("entry", async (raw) => {
+      secret.current = entrySecret.parse(raw);
+      const identity = ticket.current;
+      const interrupted = unconfirmed.current;
+      if (identity || interrupted) {
+        const response = await send(
+          identity
+            ? { type: "resume", credentials: identity }
+            : { type: "recover", secret: interrupted!.secret },
+        );
+        if (!socket.connected) return;
+        if (!response || response.error === "limited") {
+          retry = window.setTimeout(() => socket.disconnect().connect(), 10000);
+          return;
+        }
+      }
       setOnline(socket.connected);
     });
     socket.on("disconnect", () => {
+      clearTimeout(retry);
       setOnline(false);
     });
     socket.on("ended", finish);
@@ -141,12 +176,14 @@ export function useRoom() {
     });
     socket.connect();
     return () => {
+      clearTimeout(retry);
       socket.removeAllListeners();
       socket.disconnect();
     };
   }, [socket, effects]);
   return {
     effects,
+    clearError: () => setError(""),
     view,
     online,
     error,

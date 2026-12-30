@@ -130,7 +130,7 @@ Requires P1 and P2. Finish with real guests joining a shared table and restoring
 
 - [x] Set up `entry/`, `host/`, `controller/`, `session/` and `shared/`. Route explicitly to each experience. Keep host code out of the join entry graph.
 - [x] Implement one session layer per experience. Validate incoming snapshots, ignore superseded revisions, distinguish connection loss from rejection and clear pending state on room replacement.
-- [ ] Store opaque credentials by room and role in local storage. Handle stale entries and unavailable storage gracefully. No names, tickets, passwords or votes in persistent storage, history state or URLs.
+- [x] Store opaque credentials by room and role in local storage. Handle stale entries and unavailable storage gracefully. No names, tickets, passwords or votes in persistent storage, history state or URLs.
 - [x] Add local Bricolage Grotesque, Inter and IBM Plex Mono with licence records. Implement shared CSS tokens, focus states, fields, buttons, status messages and accessible dialogs.
 
 ### B · Create and join
@@ -191,12 +191,12 @@ Requires P5. Finish with reliable behaviour through disconnects, identity change
 
 ### C · Failure drills
 
-- [ ] Interrupt connections before acknowledgement, during countdown and after reveal. Restore the same seat and latest accepted state. Test a missed reveal without requiring the animation.
+- [x] Interrupt connections before acknowledgement, during countdown and after reveal. Restore the same seat and latest accepted state. Test a missed reveal without requiring the animation.
 - [ ] Restart a local server with active clients. Reuse a code in a deterministic fixture. Prove neither old credentials nor buffered commands can act in the new room.
 - [x] Run repeated join, leave, close and expire cycles. Check registry, listeners and scheduled work return to baseline. Inspect reconnect traffic and logs for private content.
 
 
-**P4–P6 checkpoint.** Verified local browser QR decoding, clipboard fallback, manual entry, name retry, payloads, refresh, role separation, failed swap, late join, host loss, countdown, re-vote and closure. Six production Playwright checks and a separate development failed-swap test passed. Inspected the paired 1366 × 768 host and 390 × 844 and 320 × 568 hands with synthetic data. Thirteen Vitest tests passed including idle expiry and the 64 KiB boundary. Verified repeated close and expiry cycles, registry cleanup, rejected payloads and silent request diagnostics in the socket harness. Interruption during acknowledgement is still pending.
+**P4–P6 checkpoint.** Verified local browser QR decoding, clipboard fallback, manual entry, name retry, payloads, refresh, role separation, failed swap, late join, host loss, countdown, re-vote and closure. Six production Playwright checks and a separate development failed-swap test passed. Inspected the paired 1366 × 768 host and 390 × 844 and 320 × 568 hands with synthetic data. Thirteen Vitest tests passed including idle expiry and the 64 KiB boundary. Verified repeated close and expiry cycles, registry cleanup, rejected payloads and silent request diagnostics in the socket harness. Follow-up checks dropped create, join and vote replies in Chrome. Recovery retained one room and one seat with the accepted pick. Storage denial and stale credential cleanup passed. Firefox exposed an occasional countdown stuck at zero. Added an early-wake regression and rescheduling. Cross-browser retest pending.
 
 ## P7 — Procedural 3D tabletop
 
