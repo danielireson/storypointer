@@ -27,6 +27,15 @@ E2E_DEV=1 pnpm test:e2e
 
 Use `pnpm format` to apply formatting. Playwright uses installed Google Chrome on macOS when available. Otherwise install Chromium with `pnpm exec playwright install chromium` on a supported system or set `PLAYWRIGHT_CHANNEL`. Set `E2E_URL` to test an already running local build.
 
+Build before either browser suite. Some tests start a separate loopback server with a controlled clock and load the built client even when testing Vite. The production suite uses port 32180. The development suite uses 5188 and 32181.
+
+### Troubleshooting
+
+- If a port is occupied, choose unused ports for both services, for example `PORT=3100 WEB_PORT=5190 pnpm dev`. Check `/api/health` on the web origin once both processes are ready. Expect `{"ok":true}`.
+- If the page loads but a room stays disconnected, check that the proxy allows WebSocket upgrades at `/socket.io/`. The application uses WebSocket transport exclusively.
+- Use a current browser. WebGL 2 enables the 3D host. If it is unavailable, the HTML table keeps the same room and controls. A blocked clipboard shows a selectable copy fallback. Allow local storage to recover the same identity on refresh.
+- A loopback address in a QR code points back to the scanning device. For a phone test, open the host using a reachable address on a trusted LAN and follow the [local test instructions](docs/DEPLOYMENT.md#smoke-test).
+
 ## Play locally
 
 Open http://127.0.0.1:5187/ and choose **Create table**. Share only the host window. Use **Copy join link** or open http://127.0.0.1:5187/join and enter the code. Use separate browser profiles for different players. A second tab in the host profile can be the facilitator’s private controller.

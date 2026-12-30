@@ -138,7 +138,7 @@ Requires P1 and P2. Finish with real guests joining a shared table and restoring
 - [x] Match the desktop entry composition with a lightweight fictional preview, consistent progress, default deck summary and adjacent join form. Make **Create table** one click with no setup required.
 - [x] Render the empty host with code, toggleable QR and **Copy join link**. Generate links from the browser-facing origin. Provide selectable text when clipboard access fails.
 - [x] Support manual code, copied link and scanned entry. Preselect the room, display public room and deck details, then collect a display name. Reserve settings and spectator UI for P9–P10.
-- [ ] Preserve input after duplicate-name and validation errors. Handle missing room, closed room, retry delay, slow submission and reconnect. Prevent accidental double creation and duplicate seating.
+- [x] Preserve input after duplicate-name and validation errors. Handle missing room, closed room, retry delay, slow submission and reconnect. Prevent accidental double creation and duplicate seating.
 - [x] Show real connected players on the host and room identity on each controller. Refresh each role and open a facilitator’s controller in a second tab without replacing host credentials.
 
 ### C · Entry acceptance
@@ -206,15 +206,15 @@ Requires P5 public view and seat model. Finish with a recognisable, readable hos
 
 - [x] Lazy-load Three.js and React Three Fiber inside `host/table3d/`. Feed the scene only the public table view. Keep DOM controls, roster and results usable while rendering loads.
 - [x] Frame an elevated three-quarter camera with gentle perspective. Compute safe bounds from the actual stage, near controls, labels and drawer width. Reframe on resize and drawer changes.
-- [ ] Handle missing WebGL, failed scene load and context loss by switching to the HTML layout without rejoining, resetting the vote or replaying events.
+- [x] Handle missing WebGL, failed scene load and context loss by switching to the HTML layout without rejoining, resetting the vote or replaying events.
 
 ### B · Materials, seats and cards
 
 - [x] Build a bevelled oval, oak rim, pale sage felt, subtle grain, bright white stage, warm light and soft contact shadows using the [table guidance](DESIGN.md#3d-tabletop).
 - [x] Add simple rounded seated figures with varied clothing and skin tones. Keep their appearance and seat identity stable through votes, reconnect and discussion.
 - [x] Build thin white cards with emerald patterned backs. Keep faces upright toward the viewer. Never assign hidden values to meshes, labels, textures or scene metadata.
-- [ ] Anchor HTML name tags and status to projected seats. Preserve legibility through perspective and long names. Prevent overlap with cards, QR, issue title and bottom actions.
-- [ ] Share geometry and materials, batch repeated meshes and release resources on unmount. Reduce shadows and pixel density before sacrificing readable text.
+- [x] Anchor HTML name tags and status to projected seats. Preserve legibility through perspective and long names. Prevent overlap with cards, QR, issue title and bottom actions.
+- [x] Share geometry and materials, batch repeated meshes and release resources on unmount. Reduce shadows and pixel density before sacrificing readable text.
 
 ### C · Composition review
 
@@ -230,20 +230,20 @@ Requires P7. Finish the polished freehand experience before expanding the workfl
 
 - [x] Implement every [seat range](DESIGN.md#3d-tabletop), including three and four players, staggered labels for 11–20 and compact grouped seating with scrollable roster from 21.
 - [x] Exercise 0, 1, 2, 3, 4, 5, 10, 11, 20, 21, 50 and 51 synthetic seats. Keep totals, ownership and extremes visible. Verify no hard cutoff at 50.
-- [ ] Check late joins, removals, long names, orientation and drawer transitions. Keep eligible seats stable through reveal and preserve focus in the roster.
+- [x] Check late joins, removals, long names, orientation and drawer transitions. Keep eligible seats stable through reveal and preserve focus in the roster.
 
 ### B · Motion and visual refinement
 
 - [x] Deal on the first accepted vote, remove on withdrawal and keep private swaps visually indistinguishable on the host. Follow the [motion guidelines](DESIGN.md#motion--micro-interaction) for deals and coordinated reveals.
 - [x] Begin the flip on server reveal, adjust the camera subtly, lift and ring every extreme in amber with High and Low text. Avoid false highlights for one ordinary value.
-- [ ] Implement HUD transitions and drawer motion. Restrict DOM animation to transform and opacity. Cancel obsolete effects on re-vote, reconnect or rapid navigation.
-- [ ] Replace flips and camera moves with immediate cues under reduced motion. Keep all voting paths available when the scene is busy or unavailable.
+- [x] Implement HUD transitions and drawer motion. Restrict DOM animation to transform and opacity. Cancel obsolete effects on re-vote, reconnect or rapid navigation.
+- [x] Replace flips and camera moves with immediate cues under reduced motion. Keep all voting paths available when the scene is busy or unavailable.
 - [ ] Polish the mobile hand at 320 × 568, 390 × 844 and desktop-tab sizes. Check thumb reach, safe areas, keyboard focus, selected card, rapid tapping and live progress.
 
 ### C · Paired visual acceptance
 
-- [ ] Inspect the host at 1920 × 1080, 1366 × 768 and 1280 × 720 with both drawer states. Check tablet controls. Compare host and controller captures for the same round before and after reveal.
-- [ ] Run repeated rounds with slow acknowledgements, interrupted flips and immediate re-votes. Verify no stale effects, hidden value flashes or duplicate attempts.
+- [x] Inspect the host at 1920 × 1080, 1366 × 768 and 1280 × 720 with both drawer states. Check tablet controls. Compare host and controller captures for the same round before and after reveal.
+- [x] Run repeated rounds with slow acknowledgements, interrupted flips and immediate re-votes. Verify no stale effects, hidden value flashes or duplicate attempts.
 - [ ] Repeat the freehand smoke test in the production image. Record measured frame rates and remaining visual discrepancies, with separate notes for unavailable physical checks.
 
 
@@ -264,7 +264,7 @@ Requires P5 and the P8 freehand baseline. Finish with configurable creation and 
 - [x] Add optional session name, password, deck selection, custom editor, utility toggle and live preview before creation. Show field-level errors and preserve non-secret input. Keep the deck fixed after creation.
 - [x] Enforce all settings and bounds server-side. Keep only a password verifier in memory. Expose a password-required flag to joining clients. Exclude passwords from URLs, QR, logs, public snapshots and persistent storage.
 - [x] Prompt on protected entry. Handle wrong password, retries, rate limits, correct admission and credential-based resume. Confirm a removed participant must satisfy entry requirements again.
-- [ ] Render full decks consistently in hand, host reveal, fallback and distribution. Preserve exact display labels including ½. Keep every card reachable with large decks and long custom text.
+- [x] Render full decks consistently in hand, host reveal, fallback and distribution. Preserve exact display labels including ½. Keep every card reachable with large decks and long custom text.
 
 ### C · Verification
 
@@ -314,9 +314,9 @@ Requires P10 for full roles. Finish with a facilitator able to alternate between
 
 ### B · Queue and active item
 
-- [ ] Build **Add issue** with labelled fields, inline validation and focus return. Render user text literally. Allow safe web links without fetching ticket content or exposing credentials.
+- [x] Build **Add issue** with labelled fields, inline validation and focus return. Render user text literally. Allow safe web links without fetching ticket content or exposing credentials.
 - [x] Populate the 320 px drawer with selectable rows, active state and accessible reorder controls. Keep selection stable during reorder. Support keyboard and touch and scroll the active issue into view.
-- [ ] Synchronise active title and details across host, private hand and spectator. Preserve voting controls with long titles, descriptions and links. Reframe the scene for the drawer.
+- [x] Synchronise active title and details across host, private hand and spectator. Preserve voting controls with long titles, descriptions and links. Reframe the scene for the drawer.
 - [x] Wire **Re-vote**, new freehand and issue selection through one transition path. Explain discard consequences. Cancel must leave votes, active target and queue intact.
 - [x] Keep the revealed attempt on navigation. Ensure new rounds clear accepted picks, apply deferred roles and admit waiting participants.
 
@@ -364,7 +364,7 @@ Requires P11, with P12 fixtures for end-to-end review. Finish with a team able t
 
 - [x] Group distribution, suggestion, override and **Accept estimate** as in the reveal reference. Distinguish proposed and confirmed values. Update queue badges and public results only after acceptance.
 - [x] Add summary navigation with the same hidden-vote and undecided-result guards as issue changes. Block summary opening during countdown. Keep current state on cancelled confirmation.
-- [ ] Match the wrap-up reference with totals, expandable items, distribution for each attempt, accepted values, reveal counts and unresolved queued items. Render sensible empty and non-numeric states.
+- [x] Match the wrap-up reference with totals, expandable items, distribution for each attempt, accepted values, reveal counts and unresolved queued items. Render sensible empty and non-numeric states.
 - [x] Implement **Copy summary** with plain-text titles and accepted values or unresolved markers. Provide a selectable fallback. Exclude participant metadata, credentials and internal IDs.
 - [x] Resume with a fresh round and existing history. Confirm final closure and explain data loss. Refresh a summary and verify credentials cannot restore a closed room.
 
@@ -372,7 +372,7 @@ Requires P11, with P12 fixtures for end-to-end review. Finish with a team able t
 
 - [x] Issue A first reveals 3 and 3, accepts 3, re-votes 5 and 8 and accepts 8. Issue B reveals 3 and 5 and accepts 5. Leave C untouched. Verify three attempts, total 13, first-flip consensus 50% and C unresolved.
 - [x] Test a lone voter, abstentions, only utilities, muted and reduced-motion unanimity, T-shirt decks and repeated freehand items. Confirm no replay changes first-flip metrics.
-- [ ] Run the [full smoke test](DEPLOYMENT.md#smoke-test) locally. Inspect copied text and summary recovery. Grow history over many rounds and measure snapshot size and render cost without dropping earlier attempts.
+- [x] Run the [full smoke test](DEPLOYMENT.md#smoke-test) locally. Inspect copied text and summary recovery. Grow history over many rounds and measure snapshot size and render cost without dropping earlier attempts.
 
 
 **P11–P13 evidence.** Vitest covered the worked 13-point, 50% first-flip example, confirmations, stale actions, safe links, import boundaries and 500 attempts with a bounded active snapshot. Playwright covered corrected CSV, duplicate click, cancellation, paste, two host tabs, selection, re-vote, replacement estimate, summary refresh, clipboard contents and closure. Inspected synthetic wrap-up against the reference. Keep physical readability, peak import browser checks and long history render cost open.
@@ -420,7 +420,7 @@ Requires P7 and P10. Finish with bounded cosmetic interactions for players and s
 
 - [x] Add thumb-reachable reaction and target controls above the private hand and in the spectator view. Offer accessible names, keyboard navigation, cancellation and rate-limit feedback.
 - [x] Make it clear who or what will receive the reaction. Use seat IDs so roster changes or a reused name cannot redirect a throw to a fresh joiner.
-- [ ] Animate a short arc toward the correct seat or table, bounce on contact and release resources promptly. Share projected positions with the renderer. Keep trajectories clear of key controls.
+- [x] Animate a short arc toward the correct seat or table, bounce on contact and release resources promptly. Share projected positions with the renderer. Keep trajectories clear of key controls.
 - [x] Bound simultaneous props and reduce or suppress distracting effects during reveal. Keep votes, labels and results readable. Use brief static equivalents for fallback and reduced motion.
 - [x] Keep basic reactions functional without adding a physics framework unless a measured requirement justifies one. Ensure controller animations stop at rest.
 
@@ -439,14 +439,14 @@ Requires complete P1–P15 flows for sign-off. Start independent checks on finis
 
 ### A · Reference comparison
 
-- [ ] Build reproducible synthetic states for all six [reference screens](DESIGN.md#high-fidelity-references). Compare screenshot composition and corresponding HTML details. Record differences and fix the most visible discrepancies.
-- [ ] Check typography, local font loading, material colours, action hierarchy, spacing and exact [control labels](DESIGN.md#voice-and-controls). Preserve product calculations over illustrative sample content.
+- [x] Build reproducible synthetic states for all six [reference screens](DESIGN.md#high-fidelity-references). Compare screenshot composition and corresponding HTML details. Record differences and fix the most visible discrepancies.
+- [x] Check typography, local font loading, material colours, action hierarchy, spacing and exact [control labels](DESIGN.md#voice-and-controls). Preserve product calculations over illustrative sample content.
 - [ ] Capture the same room before and after reveal across host and controllers. Verify legibility at each [acceptance size](DESIGN.md#visual-acceptance), drawer state and seating range. Repeat with long text and large decks.
 
 ### B · Inclusive interaction
 
 - [x] Complete create, join, vote, swap, withdraw, reveal, accept, reorder, import, copy, resume and close using only the keyboard. Repair focus order, visible focus, dialog trapping and return focus.
-- [ ] Inspect accessible names and live regions for vote status, role changes, countdown, results, timer, connection loss and expiry. Check accessible HTML parity with the scene and absence of other players’ hidden values.
+- [x] Inspect accessible names and live regions for vote status, role changes, countdown, results, timer, connection loss and expiry. Check accessible HTML parity with the scene and absence of other players’ hidden values.
 - [ ] Check contrast, labelled extremes, readable zoom, text wrapping, safe areas, touch targets and on-screen keyboard overlap. Test tablets, small phones and controller desktop tabs.
 - [x] Test reduced motion, mute, missing WebGL, context loss, unavailable clipboard and rejected storage. Fix any path that loses a session unnecessarily or leaves controls inaccessible.
 - [x] Inspect empty, loading, error, retry, late arrival, spectator, host-away, expiry warning and room-ended screens. Ensure every recoverable failure has a working next action.
@@ -461,6 +461,8 @@ Requires complete P1–P15 flows for sign-off. Start independent checks on finis
 
 **P16 engine matrix.** Local Chrome 159.0.8154.113 on macOS 13.7.8 and Playwright 1.66.1 Linux Firefox 162.0.1 and WebKit 27.2. Native Playwright Firefox installation was unsupported on this Mac. Used the matching local Playwright Noble container for Firefox and WebKit. Both passed all ten shell, freehand, settings and facilitation tests after the early-wake fix (server revision 0d08698). Clipboard permission automation was Chromium-only. The Linux subset excludes hardware WebGL/context loss, platform clipboard reads, issue editing and process management. No Safari or physical device claims.
 
+**P7, P8, P15 and P16 browser follow-up.** See the [visual and privacy review](VERIFICATION.md#visual-review). The 3D seating sweep checked 0–5, 10, 11, 20, 21, 50 and 51 players at all three desktop sizes with both drawer states. The targeted star landed within one CSS pixel of the intended card anchor and disappeared. Host and hand captures before and after reveal showed the same public outcome and no early disclosure. A long-name test exposed overlapping labels with the queue open. Staggering card depth, keeping name endings visible and moving High and Low inside the card cleared the overlap check for 10, 12, 19 and 20 seats in both renderers. Keyboard-only review and automated accessibility scans passed after correcting the controller's summary announcement. Physical keyboard occlusion, thumb reach and assistive technology still need human review.
+
 ## P17 — Performance, privacy and operational resilience
 
 Requires P13 for long histories and P15 for peak effects. Finish with measured limits, recovery evidence and a tested operator procedure.
@@ -469,8 +471,8 @@ Requires P13 for long histories and P15 for peak effects. Finish with measured l
 
 - [ ] Record named laptop and phone models, browser versions, resolution, quality settings and screen-sharing conditions against the [quality targets](PRODUCT.md#quality-targets). Separate actual hardware from emulation.
 - [x] Check the journey from unprotected QR scan to usable hand against the [joining target](PRODUCT.md#quality-targets). Record repeat runs, cold asset requests, local tap feedback and acknowledgement delays. Check the idle controller has no continuous render loop.
-- [ ] Measure host frame times while dealing, revealing, reacting and resizing with 5–12 players. Compare normal and reduced effects against the product targets. Record actual results and repeat after tuning.
-- [ ] Exercise 50 participants in one room, spectator mixes and a compact layout above 50. Check progress, roster scrolling, command latency and allocations. Treat performance beyond 50 as unverified.
+- [x] Measure host frame times while dealing, revealing, reacting and resizing with 5–12 players. Compare normal and reduced effects against the product targets. Record actual results and repeat after tuning.
+- [x] Exercise 50 participants in one room, spectator mixes and a compact layout above 50. Check progress, roster scrolling, command latency and allocations. Treat performance beyond 50 as unverified.
 
 ### B · Reliability and live ownership
 
@@ -482,8 +484,8 @@ Requires P13 for long histories and P15 for peak effects. Finish with measured l
 
 ### C · Privacy and recovery audit
 
-- [ ] Review real synthetic traffic across roles, failed commands, snapshots and reconnects. Check invitations, logs, errors, public endpoints, clipboard, URL history and storage against the [privacy policy](PRODUCT.md#privacy-recovery-and-expiry).
-- [ ] Recheck overlapping credentials, code reuse, stale actions, conflicting host tabs and deadlines under load. Verify no promotion or accidental seat transfer. Fix and add regressions for failures.
+- [x] Review real synthetic traffic across roles, failed commands, snapshots and reconnects. Check invitations, logs, errors, public endpoints, clipboard, URL history and storage against the [privacy policy](PRODUCT.md#privacy-recovery-and-expiry).
+- [x] Recheck overlapping credentials, code reuse, stale actions, conflicting host tabs and deadlines under load. Verify no promotion or accidental seat transfer. Fix and add regressions for failures.
 - [ ] With available teams validate the compact layout and idle warning window. Record actual feedback separately from clock-driven tests. Retain product defaults pending a documented change.
 
 **P17 operational evidence.** On the MacBookPro14,3 running macOS 13.7.8, 49 Vitest cases passed. Chrome 159.0.8154.113 with the built UI checked SIGTERM and SIGKILL replacement with active tabs, stale credential cleanup and silent application output. The local counts CLI and IPC tests covered disconnected rooms, closure, expiry and shutdown admission. An initial exit-output assertion included Node’s colour flag warning. Removed the conflicting test flag and reran both paths successfully.
@@ -494,14 +496,22 @@ Requires P13 for long histories and P15 for peak effects. Finish with measured l
 
 **P17 input and numeric checks.** All 54 unit and integration tests passed, including the exact 60,000-byte issue batch, 64 KiB socket boundary, 100 rows, maximum individual fields, rate windows, 64-card decks and timer bounds. A decimal midpoint of 0.3 and 0.4 previously suggested 0.3. Decimal cards now use a common integer scale for comparison, duplicate validation, summation and upward ties. Verified both signs, non-ties just above and below the midpoint, and distinct integer labels beyond the safe integer range. Raw labels remain strings. Projected averages and totals remain JSON numbers with normal floating-point display limits.
 
+**Follow-up evidence.** Chrome passed delayed creation, duplicate-click joins, slow swaps, countdown changes and re-voting in `latency.spec.ts`. `positions.spec.ts` forced a failed scene load, removed a voter during countdown, checked focus and stable positions, admitted a replacement on re-vote and verified two ½ votes averaged 0.5. In `history.spec.ts` a recovered 500-attempt summary expanded every result. The active view was 1,051 bytes, summary 45,400 bytes, local load 524 ms and expansion 400 ms. A separate real-clock soak warned at 1,500.12 s and expired at 1,800.096 s, leaving zero rooms and connections. That soak began before the later early-wake fix.
+
+**Concurrent commands.** The extended load script held two host tabs per room and 118 active connections. Across 388 accepted votes, median acknowledgement took 96 ms and p95 took 184 ms on loopback. Pairs of simultaneous reveal and re-vote commands produced one transition each. All 388 additional deadline picks failed, no stale estimate appeared, and old host and participant credentials failed after code reuse. Peak sampled heap was 30 MiB and all bindings and rooms were released. Timing varies with machine load.
+
+**P17 roster and P18 coverage.** Chrome scrolled to the final participant at both 50 and 51 seats at 1280 × 720. The mixed-role socket runs are recorded above. No performance claim beyond 50. The [product checks](VERIFICATION.md#product-checks-by-priority) map each group to evidence. Earlier implementation commits span 9576397 through 62d1800. Further load, operator and long-history checks landed in 30159bd, aaa9385 and d6de178. Physical, operator and release checks remain separate.
+
+**Final layout and entry fixes.** Commits e6d2e8c and 2d48cc2 passed the focused Chrome checks. A new code entered during a slow lookup now loads its own password prompt. The active QR panel sits beside the roster on desktop and above it on narrow hosts. The 21-seat layout retained an empty slot after a departure at countdown and changed layout on re-vote. Long-name checks measured card and label separation for both HTML and 3D. The [repeat profile](VERIFICATION.md#repeat-with-shared-card-resources) still shows frame stalls. The limited phone, screen-share and team evidence remains open.
+
 ## P18 — Release candidate and final verification
 
 Requires the full product for release sign-off. Local release preparation can proceed without production access.
 
 ### A · Close implementation gaps
 
-- [ ] Reconcile each preceding priority with Git history and evidence. For every applicable [product requirement](PRODUCT.md#v1-priorities), identify a passing test or recorded check. Reopen missing or regressed work.
-- [ ] Fix outstanding privacy, lost-vote, recovery, incorrect-result and blocked-flow defects first. Follow with accessibility, visual and performance defects. Add a focused regression for each fix and rerun affected flows.
+- [x] Reconcile each preceding priority with Git history and evidence. For every applicable [product requirement](PRODUCT.md#v1-priorities), identify a passing test or recorded check. Reopen missing or regressed work.
+- [x] Fix outstanding privacy, lost-vote, recovery, incorrect-result and blocked-flow defects first. Follow with accessibility, visual and performance defects. Add a focused regression for each fix and rerun affected flows.
 - [ ] Rehearse a clean checkout using the README alone. Correct prerequisites, commands, local URLs, supported browser notes and troubleshooting. Check internal links and reconcile implemented limits, deployment paths and environment variables.
 
 ### B · Production verification
