@@ -47,7 +47,7 @@ Use an elevated three-quarter view with gentle perspective. Frame the entire ova
 
 Keep seats stable through reveal and discussion. Anchor readable name labels to seats. Use emerald patterned backs and thin white cards with beveled edges. Deal inward from each seat and keep revealed values upright to viewers. Ring and lift tied extremes with visible High and Low labels.
 
-### Art direction for the next pass
+### Art direction
 
 Aim for a handcrafted miniature set that reads clearly even with sound off. Give seated figures distinctive silhouettes, sculpted hair, small hands, articulated arms and chairs. Use varied clothing and skin tones, matte painted surfaces, directional grain on the rim, fine felt texture and soft contact shadows under hands and cards. Limit tiny detail that shimmers under compression.
 
@@ -90,7 +90,13 @@ Use a full-viewport host stage. Start with 16px desktop margins and 4px or 8px s
 
 ## Motion & Micro-interaction
 
-The current scene deals over 240ms and flips over 420ms. Keep ordinary interface transitions near 120ms and animate DOM transforms and opacity. The next pass can extend the hand gesture around the deal. Use the existing countdown for anticipation. Start the coordinated flip only on the authoritative result. Keep the controls responsive throughout.
+Keep ordinary interface transitions near 120ms and animate DOM transforms and opacity. The 3D host follows the public round.
+
+- A vote starts a 620ms gesture. The wrist releases the card at 190ms. Withdrawal retraces its path and a private swap stays still.
+- During the server’s three-second countdown, the camera eases in and the figures lean forward. Backs lift over the last 250ms and wait for the public result.
+- On that result, all submitted cards turn over 420ms, crossing edge-on together at 210ms. Keep estimates attached to the stock and show the exact results and controls immediately. Land by 600ms and return the camera to rest by 1,020ms.
+- Lift and ring the reported extremes. On consensus, use one light pulse with nods or raised hands from 450ms to 1,260ms and confetti at the edges. Clear the overlay by 1,400ms.
+- On re-vote or a new item, remove old values immediately and retrieve neutral backs in under 400ms. A fresh vote can interrupt collection. Restored sessions open in the current state without replaying old motion.
 
 With reduced motion, replace travel, flips, confetti and camera moves with immediate static cues. Keep host deal, reveal, agreement and timer expiry sounds brief and optional. Place **Table sounds** in timer settings and preserve the preference across refreshes in that tab. Keep controllers silent and convey every event visually.
 
