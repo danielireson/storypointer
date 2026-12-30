@@ -121,3 +121,49 @@ test("long estimates fit their own rows in a compact roster", async ({ page, bas
     guests.forEach((socket) => socket.close());
   }
 });
+
+test("small touch controllers preserve bottom insets and zoom while voting", async ({
+  page: host,
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "The inset override uses Chrome DevTools.");
+  await blockScene(host);
+  await host.goto("/");
+  await button(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const hand = await browser.newPage({
+    viewport: { width: 320, height: 568 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 2,
+  });
+  try {
+    const cdp = await hand.context().newCDPSession(hand);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom: 34 } });
+    await hand.goto(host.url().replace("/host?", "/join?"));
+    const name = hand.getByLabel("Your name");
+    await name.tap();
+    await hand.setViewportSize({ width: 320, height: 272 });
+    await name.fill("Touch");
+    await name.scrollIntoViewIfNeeded();
+    await expect(name).toBeFocused();
+    await expect(name).toBeInViewport({ ratio: 1 });
+    await button(hand, "Join table").tap();
+    await hand.setViewportSize({ width: 320, height: 568 });
+    await button(hand, "Vote 3").tap();
+    await expect(button(hand, "Withdraw 3")).toBeVisible();
+    await expect(hand.locator("main")).toHaveCSS("padding-bottom", "34px");
+    await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
+    await expect.poll(() => hand.evaluate(() => visualViewport?.scale)).toBeCloseTo(2);
+    await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
+    await button(hand, "Vote 8").tap();
+    await expect(button(hand, "Withdraw 8")).toBeVisible();
+    await checkWidth(hand);
+    await button(host, "Reveal cards").click();
+    await expect(hand.getByText("8 × 1")).toBeVisible();
+    await checkWidth(hand);
+  } finally {
+    await hand.close();
+  }
+});
