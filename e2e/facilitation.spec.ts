@@ -70,10 +70,23 @@ test("spectator reactions work in reduced motion without changing the estimate",
   await expect(select.locator("option")).toHaveCount(3);
   await select.selectOption({ label: "Ada" });
   await host.bringToFront();
+  // Read both properties on insertion. The short-lived cue can disappear
+  // between two browser round trips on a busy host.
+  await host.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const effect = document.querySelector('[data-prop="heart"]');
+      if (!effect) return;
+      observer.disconnect();
+      document.documentElement.dataset.heart = JSON.stringify([
+        effect.textContent,
+        getComputedStyle(effect).animationName,
+      ]);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
   await watcher.getByRole("button", { name: "Send heart" }).press("Enter");
   const effect = host.locator('[data-prop="heart"]');
-  await expect(effect).toHaveText("Ada");
-  await expect(effect).toHaveCSS("animation-name", "none");
+  await expect(host.locator("html")).toHaveAttribute("data-heart", JSON.stringify(["Ada", "none"]));
   await expect(effect).toHaveCount(0);
   await host.getByRole("button", { name: "Reveal cards" }).click();
   await expect(watcher.getByRole("button", { name: "Send star" })).toBeDisabled();
