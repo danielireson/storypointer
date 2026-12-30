@@ -265,3 +265,72 @@ it("never includes raw user data in transport errors or diagnostics", async () =
   }
   expect(Object.keys(server.registry.counts()).sort()).toEqual(["connections", "rooms"]);
 });
+it("defers auto reveal without a host and applies pending roles on re-vote", async () => {
+  const host = client(),
+    a = client(),
+    b = client(),
+    observer = client();
+  const { credentials } = await host.send({
+    type: "create",
+    settings: { title: "", cards: ["1", "2"], utilities: true, wider: true, auto: true },
+  });
+  const code = credentials!.code;
+  await a.send({ type: "join", code, name: "A" });
+  await b.send({ type: "join", code, name: "B" });
+  await observer.send({ type: "join", code, name: "Observer", spectator: true });
+  expect(observer.current.seats).toHaveLength(2);
+  for (const cmd of [
+    { type: "pick", round: 1, value: "1" },
+    { type: "reveal", round: 1 },
+    { type: "revote", round: 1 },
+    { type: "remove", seat: a.current.self },
+    { type: "close" },
+  ] as const) {
+    expect((await observer.send(cmd)).error).toBe("denied");
+  }
+  await a.send({ type: "pick", round: 1, value: "1" });
+  expect(a.current.canReveal).toBe(true);
+  expect(a.current.phase).toBe("voting");
+  host.socket.close();
+  await expect.poll(() => a.current.hostPresent).toBe(false);
+  await b.send({ type: "pick", round: 1, value: "2" });
+  expect((await a.send({ type: "reveal", round: 1 })).error).toBe("denied");
+  expect(a.current.phase).toBe("voting");
+  const returned = client();
+  await returned.send({ type: "resume", credentials: credentials! });
+  expect(returned.current.phase).toBe("countdown");
+  await b.send({ type: "switch", round: 1, spectator: true });
+  await observer.send({ type: "switch", round: 1, spectator: false });
+  expect(observer.current.role).toBe("spectator");
+  expect(observer.current.nextRole).toBe("player");
+  expect(observer.views.every((v) => v.pick === null && v.result === null)).toBe(true);
+  time = 3000;
+  await returned.send({ type: "keep" });
+  expect(returned.current.result?.votes).toHaveLength(2);
+  await returned.send({ type: "revote", round: 1 });
+  await expect.poll(() => observer.current.role).toBe("player");
+  expect(b.current.role).toBe("spectator");
+  expect(b.current.pick).toBeNull();
+  expect(observer.current.canVote).toBe(true);
+});
+it("permits manual reveal while auto is on, and switching away withdraws a vote", async () => {
+  const h = client(),
+    p = client(),
+    q = client();
+  const { credentials } = await h.send({
+    type: "create",
+    settings: { title: "", cards: ["3"], utilities: false, auto: true, wider: true },
+  });
+  const code = credentials!.code;
+  await p.send({ type: "join", code, name: "P" });
+  await q.send({ type: "join", code, name: "Q" });
+  await q.send({ type: "pick", round: 1, value: "3" });
+  await q.send({ type: "switch", round: 1, spectator: true });
+  expect(q.current.pick).toBeNull();
+  expect(q.current.phase).toBe("voting");
+  await q.send({ type: "switch", round: 1, spectator: false });
+  await p.send({ type: "pick", round: 1, value: "3" });
+  expect((await p.send({ type: "reveal", round: 1 })).error).toBeUndefined();
+  expect(p.current.phase).toBe("countdown");
+  expect((await p.send({ type: "close" })).error).toBe("denied");
+});

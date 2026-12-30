@@ -39,3 +39,40 @@ test("protected custom table validates before entry and resumes without password
   await expect(hand.getByText("Average")).toHaveCount(0);
   await hand.close();
 });
+test("two voters, spectator and host see role changes on a new round", async ({
+  page: host,
+  browser,
+}) => {
+  await host.goto("/");
+  await host.getByLabel("Automatically reveal").check();
+  await host.getByLabel("Allow players").check();
+  await host.getByRole("button", { name: "Create table" }).click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const link = host.url().replace("/host?", "/join?");
+  const [a, b, c] = await Promise.all(
+    ["A", "B", "C"].map(async (name) => {
+      const page = await browser.newPage();
+      await page.goto(link);
+      await page.getByLabel("Your name").fill(name);
+      if (name === "C") await page.getByRole("button", { name: "Spectator", exact: true }).click();
+      await page.getByRole("button", { name: "Join table" }).click();
+      return page;
+    }),
+  );
+  await expect(c!.getByText("Spectating")).toBeVisible();
+  await expect(c!.getByRole("button", { name: "Vote 3", exact: true })).toHaveCount(0);
+  await expect(b!.getByRole("button", { name: "Vote 3", exact: true })).toBeEnabled();
+  await a!.getByRole("button", { name: "Vote 3", exact: true }).click();
+  await expect(a!.getByRole("button", { name: "Reveal cards" })).toBeEnabled();
+  await expect(c!.getByRole("button", { name: "Reveal cards" })).toHaveCount(0);
+  await c!.reload();
+  await expect(c!.getByText("Spectating")).toBeVisible();
+  await b!.getByRole("button", { name: "Vote 8", exact: true }).click();
+  await c!.getByRole("button", { name: "Play at table" }).click();
+  await expect(c!.getByText(/player next round/)).toBeVisible();
+  await expect(c!.getByText("5.5")).toBeVisible();
+  await host.getByRole("button", { name: "Re-vote" }).click();
+  await expect(c!.getByRole("button", { name: "Vote 5", exact: true })).toBeEnabled();
+  await expect(host.getByText("0 / 3 voted")).toBeVisible();
+  await Promise.all([a!, b!, c!].map((p) => p.close()));
+});

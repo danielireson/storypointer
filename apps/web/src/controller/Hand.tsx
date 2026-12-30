@@ -3,13 +3,14 @@ import { Brand, Progress, Results, Status } from "../shared/ui.tsx";
 import css from "./hand.module.css";
 export default function Hand({ s }: { s: Live }) {
   const v = s.view;
-  const self = v.seats.find((p) => p.id === v.self);
+  const watching = v.role === "spectator";
+  const self = [...v.seats, ...v.spectators].find((p) => p.id === v.self);
   return (
     <main className={"stack " + css.hand}>
       <header className="row">
         <Brand sub={v.code} />
         <b>{self?.name}</b>
-        <span className="pill">Player</span>
+        <span className="pill">{watching ? "Spectator" : "Player"}</span>
       </header>
       <section className="panel stack">
         <Progress s={s} />
@@ -30,23 +31,34 @@ export default function Hand({ s }: { s: Live }) {
         </>
       ) : (
         <>
-          <section className={css.pick}>
-            <b>Your secret pick</b>
-            {v.pick !== null ? (
-              <strong data-long={v.pick.length > 3}>{v.pick}</strong>
-            ) : (
-              <h2>{v.canVote ? "Pick a card" : "You can vote next round"}</h2>
-            )}
-            <span role="status">
-              {s.pending?.type === "pick"
-                ? "Sending " + s.pending.value + "…"
-                : s.pending?.type === "withdraw"
-                  ? "Withdrawing…"
-                  : v.pick
-                    ? "Locked in · Tap another to swap"
-                    : "Only you can see your pick"}
-            </span>
-          </section>
+          {watching ? (
+            <section className={css.pick}>
+              <h2>Spectating</h2>
+              {v.seats.map((p) => (
+                <p key={p.id}>
+                  {p.name} · {p.voted ? "Voted" : "Waiting"}
+                </p>
+              ))}
+            </section>
+          ) : (
+            <section className={css.pick}>
+              <b>Your secret pick</b>
+              {v.pick !== null ? (
+                <strong data-long={v.pick.length > 3}>{v.pick}</strong>
+              ) : (
+                <h2>{v.canVote ? "Pick a card" : "You can vote next round"}</h2>
+              )}
+              <span role="status">
+                {s.pending?.type === "pick"
+                  ? "Sending " + s.pending.value + "…"
+                  : s.pending?.type === "withdraw"
+                    ? "Withdrawing…"
+                    : v.pick
+                      ? "Locked in · Tap another to swap"
+                      : "Only you can see your pick"}
+              </span>
+            </section>
+          )}
           {v.canVote && (
             <section className={css.deck} aria-label="Your cards">
               {v.deck.map((value) => {
@@ -74,6 +86,24 @@ export default function Hand({ s }: { s: Live }) {
           )}
         </>
       )}
+      {v.canReveal && (
+        <button
+          className="primary"
+          disabled={!s.online || !!s.pending}
+          onClick={() => s.send({ type: "reveal", round: v.round })}
+        >
+          Reveal cards
+        </button>
+      )}
+      {v.nextRole && <small role="status">You’ll be a {v.nextRole} next round.</small>}
+      <button
+        disabled={!s.online || !!s.pending}
+        onClick={() =>
+          s.send({ type: "switch", spectator: v.nextRole ? watching : !watching, round: v.round })
+        }
+      >
+        {v.nextRole ? "Cancel role change" : watching ? "Play at table" : "Switch to spectator"}
+      </button>
       <button
         disabled={!s.online}
         onClick={() =>

@@ -56,11 +56,14 @@ export default function Entry({ s }: { s: Session }) {
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState("Fibonacci");
   const [custom, setCustom] = useState("");
+  const [auto, setAuto] = useState(false);
+  const [wider, setWider] = useState(false);
+  const [spectator, setSpectator] = useState(false);
   const [utilities, setUtilities] = useState(true);
   const parsed = ordinaryCards.safeParse(
     kind === "Custom" ? custom.split(",") : presets[kind as keyof typeof presets],
   );
-  const config = { ...defaults, title, cards: parsed.data ?? [], utilities };
+  const config = { ...defaults, auto, wider, title, cards: parsed.data ?? [], utilities };
   const deck = info?.deck ?? [];
   useEffect(() => {
     if (!s.online || !joining || !initialCode || s.restoring) return;
@@ -149,6 +152,14 @@ export default function Entry({ s }: { s: Session }) {
                 onChange={(e) => setLock(e.target.value)}
               />
             </label>
+            <label className="check">
+              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />{" "}
+              Automatically reveal when everyone votes
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={wider} onChange={(e) => setWider(e.target.checked)} />{" "}
+              Allow players to reveal
+            </label>
             <button
               className="primary"
               disabled={disabled || !parsed.success}
@@ -162,7 +173,7 @@ export default function Entry({ s }: { s: Session }) {
           className="panel stack"
           onSubmit={(e) => {
             e.preventDefault();
-            void s.send({ type: "join", code, name, password });
+            void s.send({ type: "join", code, name, password, spectator });
           }}
         >
           <h2>
@@ -210,6 +221,18 @@ export default function Entry({ s }: { s: Session }) {
               />
             </label>
           )}
+          <div className="row" role="group" aria-label="Role">
+            {["Player", "Spectator"].map((r, i) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={spectator === !!i}
+                onClick={() => setSpectator(!!i)}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
           {s.error && <p role="alert">{s.error}</p>}
           <button className={joining ? "primary" : ""} disabled={disabled}>
             Join table <ArrowRight />

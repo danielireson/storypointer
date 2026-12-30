@@ -1,7 +1,16 @@
 import { createHmac, timingSafeEqual, randomBytes, randomInt, randomUUID } from "node:crypto";
 import type { Server, Socket } from "socket.io";
 import { request, type Reply } from "@storypointer/contracts";
-import { act, advance, depart, idle, project, start, type Room } from "@storypointer/game";
+import {
+  act,
+  reconsider,
+  advance,
+  depart,
+  idle,
+  project,
+  start,
+  type Room,
+} from "@storypointer/game";
 
 type Member = { actor: string; token: string; sockets: Set<Socket>; receipts: Map<string, Reply> };
 type Live = {
@@ -56,6 +65,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       r.expires = time + idle;
       r.warning = false;
     }
+    reconsider(r, time);
     r.revision++;
     for (const m of l.members.values()) {
       const view = project(r, m.actor, time);
@@ -169,7 +179,13 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
         return { id, error: "password" };
       if ([...r.seats.values()].some((s) => s.name.toLowerCase() === c.name.toLowerCase()))
         return { id, error: "taken" };
-      r.seats.set(actor, { id: actor, name: c.name, online: true, pick: null });
+      r.seats.set(actor, {
+        id: actor,
+        name: c.name,
+        spectator: c.spectator,
+        online: true,
+        pick: null,
+      });
     }
     const member = bind(socket, live, actor);
     const response = {

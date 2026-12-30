@@ -2,7 +2,14 @@ import { defaults, resolveDeck, numericValue, type Settings } from "@storypointe
 import type { Command, Failure, Result, View } from "@storypointer/contracts";
 export const fibonacci = resolveDeck(defaults);
 export const idle = 30 * 60_000;
-export type Seat = { id: string; name: string; online: boolean; pick: string | null };
+export type Seat = {
+  spectator?: boolean;
+  pending?: boolean;
+  id: string;
+  name: string;
+  online: boolean;
+  pick: string | null;
+};
 export function start(
   id: string,
   code: string,
@@ -71,6 +78,7 @@ export function calculate(deck: string[], votes: Result["votes"], round: number)
   };
 }
 function eligible(room: Room, s: Seat) {
+  if (s.spectator) return false;
   return room.deadline !== null ? room.roster.has(s.id) : s.online || s.pick !== null;
 }
 function revealable(room: Room) {
@@ -80,6 +88,15 @@ function revealable(room: Room) {
     room.deadline === null &&
     [...room.seats.values()].some((s) => s.pick !== null)
   );
+}
+function authorisedReveal(r: Room, actor: string) {
+  const seat = r.seats.get(actor);
+  return revealable(r) && (actor === r.host || (r.wider && !!seat?.online && !seat.spectator));
+}
+export function reconsider(room: Room, time: number) {
+  if (!room.auto || !revealable(room)) return;
+  if ([...room.seats.values()].every((s) => !eligible(room, s) || s.pick !== null))
+    act(room, room.host, { type: "reveal", round: room.round }, time);
 }
 export function advance(room: Room, now: number) {
   let changed = false;
@@ -109,10 +126,20 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
   if ("round" in c && room.round !== c.round) return "stale";
   const seat = room.seats.get(actor);
   switch (c.type) {
+    case "switch":
+      if (!seat?.online) return "denied";
+      if (room.deadline !== null || room.result)
+        seat.pending = c.spectator === !!seat.spectator ? undefined : c.spectator;
+      else {
+        seat.spectator = c.spectator;
+        seat.pending = undefined;
+        if (c.spectator) seat.pick = null;
+      }
+      return;
     case "keep":
       return;
     case "reveal":
-      if (actor !== room.host || !revealable(room)) return "denied";
+      if (!authorisedReveal(room, actor)) return "denied";
       room.roster = new Set(
         [...room.seats.values()].filter((s) => eligible(room, s)).map((s) => s.id),
       );
@@ -120,7 +147,11 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
       return;
     case "revote":
       if (actor !== room.host || !room.result) return "denied";
-      for (const s of room.seats.values()) s.pick = null;
+      for (const s of room.seats.values()) {
+        s.pick = null;
+        s.spectator = s.pending ?? s.spectator;
+        s.pending = undefined;
+      }
       room.result = null;
       room.roster.clear();
       room.round++;
@@ -157,17 +188,25 @@ export function project(r: Room, actor: string, serverTime: number): View {
     deadline: r.deadline,
     phase: r.result ? "revealed" : r.deadline !== null ? "countdown" : "voting",
     self: actor,
-    role: r.host === actor ? "host" : "player",
+    role: r.host === actor ? "host" : self?.spectator ? "spectator" : "player",
+    nextRole: self?.pending === undefined ? null : self.pending ? "spectator" : "player",
+    spectators: [...r.seats.values()]
+      .filter((s) => s.spectator)
+      .map(({ id, name, online }) => ({ id, name, online })),
+    auto: r.auto,
+    wider: r.wider,
     pick: r.result ? null : (self?.pick ?? null),
     canVote: !!self?.online && !r.result && eligible(r, self),
-    canReveal: r.host === actor && revealable(r),
-    seats: [...r.seats.values()].map((s) => ({
-      id: s.id,
-      name: s.name,
-      online: s.online,
-      voted: s.pick !== null,
-      eligible: eligible(r, s),
-    })),
+    canReveal: authorisedReveal(r, actor),
+    seats: [...r.seats.values()]
+      .filter((s) => !s.spectator)
+      .map((s) => ({
+        id: s.id,
+        name: s.name,
+        online: s.online,
+        voted: s.pick !== null,
+        eligible: eligible(r, s),
+      })),
     result: r.result,
   };
 }

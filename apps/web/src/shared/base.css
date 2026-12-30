@@ -225,3 +225,8 @@ select {
   margin: 0;
   accent-color: var(--green);
 }
+button[aria-pressed="true"] {
+  background: var(--felt);
+  color: var(--pine);
+  border-color: var(--green);
+}

@@ -278,16 +278,16 @@ Requires P6 and P9. Finish with a tested permission matrix for every phase and c
 
 ### A · Role lifecycle
 
-- [ ] Support direct spectator entry and role changes. Exclude spectators from seats, eligibility, calculations, private picks and reveal permissions. Give them public progress, results and keep-open access.
-- [ ] During voting withdraw a switching player’s pick and recalculate eligibility immediately. During countdown record pending roles without changing the frozen roster.
+- [x] Support direct spectator entry and role changes. Exclude spectators from seats, eligibility, calculations, private picks and reveal permissions. Give them public progress, results and keep-open access.
+- [x] During voting withdraw a switching player’s pick and recalculate eligibility immediately. During countdown record pending roles without changing the frozen roster.
 - [ ] Apply deferred roles at the next round including re-vote. Preserve previously revealed results and reconnect pending state. Check a cancelled countdown admits waiting players while deferred roles remain pending.
 
 ### B · Reveal policy and UI
 
-- [ ] Expose independent auto-reveal and wider manual reveal options at creation. Default to facilitator-only manual reveal. Enforce the [precedence rules](PRODUCT.md#reveal-precedence) on the server.
-- [ ] Re-evaluate after votes, swaps, withdrawal, joins, leave, removal, role changes, disconnect, reconnect and host return. Require a vote. Include disconnected voters with picks and exclude offline non-voters.
-- [ ] Permit manual reveal with missing votes even in auto mode. Wider permission grants only reveal to connected players. While hostless reject new manual reveals and defer auto-reveal. Continue any existing countdown.
-- [ ] Add player and spectator entry choices, role badge, switch action and pending-role explanation. Render a spectator view with no hand. Expose controller reveal only when authorised.
+- [x] Expose independent auto-reveal and wider manual reveal options at creation. Default to facilitator-only manual reveal. Enforce the [precedence rules](PRODUCT.md#reveal-precedence) on the server.
+- [x] Re-evaluate after votes, swaps, withdrawal, joins, leave, removal, role changes, disconnect, reconnect and host return. Require a vote. Include disconnected voters with picks and exclude offline non-voters.
+- [x] Permit manual reveal with missing votes even in auto mode. Wider permission grants only reveal to connected players. While hostless reject new manual reveals and defer auto-reveal. Continue any existing countdown.
+- [x] Add player and spectator entry choices, role badge, switch action and pending-role explanation. Render a spectator view with no hand. Expose controller reveal only when authorised.
 - [ ] Extend activity tracking for role changes. Keep expiry warning, countdown and public result consistent across host, player and spectator.
 
 ### C · Race and privacy checks
@@ -295,6 +295,9 @@ Requires P6 and P9. Finish with a tested permission matrix for every phase and c
 - [ ] Table-test each actor against vote, reveal, removal, room settings, re-vote and close. Send disallowed commands directly through the integration harness to check server enforcement.
 - [ ] Race the last vote, manual reveal and disconnect. Verify one countdown and attempt. Remove the only vote during countdown and confirm cancellation. Test host return with all remaining players ready.
 - [ ] Run one host, two players and a spectator in isolated contexts. Verify role switching during voting and countdown, spectator reconnect privacy and re-vote eligibility.
+
+
+**P10 evidence.** Socket tests cover spectator denials, automatic and manual reveal, host return and applying a pending role during re-vote. Chrome verified one host, two players and a spectator, including spectator refresh, automatic reveal and the next roster. Extended race and expiry cases remain open.
 
 ## P11 — Issue queue and round navigation
 
