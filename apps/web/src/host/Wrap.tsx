@@ -16,7 +16,7 @@ export function Estimate({ s }: { s: Live }) {
         <select aria-label="Final estimate" value={choice} onChange={(e) => set(e.target.value)}>
           <option value="">Select</option>
           {v.deck
-            .filter((v) => v !== "?" && v !== "☕")
+            .filter((v) => v !== "?")
             .map((value) => (
               <option key={value}>{value}</option>
             ))}

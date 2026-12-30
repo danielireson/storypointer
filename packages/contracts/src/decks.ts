@@ -18,17 +18,20 @@ export function decimalNumber(units: bigint) {
   return Number(String(units) + "e-" + labelLimit);
 }
 export const ordinaryCards = z
-  .array(z.string().trim().min(1).max(labelLimit))
-  .min(1)
-  .max(64)
+  .array(
+    z.string().trim().min(1, "Enter missing values").max(labelLimit, "Use 32 characters or fewer"),
+  )
+  .min(1, "Enter a value")
+  .max(64, "Use up to 64 values")
   .superRefine((labels, ctx) => {
     const seen = new Set<bigint | string>();
     for (const label of labels) {
       const key = decimalUnits(label) ?? label;
-      if (label === "?" || label === "☕" || label.includes(",") || seen.has(key)) {
+      const reserved = label === "?" || label.includes("☕") || label.includes(",");
+      if (reserved || seen.has(key)) {
         ctx.addIssue({
           code: "custom",
-          message: "Use distinct labels. Reserve ? and ☕ for utility cards.",
+          message: reserved ? "Remove reserved symbols" : "Use unique values",
         });
         return;
       }
@@ -51,5 +54,5 @@ export const defaults: Settings = {
   wider: false,
 };
 export function resolveDeck(config: Settings) {
-  return config.utilities ? [...config.cards, "?", "☕"] : [...config.cards];
+  return config.utilities ? [...config.cards, "?"] : [...config.cards];
 }

@@ -49,7 +49,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await button(hand, "Join table").click();
   await expect(hand.getByRole("heading", { name: title })).toBeVisible();
   await expect(hand.getByRole("region", { name: "Your cards" }).getByRole("button")).toHaveCount(
-    66,
+    65,
   );
   await checkWidth(hand);
   const label = deck.at(-1)!;

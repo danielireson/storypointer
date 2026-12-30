@@ -55,9 +55,7 @@ export function summarise(h: History, deck: string[]): Summary {
     .map((item) => ({ ...item, attempts: grouped.get(item.id) ?? [] }));
   const revealed = items.filter((i) => i.attempts.length > 0);
   const estimates = items.flatMap((i) => (i.accepted === null ? [] : [decimalUnits(i.accepted)!]));
-  const numeric = deck.every(
-    (label) => label === "?" || label === "☕" || decimalUnits(label) !== null,
-  );
+  const numeric = deck.every((label) => label === "?" || decimalUnits(label) !== null);
   const total =
     numeric && estimates.length ? decimalNumber(estimates.reduce((a, b) => a + b, 0n)) : null;
   const consensus = revealed.length

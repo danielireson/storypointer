@@ -15,7 +15,7 @@ it("counts utilities and abstentions separately from ordinary values", () => {
     low: "3",
     high: "8",
   });
-  expect(result("?", "☕")).toMatchObject({
+  expect(result("?", "?")).toMatchObject({
     agreement: null,
     mean: null,
     low: null,

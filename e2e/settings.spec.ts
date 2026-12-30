@@ -11,7 +11,7 @@ test("protected custom table validates before entry and resumes without password
   await input.fill("½, 0.5");
   await expect(host.getByRole("button", { name: "Create table" })).toBeDisabled();
   await input.fill("L, M, S");
-  await host.getByLabel("Include ?").uncheck();
+  await host.getByLabel("Allow unsure votes").uncheck();
   await host.getByLabel("Set password").fill("test-only");
   await host.getByRole("button", { name: "Create table" }).click();
   await expect(host).toHaveURL(/host\?room=/);

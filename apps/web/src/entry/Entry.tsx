@@ -174,7 +174,7 @@ export default function Entry({ s }: { s: Session }) {
                 checked={utilities}
                 onChange={(e) => setUtilities(e.target.checked)}
               />{" "}
-              Include ? and ☕ cards
+              Allow unsure votes (?)
             </label>
             <label>
               Set password (optional)

@@ -52,7 +52,7 @@ export function start(
   };
 }
 export type Room = ReturnType<typeof start>;
-const ordinary = (label: string) => label !== "?" && label !== "☕";
+const ordinary = (label: string) => label !== "?";
 
 export function calculate(deck: string[], votes: Result["votes"], round: number): Result {
   const submitted = votes.flatMap((v) => (v.value === null ? [] : [v.value]));

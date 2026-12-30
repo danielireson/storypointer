@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { compare } from "./compare.ts";
-const deck = ["S", "M", "L", "?", "☕"];
+const deck = ["S", "M", "L", "?"];
 const first = {
   round: 2,
   abstentions: 0,
@@ -33,8 +33,8 @@ it("only compares the latest two attempts using deck order and a common scale", 
   ]);
 });
 it("includes utility-only attempts and identical distributions", () => {
-  const utility = { ...first, consensus: false, distribution: [{ label: "☕", count: 1 }] };
+  const utility = { ...first, consensus: false, distribution: [{ label: "?", count: 1 }] };
   expect(compare(deck, [utility, { ...utility, round: 4 }])?.rows).toEqual([
-    { label: "☕", counts: [1, 1] },
+    { label: "?", counts: [1, 1] },
   ]);
 });
