@@ -252,15 +252,15 @@ Requires P5 and the P8 freehand baseline. Finish with configurable creation and 
 
 ### A · Deck rules
 
-- [ ] Encode every [preset](PRODUCT.md#decks) in its specified order. Support the optional utility pair on each. Keep the default one-click Fibonacci experience unchanged.
-- [ ] Parse comma-separated custom labels in facilitator order. Trim, reject blanks, duplicates, reserved labels and numerically equivalent values including ½ and 0.5. Reject overlong labels and oversized decks with field errors.
-- [ ] Rank numeric cards by value and other decks by listed order. Test unsorted numeric labels, mixed labels, fractions, equivalent decimal forms, extremes, upward ties and non-numeric results.
+- [x] Encode every [preset](PRODUCT.md#decks) in its specified order. Support the optional utility pair on each. Keep the default one-click Fibonacci experience unchanged.
+- [x] Parse comma-separated custom labels in facilitator order. Trim, reject blanks, duplicates, reserved labels and numerically equivalent values including ½ and 0.5. Reject overlong labels and oversized decks with field errors.
+- [x] Rank numeric cards by value and other decks by listed order. Test unsorted numeric labels, mixed labels, fractions, equivalent decimal forms, extremes, upward ties and non-numeric results.
 
 ### B · Settings and access
 
-- [ ] Add optional session name, password, deck selection, custom editor, utility toggle and live preview before creation. Show field-level errors and preserve non-secret input. Keep the deck fixed after creation.
-- [ ] Enforce all settings and bounds server-side. Keep only a password verifier in memory. Expose a password-required flag to joining clients. Exclude passwords from URLs, QR, logs, public snapshots and persistent storage.
-- [ ] Prompt on protected entry. Handle wrong password, retries, rate limits, correct admission and credential-based resume. Confirm a removed participant must satisfy entry requirements again.
+- [x] Add optional session name, password, deck selection, custom editor, utility toggle and live preview before creation. Show field-level errors and preserve non-secret input. Keep the deck fixed after creation.
+- [x] Enforce all settings and bounds server-side. Keep only a password verifier in memory. Expose a password-required flag to joining clients. Exclude passwords from URLs, QR, logs, public snapshots and persistent storage.
+- [x] Prompt on protected entry. Handle wrong password, retries, rate limits, correct admission and credential-based resume. Confirm a removed participant must satisfy entry requirements again.
 - [ ] Render full decks consistently in hand, host reveal, fallback and distribution. Preserve exact display labels including ½. Keep every card reachable with large decks and long custom text.
 
 ### C · Verification
@@ -268,6 +268,9 @@ Requires P5 and the P8 freehand baseline. Finish with configurable creation and 
 - [ ] Round-trip each preset and representative valid and invalid custom decks through creation, join, vote and reveal. Check T-shirt votes S, M, M, L → 50% agreement, no average or automatic suggestion.
 - [ ] Test a password-protected room with two independent browsers, refresh, removal and fresh join. Inspect payloads for unintended disclosure. Compare the default entry against both entry references.
 - [ ] Repeat the default smoke flow unchanged. Document the chosen input and payload limits with their boundary tests.
+
+
+**P9 checkpoint.** Vitest covered deck parsing and ranking, protected resume, removal and new credentials. Chrome passed the protected custom table flow with field errors, retry and refresh. Keep long-label rendering, all-preset browser coverage and the final default-flow comparison open.
 
 ## P10 — Spectators, roles and automatic reveal
 

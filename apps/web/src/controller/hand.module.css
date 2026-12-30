@@ -81,3 +81,20 @@
     gap: 8px;
   }
 }
+.deck button {
+  overflow-wrap: anywhere;
+  height: auto;
+}
+.deck button[data-long="true"] {
+  font-size: 14px;
+  width: auto;
+  max-width: 100%;
+  padding: 8px;
+}
+.pick strong[data-long="true"] {
+  font-size: 24px;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+  padding: 18px;
+}

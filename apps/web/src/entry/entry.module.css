@@ -126,3 +126,12 @@
     font-size: 11px;
   }
 }
+.forms {
+  align-items: start;
+}
+.forms > * {
+  min-width: 0;
+}
+.deck b {
+  overflow-wrap: anywhere;
+}

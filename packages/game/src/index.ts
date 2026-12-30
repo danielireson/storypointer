@@ -1,15 +1,27 @@
+import { defaults, resolveDeck, numericValue, type Settings } from "@storypointer/contracts";
 import type { Command, Failure, Result, View } from "@storypointer/contracts";
-export const fibonacci = ["0", "1", "2", "3", "5", "8", "13", "21", "34", "55", "89", "?", "☕"];
+export const fibonacci = resolveDeck(defaults);
 export const idle = 30 * 60_000;
 export type Seat = { id: string; name: string; online: boolean; pick: string | null };
-export function start(id: string, code: string, host: string, now: number) {
+export function start(
+  id: string,
+  code: string,
+  host: string,
+  now: number,
+  config: Settings = defaults,
+  locked = false,
+) {
   return {
     id,
     code,
     host,
     hostPresent: true,
     seats: new Map<string, Seat>(),
-    deck: [...fibonacci],
+    deck: resolveDeck(config),
+    title: config.title,
+    locked,
+    auto: config.auto,
+    wider: config.wider,
     round: 1,
     revision: 0,
     deadline: null as number | null,
@@ -22,7 +34,7 @@ export function start(id: string, code: string, host: string, now: number) {
 }
 export type Room = ReturnType<typeof start>;
 const ordinary = (label: string) => label !== "?" && label !== "☕";
-const decimal = (label: string) => (label === "½" ? 0.5 : Number(label));
+const decimal = numericValue;
 export function calculate(deck: string[], votes: Result["votes"], round: number): Result {
   const submitted = votes.flatMap((v) => (v.value === null ? [] : [v.value]));
   const cards = deck.filter(ordinary);
@@ -133,6 +145,8 @@ export function project(r: Room, actor: string, serverTime: number): View {
   return {
     instance: r.id,
     code: r.code,
+    title: r.title,
+    protected: r.locked,
     revision: r.revision,
     serverTime,
     deck: r.deck,

@@ -33,7 +33,7 @@ export default function Hand({ s }: { s: Live }) {
           <section className={css.pick}>
             <b>Your secret pick</b>
             {v.pick !== null ? (
-              <strong>{v.pick}</strong>
+              <strong data-long={v.pick.length > 3}>{v.pick}</strong>
             ) : (
               <h2>{v.canVote ? "Pick a card" : "You can vote next round"}</h2>
             )}
@@ -54,6 +54,7 @@ export default function Hand({ s }: { s: Live }) {
                 return (
                   <button
                     key={value}
+                    data-long={value.length > 3}
                     aria-pressed={chosen}
                     aria-label={(chosen && !v.deadline ? "Withdraw " : "Vote ") + value}
                     disabled={!s.online || !!s.pending || (chosen && !!v.deadline)}

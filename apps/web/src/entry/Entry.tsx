@@ -1,3 +1,4 @@
+import { defaults, presets, ordinaryCards, resolveDeck, type Reply } from "@storypointer/contracts";
 import { useEffect, useState } from "react";
 import { ArrowRight, Armchair, Spade } from "lucide-react";
 import { initialCode, type Session } from "../session/useRoom.ts";
@@ -49,10 +50,21 @@ export default function Entry({ s }: { s: Session }) {
   const joining = location.pathname === "/join";
   const [code, setCode] = useState(initialCode);
   const [name, setName] = useState("");
-  const [deck, setDeck] = useState<string[]>([]);
+  const [info, setInfo] = useState<Reply["room"]>();
+  const [password, setPassword] = useState("");
+  const [lock, setLock] = useState("");
+  const [title, setTitle] = useState("");
+  const [kind, setKind] = useState("Fibonacci");
+  const [custom, setCustom] = useState("");
+  const [utilities, setUtilities] = useState(true);
+  const parsed = ordinaryCards.safeParse(
+    kind === "Custom" ? custom.split(",") : presets[kind as keyof typeof presets],
+  );
+  const config = { ...defaults, title, cards: parsed.data ?? [], utilities };
+  const deck = info?.deck ?? [];
   useEffect(() => {
     if (!s.online || !joining || !initialCode || s.restoring) return;
-    void s.send({ type: "lookup", code: initialCode }).then((r) => setDeck(r?.room?.deck ?? []));
+    void s.send({ type: "lookup", code: initialCode }).then((r) => setInfo(r?.room));
   }, [s.online]);
   const disabled = !s.online || !!s.pending;
   return (
@@ -82,16 +94,65 @@ export default function Entry({ s }: { s: Session }) {
             <h2>
               <Spade /> Start a table
             </h2>
-            <p>Fibonacci deck · Utility cards · Manual reveal</p>
+            <label>
+              Session name (optional)
+              <input
+                value={title}
+                maxLength={80}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Sprint refinement"
+              />
+            </label>
+            <label>
+              Voting deck
+              <select value={kind} onChange={(e) => setKind(e.target.value)}>
+                {[...Object.keys(presets), "Custom"].map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+              </select>
+            </label>
+            {kind === "Custom" && (
+              <label>
+                Comma-separated cards
+                <input
+                  value={custom}
+                  onChange={(e) => setCustom(e.target.value)}
+                  placeholder="Small, Medium, Large"
+                />
+              </label>
+            )}
+            {!parsed.success && (
+              <p role="alert">
+                Use 1–64 distinct cards of up to 32 characters each. Leave out blanks, ? and ☕.
+              </p>
+            )}
             <div className={styles.deck}>
-              {["0", "1", "2", "3", "5", "8", "13", "…", "?", "☕"].map((v) => (
+              {resolveDeck(config).map((v) => (
                 <b key={v}>{v}</b>
               ))}
             </div>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={utilities}
+                onChange={(e) => setUtilities(e.target.checked)}
+              />{" "}
+              Include ? and ☕ cards
+            </label>
+            <label>
+              Set password (optional)
+              <input
+                type="password"
+                autoComplete="new-password"
+                maxLength={128}
+                value={lock}
+                onChange={(e) => setLock(e.target.value)}
+              />
+            </label>
             <button
               className="primary"
-              disabled={disabled}
-              onClick={() => s.send({ type: "create" })}
+              disabled={disabled || !parsed.success}
+              onClick={() => s.send({ type: "create", settings: config, password: lock })}
             >
               Create table <ArrowRight />
             </button>
@@ -101,12 +162,13 @@ export default function Entry({ s }: { s: Session }) {
           className="panel stack"
           onSubmit={(e) => {
             e.preventDefault();
-            void s.send({ type: "join", code, name });
+            void s.send({ type: "join", code, name, password });
           }}
         >
           <h2>
             <Armchair /> Pull up a chair
           </h2>
+          {info?.title && <strong>{info.title}</strong>}
           {deck.length > 0 && <div className="pill">{deck.join(" · ")}</div>}
           <label>
             Room code
@@ -118,7 +180,8 @@ export default function Entry({ s }: { s: Session }) {
               placeholder="ABC234"
               value={code}
               onChange={(e) => {
-                setDeck([]);
+                setInfo(undefined);
+                setPassword("");
                 setCode(e.target.value.trim().toUpperCase());
               }}
             />
@@ -134,6 +197,19 @@ export default function Entry({ s }: { s: Session }) {
               onChange={(e) => setName(e.target.value)}
             />
           </label>
+          {(info?.protected || s.error.includes("password") || password) && (
+            <label>
+              Room password
+              <input
+                required
+                type="password"
+                autoComplete="off"
+                value={password}
+                maxLength={128}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+          )}
           {s.error && <p role="alert">{s.error}</p>}
           <button className={joining ? "primary" : ""} disabled={disabled}>
             Join table <ArrowRight />

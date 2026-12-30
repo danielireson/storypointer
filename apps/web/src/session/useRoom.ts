@@ -11,6 +11,7 @@ import {
   type Failure,
 } from "@storypointer/contracts";
 const errors: Record<Failure, string> = {
+  password: "Enter the correct room password.",
   taken: "That name is already seated. Try another.",
   invalid: "Check your room code and details.",
   denied: "That action is unavailable.",

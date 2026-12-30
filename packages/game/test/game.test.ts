@@ -49,3 +49,30 @@ it("freezes offline voters, cancels when empty and advances only once", () => {
   depart(room, "a");
   expect(room.result?.votes[0]?.value).toBe("3");
 });
+it("ranks numeric labels by value and other decks by position", () => {
+  function evaluate(deck: string[], ...labels: string[]) {
+    return calculate(
+      deck,
+      labels.map((value, i) => ({ id: String(i), name: String(i), value })),
+      1,
+    );
+  }
+  expect(evaluate(["8", "½", "1"], "½", "1")).toMatchObject({
+    mean: 0.75,
+    low: "½",
+    high: "1",
+    suggestion: "1",
+  });
+  expect(evaluate(["S", "M", "L"], "S", "M", "M", "L")).toMatchObject({
+    mean: null,
+    agreement: 50,
+    low: "S",
+    high: "L",
+    suggestion: null,
+  });
+  expect(evaluate(["Z", "10", "A"], "Z", "10", "A")).toMatchObject({
+    low: "Z",
+    high: "A",
+    mean: null,
+  });
+});

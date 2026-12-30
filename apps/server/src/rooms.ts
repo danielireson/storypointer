@@ -1,10 +1,15 @@
-import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { createHmac, timingSafeEqual, randomBytes, randomInt, randomUUID } from "node:crypto";
 import type { Server, Socket } from "socket.io";
 import { request, type Reply } from "@storypointer/contracts";
 import { act, advance, depart, idle, project, start, type Room } from "@storypointer/game";
 
 type Member = { actor: string; token: string; sockets: Set<Socket>; receipts: Map<string, Reply> };
-type Live = { state: Room; members: Map<string, Member>; timer?: NodeJS.Timeout };
+type Live = {
+  verifier?: Buffer;
+  state: Room;
+  members: Map<string, Member>;
+  timer?: NodeJS.Timeout;
+};
 type Binding = { live: Live; member: Member };
 export interface Options {
   now?: () => number;
@@ -15,6 +20,10 @@ function newCode() {
   return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join("");
 }
 export function installRooms(io: Server, { now = Date.now, code = newCode }: Options = {}) {
+  // Ephemeral verifier. Neither the secret nor the digest leaves this process.
+  const secret = randomBytes(32);
+  const digest = (instance: string, password: string) =>
+    createHmac("sha256", secret).update(instance).update(password).digest();
   const rooms = new Map<string, Live>();
   const bindings = new Map<Socket, Binding>();
   const limits = new Map<string, { until: number; count: number }>();
@@ -135,14 +144,20 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
     if (creating) {
       let candidate = code();
       while (rooms.has(candidate)) candidate = code();
-      live = { state: start(randomUUID(), candidate, actor, time), members: new Map() };
+      const instance = randomUUID();
+      live = {
+        state: start(instance, candidate, actor, time, c.settings, !!c.password),
+        members: new Map(),
+        verifier: c.password ? digest(instance, c.password) : undefined,
+      };
       rooms.set(candidate, live);
     } else {
       const found = rooms.get(c.type === "resume" ? c.credentials.code : c.code);
       if (!found || !tick(found, time)) return { id, error: "ended" };
       live = found;
       const r = live.state;
-      if (c.type === "lookup") return { id, room: { code: r.code, deck: r.deck } };
+      if (c.type === "lookup")
+        return { id, room: { code: r.code, deck: r.deck, title: r.title, protected: r.locked } };
       if (c.type === "resume") {
         const member = [...live.members.values()].find((m) => m.token === c.credentials.token);
         if (r.id !== c.credentials.instance || !member) return { id, error: "ended" };
@@ -150,6 +165,8 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
         publish(live, time);
         return { id };
       }
+      if (live.verifier && !timingSafeEqual(live.verifier, digest(r.id, c.password ?? "")))
+        return { id, error: "password" };
       if ([...r.seats.values()].some((s) => s.name.toLowerCase() === c.name.toLowerCase()))
         return { id, error: "taken" };
       r.seats.set(actor, { id: actor, name: c.name, online: true, pick: null });

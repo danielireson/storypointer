@@ -1,3 +1,5 @@
+import { settings } from "./decks.ts";
+export * from "./decks.ts";
 import { z } from "zod";
 export const roomCode = z.string().regex(/^[A-Z0-9]{6}$/);
 export const displayName = z.string().trim().min(1).max(40);
@@ -23,7 +25,12 @@ export const result = z.strictObject({
   consensus: z.boolean(),
 });
 export type Result = z.infer<typeof result>;
-const metadata = z.strictObject({ code: roomCode, deck: z.array(label) });
+const metadata = z.strictObject({
+  code: roomCode,
+  deck: z.array(label),
+  title: z.string(),
+  protected: z.boolean(),
+});
 export const snapshot = metadata.extend({
   instance: id,
   revision: z.int(),
@@ -52,9 +59,18 @@ export const snapshot = metadata.extend({
 });
 export type View = z.infer<typeof snapshot>;
 export const command = z.discriminatedUnion("type", [
-  z.strictObject({ type: z.literal("create") }),
+  z.strictObject({
+    type: z.literal("create"),
+    settings: settings.optional(),
+    password: z.string().max(128).optional(),
+  }),
   z.strictObject({ type: z.literal("lookup"), code: roomCode }),
-  z.strictObject({ type: z.literal("join"), code: roomCode, name: displayName }),
+  z.strictObject({
+    type: z.literal("join"),
+    code: roomCode,
+    name: displayName,
+    password: z.string().max(128).optional(),
+  }),
   z.strictObject({ type: z.literal("resume"), credentials }),
   z.strictObject({ type: z.enum(["leave", "close", "keep"]) }),
   z.strictObject({ type: z.literal("remove"), seat: id }),
@@ -68,6 +84,7 @@ export const errorCode = z.enum([
   "ended",
   "denied",
   "taken",
+  "password",
   "stale",
   "limited",
   "offline",
