@@ -65,6 +65,9 @@ button {
   font-weight: 600;
   transition: transform 0.12s;
 }
+footer :where(button) {
+  color: var(--ink);
+}
 button svg {
   width: 18px;
   height: 18px;
