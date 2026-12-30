@@ -34,6 +34,71 @@ test("serves direct browser routes and WebSocket upgrades", async ({ page, reque
     expect((await request.get(path)).status()).toBe(404);
 });
 
+test("landing preview deals in a shuffled order, flips together and skips motion when requested", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const preview = page.locator('main > div > [aria-hidden="true"]');
+  const result = preview.getByText("Average 5");
+  await expect(result).toHaveCSS("opacity", "1");
+  await expect(preview.locator(".back")).toHaveCount(8);
+  expect(await preview.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  const order = () =>
+    preview
+      .locator(".back")
+      .evaluateAll((cards) =>
+        cards.map((card) => card.parentElement!.parentElement!.style.animationDelay),
+      );
+  const rotations = () =>
+    preview
+      .locator(".back")
+      .evaluateAll((cards) =>
+        cards.map((card) => parseFloat(card.parentElement!.parentElement!.style.rotate)),
+      );
+  const initialRotations = await rotations();
+  const first = await order();
+  await page.getByLabel("Session name").fill("Planning");
+  expect(await order()).toEqual(first);
+  expect(await rotations()).toEqual(initialRotations);
+  await expect
+    .poll(async () => {
+      await page.reload();
+      await expect(preview.locator(".back")).toHaveCount(8);
+      return order();
+    })
+    .not.toEqual(first);
+  const nextRotations = await rotations();
+  expect(nextRotations).not.toEqual(initialRotations);
+  expect(nextRotations.every((angle) => Math.abs(angle) <= 30)).toBe(true);
+  for (const [left, right] of [
+    [3, 0],
+    [2, 1],
+    [5, 6],
+    [4, 7],
+  ] as const) {
+    const difference = Math.abs(nextRotations[left]!) - Math.abs(nextRotations[right]!);
+    expect(Math.abs(difference)).toBeGreaterThanOrEqual(10);
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const timings = await preview.evaluate((el) =>
+    el.getAnimations({ subtree: true }).map((animation) => {
+      const { duration, delay, iterations } = animation.effect!.getTiming();
+      animation.finish();
+      return { duration, delay, iterations };
+    }),
+  );
+  expect(await rotations()).toEqual(nextRotations);
+  const deals = timings.filter((t) => t.duration === 240);
+  const flips = timings.filter((t) => t.duration === 420);
+  expect(new Set(deals.map((t) => t.delay)).size).toBe(8);
+  expect(flips).toHaveLength(8);
+  expect(new Set(flips.map((t) => t.delay)).size).toBe(1);
+  expect(timings.every((t) => t.iterations === 1)).toBe(true);
+  await expect(result).toHaveCSS("opacity", "1");
+  await expect(preview.getByText("Voting…")).toHaveCSS("opacity", "0");
+});
+
 test("unavailable sessions show an inline error beside the code until edited", async ({ page }) => {
   for (const width of [320, 721, 1280]) {
     await page.setViewportSize({ width, height: 720 });

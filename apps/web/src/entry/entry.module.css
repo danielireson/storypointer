@@ -185,7 +185,52 @@
 .deck {
   display: flex;
 }
+.card {
+  position: absolute;
+  translate: -50% -50%;
+  perspective: 320px;
+  animation: deal 240ms ease-out backwards;
+}
+.flip {
+  display: grid;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  animation: reveal 420ms ease-in-out var(--reveal) backwards;
+}
+.flip > span {
+  grid-area: 1 / 1;
+  width: 32px;
+  backface-visibility: hidden;
+}
+.face {
+  display: grid;
+  place-items: center;
+  background: white;
+  color: var(--pine);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  font: 750 22px var(--display);
+  transform: rotateY(180deg);
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: var(--from);
+  }
+}
+@keyframes reveal {
+  from {
+    transform: rotateY(0);
+  }
+  50% {
+    transform: translateY(-8px) translateZ(32px) rotateY(90deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
 .progress {
+  display: grid;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -195,6 +240,23 @@
   border-radius: 20px;
   padding: 6px 14px;
   box-shadow: var(--shadow);
+}
+.progress > span {
+  grid-area: 1 / 1;
+  animation: show-result 140ms ease-out calc(var(--reveal) + 210ms) backwards;
+}
+.progress > span:first-child {
+  opacity: 0;
+  animation-direction: reverse;
+  animation-delay: var(--reveal);
+}
+@keyframes show-result {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @media (max-width: 720px) {
   .entry,
