@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import {
-  reaction,
-  type Reaction,
   entrySecret,
   credentials,
   reply,
@@ -51,7 +49,6 @@ export function useRoom() {
   const [error, setError] = useState("");
   const [ended, setEnded] = useState("");
   const [pending, setPending] = useState<Command | null>(null);
-  const [effects] = useState(() => new Set<(event: Reaction) => void>());
   const secret = useRef("");
   const unconfirmed = useRef<{ secret: string; host: boolean } | null>(null);
   const busy = useRef(false);
@@ -173,17 +170,6 @@ export function useRoom() {
       setOnline(false);
     });
     socket.on("ended", finish);
-    socket.on("reaction", (raw) => {
-      const parsed = reaction.safeParse(raw);
-      const v = current.current;
-      if (
-        parsed.success &&
-        v?.instance === parsed.data.instance &&
-        v.round === parsed.data.round &&
-        !document.hidden
-      )
-        for (const handle of effects) handle(parsed.data);
-    });
     socket.on("view", (raw) => {
       const result = snapshot.safeParse(raw);
       if (!result.success) return;
@@ -201,9 +187,8 @@ export function useRoom() {
       socket.removeAllListeners();
       socket.disconnect();
     };
-  }, [socket, effects]);
+  }, [socket]);
   return {
-    effects,
     clearError: () => setError(""),
     view,
     online,

@@ -31,20 +31,11 @@ it("validates every room input at the documented boundary", () => {
   expect(ordinaryCards.safeParse([...cards, "extra"]).success).toBe(false);
 });
 
-it("validates timer durations and reaction destinations before dispatch", () => {
+it("validates timer durations before dispatch", () => {
   for (const seconds of [0, 1, 1.5, 3600, 3601]) {
     const cmd = { type: "timer", action: "start", seconds };
     expect(command.safeParse(cmd).success).toBe(seconds === 1 || seconds === 3600);
   }
-  const react = { type: "react", kind: "heart", round: 1, target: null };
-  expect(command.safeParse(react).success).toBe(true);
-  for (const input of [
-    { kind: "remote" },
-    { target: "user" },
-    { name: "somebody" },
-    { value: "3" },
-  ])
-    expect(command.safeParse({ ...react, ...input }).success).toBe(false);
 });
 
 it("admits maximum-length issues, treats web links as data and rejects credential URLs", () => {

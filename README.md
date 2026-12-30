@@ -71,10 +71,6 @@ The facilitator can set the discussion timer to 1–3,600 whole seconds. It star
 
 Host cues use original noise bursts and a short decaying tone generated locally with Web Audio in `Cues.tsx`. They use no recordings or third-party audio assets. Interact with the host page to enable sound. Mute applies across views and refreshes in the same tab where session storage is available. Controllers are silent.
 
-### Reactions
-
-Players and spectators choose a seated player or the whole table, then send a heart, star or coffee. Change the selector back to Whole table to clear a target. Reactions pause during reveal countdown. The server accepts one per participant every 1.5 seconds and four per room in a rolling 1.1-second window. Only the host receives these short-lived effects. They never enter snapshots or history.
-
 ### Local load checks
 
 Run `node --conditions=development --expose-gc scripts/load.ts` from the workspace root. It creates a disposable loopback server, three rooms with up to 50 participants each and synthetic issue queues. It advances the room clock for repeatable reveals and expiry. Reported memory includes clients and server in the same process. The byte count measures JSON views received by all tabs.

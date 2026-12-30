@@ -15,7 +15,6 @@ import {
 type Member = {
   entry?: string;
   delivered?: number;
-  nextReaction?: number;
   actor: string;
   token: string;
   sockets: Set<Socket>;
@@ -23,7 +22,6 @@ type Member = {
 };
 type Live = {
   broadcast?: NodeJS.Immediate;
-  effects: number[];
   verifier?: Buffer;
   state: Room;
   members: Map<string, Member>;
@@ -180,31 +178,9 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       } else {
         const error = act(r, m.actor, c, time);
         if (error) response.error = error;
-        else if (c.type === "react") {
-          l.effects = l.effects.filter((end) => end > time);
-          if ((m.nextReaction ?? 0) > time || l.effects.length >= 4) response.error = "limited";
-          else {
-            m.nextReaction = time + 1500;
-            l.effects.push(time + 1100);
-            const event = {
-              id: randomUUID(),
-              instance: r.id,
-              round: c.round,
-              kind: c.kind,
-              target: c.target,
-            };
-            for (const host of l.members.get(r.host)!.sockets)
-              host.volatile.emit("reaction", event);
-          }
-        }
       }
       if (!response.error)
-        publish(
-          l,
-          time,
-          true,
-          ["react", "pick", "withdraw", "reason"].includes(c.type) ? m : undefined,
-        );
+        publish(l, time, true, ["pick", "withdraw", "reason"].includes(c.type) ? m : undefined);
       m.receipts.set(key, response);
       if (m.receipts.size > 256) m.receipts.delete(m.receipts.keys().next().value!);
       return response;
@@ -245,7 +221,6 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       const instance = randomUUID();
       live = {
         state: start(instance, candidate, actor, time, c.settings, !!c.password),
-        effects: [],
         members: new Map(),
         verifier: c.password ? digest(instance, c.password) : undefined,
       };

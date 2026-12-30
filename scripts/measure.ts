@@ -10,7 +10,6 @@ const jsQR: typeof import("jsqr").default = createRequire(import.meta.url)("jsqr
 declare global {
   interface Window {
     framesSeen: number[];
-    peakProps: number;
     frameId: number;
     tap: number;
     feedback: number;
@@ -43,14 +42,9 @@ async function measure(
 ) {
   await host.evaluate(() => {
     window.framesSeen = [performance.now()];
-    window.peakProps = 0;
 
     function sample() {
       window.framesSeen.push(performance.now());
-      window.peakProps = Math.max(
-        window.peakProps,
-        document.querySelectorAll("[data-prop]").length,
-      );
       window.frameId = requestAnimationFrame(sample);
     }
     window.frameId = requestAnimationFrame(sample);
@@ -72,10 +66,8 @@ async function measure(
       worstFrameMs: Math.round(gaps.at(-1)!),
       meanFps: Math.round((1000 * (times.length - 2)) / elapsed),
       p95FrameMs: Math.round(gaps[Math.floor(gaps.length * 0.95)]!),
-      peakProps: window.peakProps,
     };
   });
-  assert(record.peakProps <= 4);
   console.log(JSON.stringify({ event, count, reduced, ...record }));
 }
 try {
@@ -164,13 +156,7 @@ try {
     for (const reduced of count === 50 ? [false] : [false, true]) {
       await host.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
       await host.waitForTimeout(300);
-      await measure("deal and reactions", count, reduced, async () => {
-        const effects = await Promise.all(
-          sockets.map((s) =>
-            send(s, { type: "react", kind: "star", target: null, round }, instance),
-          ),
-        );
-        assert.equal(effects.filter((r) => !r.error).length, 4);
+      await measure("deal", count, reduced, async () => {
         await Promise.all(
           sockets.map((s, i) =>
             send(s, { type: "pick", round, value: i % 2 ? "3" : "8" }, instance),

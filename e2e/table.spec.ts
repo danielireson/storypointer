@@ -12,7 +12,6 @@ test("host frames each roster and survives WebGL context loss", async ({ page, b
   await page.getByRole("button", { name: "Create table" }).click();
   await expect(space).toHaveAttribute("data-scene", "3d", { timeout: 20000 });
   const code = new URL(page.url()).searchParams.get("room")!;
-  let instance = "";
   try {
     for (const count of [0, 1, 2, 3, 4, 5, 10, 11, 20, 21, 50, 51]) {
       while (clients.length < count) {
@@ -40,7 +39,6 @@ test("host frames each roster and survives WebGL context loss", async ({ page, b
           },
         });
         expect(credentials).toBeDefined();
-        instance = credentials!.instance;
         if (n % 3 !== 1)
           await socket.timeout(5000).emitWithAck("command", {
             id: randomUUID(),
@@ -67,33 +65,6 @@ test("host frames each roster and survives WebGL context loss", async ({ page, b
             target.evaluate((el) => (el as HTMLElement).style.getPropertyValue("--cardx")),
           )
           .not.toBe("");
-        const id = await target.getAttribute("data-seat");
-        await target.evaluate((el) => {
-          const observer = new MutationObserver(() => {
-            const prop = document.querySelector<HTMLElement>("[data-prop]");
-            if (!prop) return;
-            observer.disconnect();
-            const area = prop.parentElement!.getBoundingClientRect();
-            const card = el.lastElementChild!.getBoundingClientRect();
-            const error = Math.hypot(
-              prop.offsetLeft + area.left - card.left - card.width / 2,
-              prop.offsetTop + area.top - card.top + 18,
-            );
-            el.setAttribute(
-              "data-hit",
-              String(error < 1 && getComputedStyle(prop).animationName !== "none"),
-            );
-          });
-          observer.observe(document.body, { subtree: true, childList: true });
-        });
-        const ack: Reply = await clients[0]!.timeout(5000).emitWithAck("command", {
-          id: randomUUID(),
-          instance,
-          command: { type: "react", kind: "star", round: 1, target: id },
-        });
-        expect(ack.error).toBeUndefined();
-        await expect(target).toHaveAttribute("data-hit", "true");
-        await expect(page.locator("[data-prop]")).toHaveCount(0);
       }
       for (const [width, height] of [
         [1366, 768],

@@ -28,10 +28,6 @@ function client() {
   sockets.add(socket);
   let v: View;
   let ticket: Credentials;
-  let props = 0;
-  socket.on("reaction", () => {
-    props++;
-  });
   socket.on("view", (next: View) => {
     v = next;
     const bytes = Buffer.byteLength(JSON.stringify(v));
@@ -55,7 +51,7 @@ function client() {
     const start = performance.now();
     const r = await request(command);
     if (command.type === "pick") timings.push(performance.now() - start);
-    if (command.type !== "react" && command.type !== "keep") assert.equal(r.error, undefined);
+    if (command.type !== "keep") assert.equal(r.error, undefined);
     if (r.credentials) {
       ticket = r.credentials;
       socket.emit("claimed");
@@ -70,9 +66,6 @@ function client() {
     },
     get ticket() {
       return ticket;
-    },
-    get props() {
-      return props;
     },
     close() {
       sockets.delete(socket);
@@ -101,10 +94,6 @@ async function room(count: number, spectators: number) {
     })),
   });
   const votes = players.slice(0, count - spectators);
-  const burst = await Promise.all(
-    players.map((p) => p.send({ type: "react", round: 1, kind: "star", target: null })),
-  );
-  assert.equal(burst.filter((r) => !r.error).length, 4);
   const extra = client();
   await extra.send({ type: "resume", credentials: host.ticket });
   await Promise.all(
@@ -154,7 +143,6 @@ try {
       await host.send({ type: "keep" });
       assert.equal(host.view.result?.votes.filter((v) => v.value).length, votes.length);
       assert(!host.view.result?.votes.some((v) => v.value === "89"));
-      assert(host.props <= 4);
     }
     peak = Math.max(peak, sample());
   }

@@ -1,5 +1,4 @@
 import { Discussion } from "../shared/Discussion.tsx";
-import { Reactions } from "./Reactions.tsx";
 import type { Live } from "../session/useRoom.ts";
 import { Brand, Progress, Results, Status } from "../shared/ui.tsx";
 import css from "./hand.module.css";
@@ -34,7 +33,6 @@ export default function Hand({ s }: { s: Live }) {
       </section>
       <Status s={s} />
       <Discussion s={s} />
-      {v.phase !== "summary" && (watching || v.result) && <Reactions key={v.round} s={s} />}
       {v.phase === "summary" ? (
         <p>Reviewing the summary on the shared table.</p>
       ) : v.result ? (
@@ -111,7 +109,6 @@ export default function Hand({ s }: { s: Live }) {
               })}
             </section>
           )}
-          {!watching && <Reactions key={v.round} s={s} />}
         </>
       )}
       {v.canReveal && (

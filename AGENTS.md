@@ -32,7 +32,7 @@ Keep private room state out of contracts. Use package exports across boundaries 
 - Define creation, join, authentication and resume exchanges in `packages/contracts`. Include command IDs, typed acknowledgements, stable error codes, role-specific permissions and server timestamps. Scope round commands to the room instance and round. Follow [reveal precedence](docs/PRODUCT.md#reveal-precedence) when processing deadlines and presence changes.
 - Start with complete, recipient-specific snapshots on join, resume and meaningful changes. Include revision, phase, round ID and deadlines. Synchronise tabs belonging to the same identity. Keep one-shot cosmetic events separate and skip replay on recovery. Introduce incremental updates only if profiling justifies them.
 - Set shared length limits for names, session titles, card labels, issue titles, links and descriptions. Bound custom deck size, CSV bytes and rows, and socket payload sizes. Enforce limits on the server, preview errors in the UI and test values at and beyond each boundary. Budget for outgoing snapshots as history grows. Preserve accepted history.
-- Rate-limit room creation, join attempts and reactions in memory. Document and test the chosen limits during implementation, including normal bursts from teams on one network. Avoid an arbitrary participant cap.
+- Rate-limit room creation and join attempts in memory. Document and test the chosen limits during implementation, including normal bursts from teams on one network. Avoid an arbitrary participant cap.
 
 ### Browser boundaries
 

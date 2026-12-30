@@ -48,68 +48,6 @@
     display: none;
   }
 }
-.layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.throw {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  translate: -50% -50%;
-  animation: arc 1s both;
-  filter: drop-shadow(0 2px 2px #183d3340);
-}
-.throw small {
-  display: none;
-}
-@keyframes arc {
-  0% {
-    transform: translate(var(--dx), var(--dy)) rotate(-35deg);
-  }
-  35% {
-    transform: translate(calc(var(--dx) * 0.48), -16cqh) rotate(25deg);
-  }
-  65%,
-  90% {
-    transform: translate(0, 0);
-  }
-  78% {
-    transform: translate(0, -18px);
-  }
-  100% {
-    opacity: 0;
-  }
-}
-[data-scene="2d"] .throw,
-[data-scene="compact"] .throw {
-  animation: none;
-}
-[data-scene="compact"] .layer {
-  display: flex;
-  justify-content: center;
-  align-items: start;
-  gap: 5px;
-}
-[data-scene="compact"] .throw {
-  position: static;
-  translate: none;
-  background: white;
-  padding: 5px;
-  border-radius: 12px;
-  max-width: 22%;
-  overflow-wrap: anywhere;
-}
-[data-scene="compact"] .throw small {
-  display: block;
-}
-@media (prefers-reduced-motion: reduce) {
-  .throw {
-    animation: none;
-  }
-}
 @media (max-width: 720px) {
   .settings {
     right: auto;

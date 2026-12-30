@@ -94,10 +94,6 @@ export const snapshot = metadata.extend({
   result: result.nullable(),
 });
 export type View = z.infer<typeof snapshot>;
-export const prop = z.enum(["heart", "star", "coffee"]);
-const destination = { round: z.int(), kind: prop, target: id.nullable() };
-export const reaction = z.strictObject({ id, instance: id, ...destination });
-export type Reaction = z.infer<typeof reaction>;
 export const command = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("discussion"),
@@ -105,7 +101,6 @@ export const command = z.discriminatedUnion("type", [
     action: z.enum(["open", "publish", "cancel"]),
   }),
   z.strictObject({ type: z.literal("reason"), round: z.int(), value: reason.nullable() }),
-  z.strictObject({ type: z.literal("react"), ...destination }),
   z.strictObject({
     type: z.literal("timer"),
     action: z.enum(["start", "pause", "reset"]),
