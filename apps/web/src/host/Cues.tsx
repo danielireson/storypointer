@@ -113,11 +113,8 @@ export function Timer({ s }: { s: Live }) {
   const left = Math.ceil(timer.remaining / 1000);
   return (
     <div className={css.controls}>
-      <button
-        aria-label="Set discussion timer"
-        aria-expanded={editing}
-        onClick={() => edit(!editing)}
-      >
+      <button title="Set discussion timer" aria-expanded={editing} onClick={() => edit(!editing)}>
+        <span className="visually-hidden">Set discussion timer </span>
         <Clock3 />
         {timer.end !== null ? (
           <Remaining session={s} end={timer.end} />
@@ -143,6 +140,12 @@ export function Timer({ s }: { s: Live }) {
       </button>
       {editing && (
         <form
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              edit(false);
+              e.currentTarget.parentElement?.querySelector("button")?.focus();
+            }
+          }}
           className={"panel stack " + css.settings}
           onSubmit={(e) => {
             e.preventDefault();

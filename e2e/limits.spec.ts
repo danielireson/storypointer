@@ -1,0 +1,66 @@
+import { expect, test, type Page } from "@playwright/test";
+const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
+async function checkWidth(page: Page) {
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(1);
+}
+test("peak import, full labels and tablet drawer remain usable with a missing scene", async ({
+  page: host,
+  browser,
+}) => {
+  test.setTimeout(150000);
+  await host.setViewportSize({ width: 1024, height: 768 });
+  await host.route("**/Scene-*.js", (r) => r.abort());
+  const hand = await browser.newPage({ viewport: { width: 320, height: 568 } });
+  await host.goto("/");
+  const deck = Array.from({ length: 64 }, (_, i) => String(i).padStart(32, "x"));
+  await host.getByLabel("Voting deck").selectOption("Custom");
+  await host.getByLabel("Comma-separated cards").fill(deck.join(","));
+  await button(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  await button(host, "Queue").click();
+  await expect(button(host, "Close queue")).toBeFocused();
+  await button(host, "Add issue").click();
+  await button(host, "CSV").click();
+  const title = "T".repeat(240);
+  const field = host.getByLabel("CSV contents");
+  const batch =
+    "title,description\n" +
+    [
+      title + "," + "D".repeat(2000),
+      ...Array.from({ length: 99 }, (_, i) => i + "," + "a".repeat(500)),
+    ].join("\n");
+  await field.fill(batch + "\nExtra,row");
+  await expect(host.getByRole("alert")).toBeVisible();
+  await button(host, "Edit contents").click();
+  await expect(field).toBeFocused();
+  await field.fill(batch);
+  await button(host, "Add 100 issues").click();
+  await button(host, title).click();
+  await expect(button(host, title)).toHaveAttribute("aria-current", "true");
+  await host.keyboard.press("Escape");
+  await expect(button(host, "Queue")).toBeFocused();
+  await hand.goto(host.url().replace("/host?", "/join?"));
+  await hand.getByLabel("Your name").fill("W".repeat(40));
+  await button(hand, "Join table").click();
+  await expect(hand.getByRole("heading", { name: title })).toBeVisible();
+  await expect(hand.getByRole("region", { name: "Your cards" }).getByRole("button")).toHaveCount(
+    66,
+  );
+  await checkWidth(hand);
+  const label = deck.at(-1)!;
+  await button(hand, "Vote " + label).click();
+  await expect(button(hand, "Withdraw " + label)).toBeVisible();
+  await button(host, "Reveal cards").click();
+  await expect(host.locator("[data-seat]")).toContainText(label);
+  await checkWidth(hand);
+  await checkWidth(host);
+  await host.getByLabel("Final estimate").selectOption(label);
+  await button(host, "Accept estimate").click();
+  await expect(host.getByText("Accepted · " + label)).toBeVisible();
+  await button(host, "Summary").click();
+  await expect(host.locator("details")).toHaveCount(100);
+  await checkWidth(host);
+  await hand.close();
+});

@@ -45,7 +45,7 @@ export function Remaining({ end, session }: { end: number; session: Live }) {
   }, []);
   const seconds = Math.max(0, Math.ceil((end + session.sync.current - Date.now()) / 1000));
   return (
-    <span className="mono">
+    <span className="mono" aria-live="off">
       {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
     </span>
   );
@@ -72,10 +72,21 @@ export function Progress({ s }: { s: Live }) {
     v.result?.votes.map((b) => ({ voted: b.value !== null })) ?? v.seats.filter((p) => p.eligible);
   return (
     <div className="row">
+      <span className="visually-hidden" role="status">
+        {v.deadline
+          ? "Revealing cards in three seconds"
+          : v.result
+            ? "Cards revealed"
+            : "Voting open"}
+      </span>
       <span className="pill">
         {v.result ? "Revealed" : v.deadline ? <Remaining session={s} end={v.deadline} /> : "Voting"}
       </span>
-      {v.role !== "host" && v.timer.end !== null && <Remaining session={s} end={v.timer.end} />}
+      {v.role !== "host" && v.timer.end !== null && (
+        <span>
+          Discussion · <Remaining session={s} end={v.timer.end} />
+        </span>
+      )}
       <b role="status" className="mono">
         {eligible.filter((p) => p.voted).length} / {eligible.length} voted
       </b>

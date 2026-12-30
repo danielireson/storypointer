@@ -315,7 +315,7 @@ Requires P10 for full roles. Finish with a facilitator able to alternate between
 ### B · Queue and active item
 
 - [ ] Build **Add issue** with labelled fields, inline validation and focus return. Render user text literally. Allow safe web links without fetching ticket content or exposing credentials.
-- [ ] Populate the 320 px drawer with selectable rows, active state and accessible reorder controls. Keep selection stable during reorder. Support keyboard and touch and scroll the active issue into view.
+- [x] Populate the 320 px drawer with selectable rows, active state and accessible reorder controls. Keep selection stable during reorder. Support keyboard and touch and scroll the active issue into view.
 - [ ] Synchronise active title and details across host, private hand and spectator. Preserve voting controls with long titles, descriptions and links. Reframe the scene for the drawer.
 - [x] Wire **Re-vote**, new freehand and issue selection through one transition path. Explain discard consequences. Cancel must leave votes, active target and queue intact.
 - [x] Keep the revealed attempt on navigation. Ensure new rounds clear accepted picks, apply deferred roles and admit waiting participants.
@@ -342,13 +342,13 @@ Requires P11 queue commands. Parsing fixtures can start independently. Finish wi
 - [x] Keep preview separate from room state. Allow cancellation and correction without creating issues. Explain which rows will be added and require explicit confirmation.
 - [x] Revalidate submitted rows and actor on the server. Make confirmed batches idempotent. Prevent duplicate or partial additions on retry, disconnect or stale submission.
 - [x] Preserve queue order, active target, countdown and existing votes while appending. Avoid storing raw file contents or exposing import errors to other participants.
-- [ ] Make long previews scrollable with accessible error navigation. Clear temporary import data when dismissed.
+- [x] Make long previews scrollable with accessible error navigation. Clear temporary import data when dismissed.
 
 ### C · Import acceptance
 
 - [x] Add synthetic fixtures for valid, mixed-error, empty, Unicode, duplicate-title, large and malformed files. Verify quoted descriptions and URL-only paste. Check browser network activity for unintended ticket requests.
 - [x] Exercise preview → correct → confirm → refresh → select → vote in Playwright. Test cancellation and double submit. Compare counts and order across host tabs.
-- [ ] Check peak-size imports against socket limits and UI responsiveness. Record the chosen boundaries. Keep accepted history intact if the next batch is too large.
+- [x] Check peak-size imports against socket limits and UI responsiveness. Record the chosen boundaries. Keep accepted history intact if the next batch is too large.
 
 ## P13 — Final estimates, history and export
 
@@ -443,7 +443,7 @@ Requires complete P1–P15 flows for sign-off. Start independent checks on finis
 
 ### B · Inclusive interaction
 
-- [ ] Complete create, join, vote, swap, withdraw, reveal, accept, reorder, import, copy, resume and close using only the keyboard. Repair focus order, visible focus, dialog trapping and return focus.
+- [x] Complete create, join, vote, swap, withdraw, reveal, accept, reorder, import, copy, resume and close using only the keyboard. Repair focus order, visible focus, dialog trapping and return focus.
 - [ ] Inspect accessible names and live regions for vote status, role changes, countdown, results, timer, connection loss and expiry. Check accessible HTML parity with the scene and absence of other players’ hidden values.
 - [ ] Check contrast, labelled extremes, readable zoom, text wrapping, safe areas, touch targets and on-screen keyboard overlap. Test tablets, small phones and controller desktop tabs.
 - [ ] Test reduced motion, mute, missing WebGL, context loss, unavailable clipboard and rejected storage. Fix any path that loses a session unnecessarily or leaves controls inaccessible.
@@ -454,6 +454,8 @@ Requires complete P1–P15 flows for sign-off. Start independent checks on finis
 - [ ] Run critical flows in supported Chromium, Firefox and WebKit environments. Record versions, skipped coverage, console errors and fixes. Add targeted regression tests for discovered failures.
 - [ ] With available hardware, check real phone touch input and screen-reader navigation. Record the actual device and software. Keep automated accessibility results separate from manual use.
 - [ ] With an available authorised test group, review through a compressed screen share. Check names, estimates and status with the queue open. Record anonymised observations and retest corrections.
+
+**P16 keyboard and size checks.** In Chrome, keyboard-only entry, voting, withdrawal, swap, CSV import, reorder, reveal, estimate confirmation, copy, resume and close passed. axe-core scanned six views for WCAG A/AA rules. The timer’s visible value was missing from its accessible name and the retest passed after correction. Tested missing scene, 1024 × 768 tablet host, 320 × 568 hand, 100 issues, 240-character title, 2,000-character details, 40-character name, 64 custom labels of 32 characters plus utilities, long-label reveal, 100-item summary and Escape returning focus to Queue. Human checks remain open.
 
 ## P17 — Performance, privacy and operational resilience
 

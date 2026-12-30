@@ -29,6 +29,8 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
   const { rows, errors } = preview(input, mode === "CSV");
   const [saving, save] = useState(false);
   const [queueVersion] = useState(s.view.queueVersion);
+  const contents = useRef<HTMLTextAreaElement>(null);
+  const readVersion = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     inputRef.current?.focus();
@@ -49,6 +51,8 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
             key={m}
             aria-pressed={m === mode}
             onClick={() => {
+              if (mode === m) return;
+              readVersion.current++;
               set(m);
               change("");
               warn("");
@@ -94,15 +98,18 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
                 type="file"
                 accept=".csv,text/csv"
                 onChange={async (e) => {
+                  const version = ++readVersion.current;
                   const f = e.target.files?.[0];
                   change("");
                   warn("");
                   if (!f) return;
                   if (f.size > fileLimit) return warn("Choose a CSV up to 60,000 bytes.");
                   try {
-                    change(await f.text());
+                    const source = await f.text();
+                    if (version === readVersion.current) change(source);
                   } catch {
-                    warn("Could not read this file. Try again.");
+                    if (version === readVersion.current)
+                      warn("Could not read this file. Try again.");
                   }
                 }}
               />
@@ -111,21 +118,30 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
           <label>
             {mode === "CSV" ? "CSV contents" : "One title or URL per line"}
             <textarea
+              ref={contents}
+              aria-invalid={!!input && errors.length > 0}
               rows={6}
               value={input}
               onChange={(e) => {
+                readVersion.current++;
                 change(e.target.value);
                 warn("");
               }}
             />
           </label>
           {input && (
-            <div className={css.preview} tabIndex={0} aria-label="Issue preview">
-              {errors.map((message, i) => (
-                <p key={i} role="alert">
-                  {message}
-                </p>
-              ))}
+            <section className={css.preview} tabIndex={0} aria-label="Issue preview">
+              {errors.length > 0 && (
+                <div role="alert">
+                  <b>
+                    {errors.length} {errors.length === 1 ? "error" : "errors"} to fix
+                  </b>
+                  {errors.map((message, i) => (
+                    <p key={i}>{message}</p>
+                  ))}
+                  <button onClick={() => contents.current?.focus()}>Edit contents</button>
+                </div>
+              )}
               {rows.map((r, i) => (
                 <div key={i}>
                   {i + 1}. {r.title}
@@ -134,7 +150,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
                   </small>
                 </div>
               ))}
-            </div>
+            </section>
           )}
           <button
             className="primary"

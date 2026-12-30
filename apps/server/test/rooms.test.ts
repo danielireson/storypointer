@@ -431,3 +431,24 @@ it("reschedules an early wake until the authoritative deadline", async () => {
   }
   await vi.waitFor(() => expect(host.current.phase).toBe("revealed"));
 });
+it("accepts the exact issue byte budget without erasing history on oversized retries", async () => {
+  const { host, a } = await table();
+  await a.send({ type: "pick", round: 1, value: "5" });
+  await host.send({ type: "reveal", round: 1 });
+  time = 3000;
+  await host.send({ type: "accept", round: 1, value: "5" });
+  const rows = Array.from({ length: 100 }, (_, i) => ({
+    title: "Work " + i,
+    url: "",
+    description: "x".repeat(550),
+  }));
+  rows[0]!.description += "x".repeat(60000 - Buffer.byteLength(JSON.stringify(rows)));
+  expect((await host.send({ type: "add", rows, queueVersion: 0 })).error).toBeUndefined();
+  const revision = host.current.revision;
+  time = 3100;
+  rows[0]!.description += "x";
+  expect((await host.send({ type: "add", rows, queueVersion: 1 })).error).toBe("invalid");
+  await host.send({ type: "navigate", target: "summary", confirmed: false, round: 1, revision });
+  expect(host.current.summary?.items).toHaveLength(101);
+  expect(host.current.summary?.total).toBe(5);
+});

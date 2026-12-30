@@ -26,6 +26,7 @@ export function preview(input: string, csv: boolean) {
     if (!header.includes("title") || new Set(header).size !== header.length)
       errors.push("Use a title column and distinct headers.");
     for (const e of parsed.errors) errors.push("CSV row " + ((e.row ?? 0) + 1) + ": " + e.message);
+    if (parsed.data.length > 100) return { rows, errors: ["Use up to 100 issues at once."] };
     if (!errors.length)
       parsed.data.forEach((row, i) => {
         if (row.length !== header.length) {
@@ -38,14 +39,18 @@ export function preview(input: string, csv: boolean) {
           i + 2,
         );
       });
-  } else
-    input.split(/\r\n?|\n/).forEach((title, i) => {
+  } else {
+    const lines = input.split(/\r\n?|\n/);
+    if (lines.filter((line) => line.trim()).length > 100)
+      return { rows, errors: ["Use up to 100 issues at once."] };
+    lines.forEach((title, i) => {
       if (!title.trim()) return;
       add(
         { title, url: /^https?:\/\//i.test(title.trim()) ? title.trim() : "", description: "" },
         i + 1,
       );
     });
+  }
   if (!errors.length && !issuesBatch.safeParse(rows).success)
     errors.push("Use 1–100 valid issues within the batch size limit.");
   return { rows, errors };

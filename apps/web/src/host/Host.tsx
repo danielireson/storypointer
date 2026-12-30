@@ -2,7 +2,16 @@ import { Throws } from "./Throws.tsx";
 import { Confetti, Timer, Mute, useCues } from "./Cues.tsx";
 import Queue, { navigate } from "./Queue.tsx";
 import { Estimate, Wrap, CloseRoom } from "./Wrap.tsx";
-import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from "react";
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { QrCode, List, RotateCcw, Eye } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
@@ -32,6 +41,28 @@ export default function Host({ s }: { s: Live }) {
   const loaded = useCallback(() => setReady(true), []);
   const [qr, showQR] = useState<boolean>();
   const [drawer, toggle] = useState(false);
+  const queueButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const [narrow, setNarrow] = useState(() => matchMedia("(max-width:1040px)").matches);
+  useEffect(() => {
+    const size = matchMedia("(max-width:1040px)");
+    const update = () => setNarrow(size.matches);
+    size.addEventListener("change", update);
+    return () => size.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (!drawer || v.summary) return;
+    closeButton.current?.focus();
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !event.defaultPrevented) close();
+    }
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [drawer, !!v.summary]);
+  function close() {
+    toggle(false);
+    requestAnimationFrame(() => queueButton.current?.focus());
+  }
   const invite = location.origin + "/join?room=" + v.code;
   const visible = qr ?? !v.seats.length;
   const disabled = !s.online || !!s.pending;
@@ -50,13 +81,13 @@ export default function Host({ s }: { s: Live }) {
         <Mute cues={cues} />
       </Wrap>
     );
-  const compact = seats.length > 20;
+  const compact = seats.length > 20 || seats.some((p) => (p.value?.length ?? 0) > 3);
   const renderScene = !failed && !compact;
   const active = renderScene && ready;
   return (
     <main className={css.host}>
       {cues.celebrating && <Confetti />}
-      <div className={css.stage}>
+      <div className={css.stage} inert={narrow && drawer}>
         <header className={css.bar}>
           <div className="panel row">
             <Brand sub={v.code} />
@@ -90,7 +121,11 @@ export default function Host({ s }: { s: Live }) {
           <div className="row">
             <Timer s={s} />
             <Mute cues={cues} />
-            <button aria-expanded={drawer} onClick={() => toggle(!drawer)}>
+            <button
+              ref={queueButton}
+              aria-expanded={drawer}
+              onClick={() => (drawer ? close() : toggle(true))}
+            >
               <List /> Queue
             </button>
           </div>
@@ -194,14 +229,17 @@ export default function Host({ s }: { s: Live }) {
         </footer>
       </div>
       {drawer && (
-        <aside className={"stack " + css.drawer}>
-          <button onClick={() => toggle(false)}>Close queue</button>
+        <aside aria-label="Queue and participants" className={"stack " + css.drawer}>
+          <button ref={closeButton} onClick={close}>
+            Close queue
+          </button>
           <Queue s={s} />
           <h2>Participants</h2>
           {[...v.seats, ...v.spectators].map((p) => (
             <div className="row" key={p.id}>
               {p.name}
               <button
+                aria-label={"Remove " + p.name}
                 disabled={disabled}
                 onClick={() =>
                   confirm("Remove this participant?") && s.send({ type: "remove", seat: p.id })

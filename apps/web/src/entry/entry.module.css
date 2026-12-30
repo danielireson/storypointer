@@ -135,3 +135,17 @@
 .deck b {
   overflow-wrap: anywhere;
 }
+.join form,
+.entry form {
+  min-width: 0;
+}
+.join form :global(.pill),
+.entry form :global(.pill),
+.deck {
+  max-height: 22vh;
+  overflow: auto;
+  display: block;
+}
+.deck {
+  display: flex;
+}
