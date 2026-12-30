@@ -1,3 +1,4 @@
+import { blockScene } from "./fallback.ts";
 import { test, expect, type Page, type Locator } from "@playwright/test";
 import type axe from "axe-core";
 async function audit(page: Page, state: string) {
@@ -32,7 +33,7 @@ test("keyboard-only estimation and WCAG checks across primary views", async ({
   browserName,
 }) => {
   test.setTimeout(180000);
-  await host.route("**/Scene-*.js", (r) => r.abort());
+  await blockScene(host);
   if (browserName === "chromium")
     await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await host.goto("/");
@@ -79,6 +80,8 @@ test("keyboard-only estimation and WCAG checks across primary views", async ({
   await expect(host.getByText("Accepted · 5")).toBeVisible();
   await press(host, "Summary");
   await expect(host.getByText("Round history")).toBeVisible();
+  await expect(hand.getByRole("status").filter({ hasText: "Summary" })).toBeVisible();
+  await expect(hand.getByText("Voting open")).toHaveCount(0);
   await audit(host, "Summary");
   await press(host, "Copy summary");
   if (browserName === "chromium")

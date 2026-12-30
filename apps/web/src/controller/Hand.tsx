@@ -11,7 +11,9 @@ export default function Hand({ s }: { s: Live }) {
       <header className="row">
         <Brand sub={v.code} />
         <b>{self?.name}</b>
-        <span className="pill">{watching ? "Spectator" : "Player"}</span>
+        <span role="status" className="pill">
+          {watching ? "Spectator" : "Player"}
+        </span>
       </header>
       <section className="panel stack">
         <Progress s={s} />
@@ -40,7 +42,14 @@ export default function Hand({ s }: { s: Live }) {
             {v.result.votes.map((b) => (
               <li key={b.id} className="row">
                 {b.name}
-                <strong>{b.value ?? "Abstained"}</strong>
+                <strong className="row">
+                  {b.value && (b.value === v.result?.high || b.value === v.result?.low) && (
+                    <span className={css.extreme}>
+                      {b.value === v.result.high ? "High" : "Low"}
+                    </span>
+                  )}
+                  {b.value ?? "Abstained"}
+                </strong>
               </li>
             ))}
           </ul>

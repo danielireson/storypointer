@@ -8,12 +8,16 @@ import {
   Color,
   Object3D,
   Mesh,
+  PlaneGeometry,
+  RingGeometry,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
   PerspectiveCamera,
   SRGBColorSpace,
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { position, tableSize, type PublicSeat } from "../layout.ts";
+import { cardRadius, position, tableSize, type PublicSeat } from "../layout.ts";
 type Props = {
   seats: PublicSeat[];
   high: string | null;
@@ -88,10 +92,10 @@ function Players({ seats }: { seats: PublicSeat[] }) {
     const parts = [shirts.current!, heads.current!, hair.current!];
     const obj = new Object3D();
     const color = new Color();
-    const scale = seats.length > 10 ? 0.74 : 1;
+    const scale = (seats[0]?.places ?? 0) > 10 ? 0.74 : 1;
     for (const mesh of parts) mesh.count = seats.length;
     seats.forEach((seat, i) => {
-      const { x, y } = position(i, seats.length);
+      const { x, y } = position(seat.slot, seat.places);
       const seed = parseInt(seat.id.slice(0, 6), 16);
       const palette = [
         colours[seed % colours.length]!,
@@ -130,6 +134,24 @@ function Players({ seats }: { seats: PublicSeat[] }) {
     </>
   );
 }
+function cardResources() {
+  return {
+    front: new RoundedBoxGeometry(0.64, 0.055, 1, 2, 0.027),
+    back: new PlaneGeometry(0.56, 0.92),
+    mark: new RingGeometry(0.09, 0.13, 4),
+    white: new MeshLambertMaterial({ color: "#ffffff" }),
+    green: new MeshLambertMaterial({ color: "#1b4d35", side: DoubleSide }),
+    ivory: new MeshBasicMaterial({ color: "#f9f7ed" }),
+  };
+}
+function cardPosition(index: number, count: number) {
+  const { x, y } = position(index, count);
+  const radius = cardRadius(index, count);
+  return {
+    left: x * radius * (count > 12 ? 3.55 : 3.04),
+    depth: y * radius * (count > 12 ? 2.45 : count > 10 ? 2.22 : 2.04),
+  };
+}
 function Card({
   seat,
   i,
@@ -143,11 +165,12 @@ function Card({
   n: number;
   extreme: boolean;
   reduced: boolean;
-  geometry: RoundedBoxGeometry;
+  geometry: ReturnType<typeof cardResources>;
 }) {
   const group = useRef<Group>(null);
   const back = useRef<Mesh>(null);
   const { x, y } = position(i, n);
+  const { left, depth } = cardPosition(i, n);
   const { invalidate } = useThree();
   const face = seat.value !== null;
   const dealStart = useRef(face ? -Infinity : performance.now());
@@ -165,27 +188,30 @@ function Card({
     };
     const away = (1 - p.deal) ** 2;
     group.current.position.set(
-      x * (3.04 + away),
+      left + x * away,
       0.055 + away * 0.25 + Math.sin(Math.PI * p.flip) * 0.63 + (extreme ? 0.12 : 0),
-      y * (2.04 + away * 0.74),
+      depth + y * away * 0.74,
     );
     group.current.rotation.z = p.flip * Math.PI;
     back.current.visible = p.flip < 0.5;
     if (p.deal < 1 || (face && p.flip < 1)) invalidate();
   });
   return (
-    <group ref={group} scale={n > 10 ? 0.68 : 1}>
-      <mesh castShadow geometry={geometry}>
-        <meshLambertMaterial color="#ffffff" />
-      </mesh>
-      <mesh ref={back} position={[0, 0.032, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.56, 0.92]} />
-        <meshLambertMaterial color="#1b4d35" side={DoubleSide} />
-      </mesh>
-      <mesh position={[0, 0.036, 0]} rotation={[-Math.PI / 2, 0, Math.PI / 4]}>
-        <ringGeometry args={[0.09, 0.13, 4]} />
-        <meshBasicMaterial color="#f9f7ed" />
-      </mesh>
+    <group ref={group} scale={n > 15 ? 0.59 : n > 10 ? 0.72 : 1}>
+      <mesh castShadow geometry={geometry.front} material={geometry.white} />
+      <mesh
+        ref={back}
+        position={[0, 0.032, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        geometry={geometry.back}
+        material={geometry.green}
+      />
+      <mesh
+        position={[0, 0.036, 0]}
+        rotation={[-Math.PI / 2, 0, Math.PI / 4]}
+        geometry={geometry.mark}
+        material={geometry.ivory}
+      />
     </group>
   );
 }
@@ -193,8 +219,13 @@ function Stage(props: Props & { lite: boolean; reduceQuality: () => void }) {
   const { gl, camera, size, invalidate } = useThree();
   const { seats, revealed, onFailure, onReady } = props;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const geometry = useMemo(() => new RoundedBoxGeometry(0.64, 0.055, 1, 2, 0.027), []);
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  const geometry = useMemo(cardResources, []);
+  useEffect(
+    () => () => {
+      for (const asset of Object.values(geometry)) asset.dispose();
+    },
+    [geometry],
+  );
   // Probe only at mount. Keep labels at native resolution even on slow GPUs.
   useEffect(() => {
     if (props.lite) return;
@@ -226,18 +257,21 @@ function Stage(props: Props & { lite: boolean; reduceQuality: () => void }) {
     const root = gl.domElement.closest("[data-scene]");
     root?.setAttribute("data-framed", String(Math.round(width)));
     const point = new Vector3();
-    seats.forEach((s, i) => {
+    seats.forEach((s) => {
       const node = root?.querySelector<HTMLElement>(`[data-seat="${s.id}"]`);
       if (!node) return;
-      const { x, y } = position(i, seats.length);
+      const { x, y } = position(s.slot, s.places);
       function anchor(prefix: string, a: number, b: number, c: number) {
         point.set(a, b, c).project(camera);
         node?.style.setProperty("--" + prefix + "x", 50 * (1 + point.x) + "%");
         node?.style.setProperty("--" + prefix + "y", 50 * (1 - point.y) + "%");
       }
-      anchor("name", 5.34 * x, seats.length > 10 ? 0.96 + (i % 2) * 0.3 : 1.24, 3.78 * y);
+      const height = s.places > 10 ? 0.96 + (s.slot % 2) * 0.3 : 1.24;
+      const front = s.places > 12 && y > 0.7;
+      anchor("name", 5.34 * x, front ? height - 0.33 : height, 3.78 * y);
       const extreme = s.value && (s.value === props.high || s.value === props.low);
-      anchor("card", 3.04 * x, extreme ? 0.2 : 0.075, 2.04 * y);
+      const { left, depth } = cardPosition(s.slot, s.places);
+      anchor("card", left, extreme ? 0.2 : 0.075, depth);
     });
     invalidate();
   }, [camera, size, gl, seats, revealed, reduced, props.high, props.low, invalidate]);
@@ -257,14 +291,14 @@ function Stage(props: Props & { lite: boolean; reduceQuality: () => void }) {
       />
       <Surface lite={props.lite} />
       <Players seats={seats} />
-      {seats.map((seat, i) =>
+      {seats.map((seat) =>
         seat.voted ? (
           <Card
             key={seat.id + props.round}
             geometry={geometry}
             seat={seat}
-            i={i}
-            n={seats.length}
+            i={seat.slot}
+            n={seat.places}
             reduced={reduced}
             extreme={!!seat.value && (seat.value === props.high || seat.value === props.low)}
           />
@@ -309,6 +343,12 @@ export default memo(
     a.seats.length === b.seats.length &&
     a.seats.every((seat, i) => {
       const next = b.seats[i]!;
-      return seat.id === next.id && seat.voted === next.voted && seat.value === next.value;
+      return (
+        seat.slot === next.slot &&
+        seat.places === next.places &&
+        seat.id === next.id &&
+        seat.voted === next.voted &&
+        seat.value === next.value
+      );
     }),
 );

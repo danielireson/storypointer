@@ -68,16 +68,18 @@ export function Status({ s }: { s: Live }) {
 }
 export function Progress({ s }: { s: Live }) {
   const v = s.view;
+  if (v.phase === "summary")
+    return (
+      <span role="status" className="pill">
+        Summary
+      </span>
+    );
   const eligible =
     v.result?.votes.map((b) => ({ voted: b.value !== null })) ?? v.seats.filter((p) => p.eligible);
   return (
     <div className="row">
       <span className="visually-hidden" role="status">
-        {v.deadline
-          ? "Revealing cards in three seconds"
-          : v.result
-            ? "Cards revealed"
-            : "Voting open"}
+        {v.deadline ? "Revealing cards" : v.result ? "Cards revealed" : "Voting open"}
       </span>
       <span className="pill">
         {v.result ? "Revealed" : v.deadline ? <Remaining session={s} end={v.deadline} /> : "Voting"}

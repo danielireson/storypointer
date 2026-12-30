@@ -71,6 +71,21 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.space:not([data-scene="compact"]) .name {
+  display: flex;
+  white-space: pre;
+  width: max-content;
+  align-items: center;
+}
+.name svg {
+  flex: none;
+  margin-right: 4px;
+}
+.prefix {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
 .card {
   width: clamp(38px, 5cqw, 74px);
   aspect-ratio: 0.72;
@@ -90,6 +105,7 @@
   outline: 4px solid #d97706;
 }
 .card small {
+  white-space: nowrap;
   position: absolute;
   top: 105%;
   font: 650 13px "Inter Variable";
@@ -201,14 +217,32 @@
   left: auto !important;
   flex-shrink: 0;
 }
-.roster:has(li:nth-child(11)):not(:has(li:nth-child(21))) .name {
+.space:not([data-scene="compact"])
+  .roster:is([data-density="medium"], [data-density="dense"])
+  .name {
   font-size: 12px;
-  max-width: 88px;
+  max-width: min(88px, 17cqh);
   padding: 4px 6px;
 }
-.roster:has(li:nth-child(11)):not(:has(li:nth-child(21))) .card {
-  width: min(3.5cqw, 5.5cqh);
-  font-size: 16px;
+.space:not([data-scene="compact"]) .roster:not([data-density="small"]) .face {
+  background: white;
+  width: clamp(34px, 7cqh, 46px);
+  height: clamp(38px, 9cqh, 58px);
+  font-size: clamp(15px, 3.4cqh, 20px);
+  line-height: 1;
+  align-content: center;
+  gap: 2px;
+  outline-width: 2px;
+  box-shadow: var(--shadow);
+}
+.space:not([data-scene="compact"]) .roster:not([data-density="small"]) .card small {
+  position: static;
+  font-size: 11px;
+}
+.space:not([data-scene="compact"]) .roster[data-density="dense"] .card {
+  width: 34px;
+  height: 36px;
+  font-size: 15px;
 }
 .drawer {
   animation: drawer 0.26s ease-out;
@@ -289,4 +323,65 @@
 .drawer {
   min-width: min(320px, 100vw);
   max-width: 100vw;
+}
+.bar,
+.stage footer,
+.invite {
+  animation: hud 120ms ease-out;
+}
+@keyframes hud {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.stage {
+  container: stage / inline-size;
+}
+@container stage (max-width:1150px) {
+  .bar :global(.row),
+  .bar :global(.brand) {
+    gap: 6px;
+  }
+  .bar :global(.panel) {
+    padding: 6px;
+  }
+  .bar > div > button {
+    padding-inline: 8px;
+  }
+  .bar :global(.brand) {
+    font-size: 16px;
+  }
+  .bar :global(.mark) {
+    padding: 6px;
+  }
+}
+@container stage (max-width:980px) {
+  .bar :global(.brand) :global(.mark) {
+    display: none;
+  }
+  .bar button {
+    font-size: 13px;
+  }
+  .bar :global(.panel) :global(.mono) {
+    font-size: 13px;
+  }
+}
+
+.space[data-inviting="true"] {
+  margin-right: 240px;
+}
+.space[data-inviting="true"] .invite {
+  left: calc(100% + 12px);
+  width: 222px;
+}
+@container stage (max-width: 860px) {
+  .space[data-inviting="true"] {
+    margin-right: 0;
+    margin-top: 306px;
+  }
+  .space[data-inviting="true"] .invite {
+    left: auto;
+    bottom: calc(100% + 12px);
+  }
 }

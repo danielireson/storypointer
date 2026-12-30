@@ -37,7 +37,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 14px 6px;
   padding: 20px 0 10px;
 }
 .deck button {
@@ -123,4 +123,12 @@
   position: absolute;
   top: 100%;
   left: 0;
+}
+.extreme {
+  font:
+    600 13px "Inter Variable",
+    sans-serif;
+  padding: 4px 8px;
+  border: 2px solid #d97706;
+  border-radius: 12px;
 }

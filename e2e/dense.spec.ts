@@ -1,0 +1,77 @@
+import { test, expect } from "@playwright/test";
+import { io, type Socket } from "socket.io-client";
+import type { Reply } from "../packages/contracts/src/index.ts";
+
+import { blockScene } from "./fallback.ts";
+
+for (const mode of ["2d", "3d"])
+  test(
+    mode + " crowded results keep labels separate from votes with the drawer open",
+    async ({ page, baseURL }) => {
+      test.setTimeout(180000);
+      const sockets: Socket[] = [];
+      await page.setViewportSize({ width: 1280, height: 720 });
+      const button = (name: string) => page.getByRole("button", { name, exact: true });
+      if (mode === "2d") await blockScene(page);
+      await page.goto("/");
+      await button("Create table").click();
+      await expect(page.locator('[data-scene="' + mode + '"]')).toBeVisible();
+      const code = new URL(page.url()).searchParams.get("room")!;
+      try {
+        let round = 0;
+        let instance = "";
+        for (const size of [10, 12, 19, 20]) {
+          round++;
+          while (sockets.length < size) {
+            const socket = io(baseURL, { forceNew: true, transports: ["websocket"] });
+            const name = "Participant with a long name " + sockets.length;
+            sockets.push(socket);
+            const r: Reply = await socket.timeout(5000).emitWithAck("command", {
+              id: crypto.randomUUID(),
+              command: { type: "join", name, code },
+            });
+            instance = r.credentials!.instance;
+          }
+          await Promise.all(
+            sockets.map((socket, i) =>
+              socket.timeout(5000).emitWithAck("command", {
+                id: crypto.randomUUID(),
+                instance,
+                command: { type: "pick", round, value: i % 2 ? "89" : "13" },
+              }),
+            ),
+          );
+          await expect(page.getByText(size + " / " + size + " voted")).toBeVisible();
+          await button("Queue").click();
+          await button("Reveal cards").click();
+          await expect(button("Re-vote")).toBeVisible();
+          const scene = page.locator("[data-scene]");
+          await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+          if (process.env.CAPTURE)
+            await page.screenshot({ path: "tmp/dense" + mode + "-" + size + ".png" });
+          const overlaps = await scene.evaluate((root) => {
+            const list = Array.from(root.querySelectorAll("[data-seat] > span, [data-seat] small"));
+            const rects = list.map((el) => el.getBoundingClientRect());
+            const hits: string[] = [];
+            for (const [i, a] of rects.entries()) {
+              for (const [j, b] of rects.entries()) {
+                if (i >= j || list[i]!.contains(list[j]!)) continue;
+                if (
+                  Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                  Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+                )
+                  hits.push(i + "-" + j);
+              }
+            }
+            return hits;
+          });
+          expect.soft(overlaps, size + " seats").toEqual([]);
+          await button("Close queue").click();
+          await button("Re-vote").click();
+          await expect(page.getByText("0 / " + size + " voted")).toBeVisible();
+        }
+      } finally {
+        sockets.forEach((s) => s.close());
+      }
+    },
+  );
