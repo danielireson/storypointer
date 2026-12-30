@@ -367,7 +367,6 @@ export default function Entry({ s }: { s: Session }) {
           </button>
         </form>
       </div>
-      <footer>No sign-up required</footer>
     </main>
   );
 }

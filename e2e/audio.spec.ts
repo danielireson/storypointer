@@ -120,6 +120,8 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
   await expect.poll(probe).toMatchObject({ starts: 4, celebrations: 1 });
   await expect(host.locator("body")).toHaveAttribute("data-delays", "0.19,0.48,0.19,0.15,");
   host.once("dialog", (d) => d.accept());
+  await press("View summary");
+  host.once("dialog", (d) => d.accept());
   await press("Close session");
   await expect.poll(async () => (await probe()).closed).toBe(3);
   await Promise.all(guests.map((g) => g.close()));

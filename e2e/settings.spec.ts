@@ -17,7 +17,7 @@ test("protected custom table validates before entry and resumes without password
   await host.getByRole("button", { name: "Create session" }).click();
   await expect(host).toHaveURL(/host\?room=/);
   await expect(host.locator("header").getByText("Refinement")).toBeVisible();
-  await expect(host.locator("footer > [role=status]")).toHaveText("Waiting for a vote");
+  await expect(host.locator("footer > [role=status]")).toHaveText("Waiting for participants");
   const link = host.url().replace("/host?", "/join?");
   const hand = await browser.newPage();
   await hand.goto(link);
@@ -32,6 +32,7 @@ test("protected custom table validates before entry and resumes without password
   const identity = hand.locator("header").getByRole("status");
   await expect(identity).toHaveText("Alex");
   await expect(identity).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(host.getByText("Waiting for a vote")).toBeVisible();
   await hand.getByRole("button", { name: "Vote M" }).click();
   await expect(host.getByText("Waiting for a vote")).toHaveCount(0);
   await expect(hand.getByRole("button", { name: "Withdraw M" })).toBeVisible();

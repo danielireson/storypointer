@@ -88,6 +88,7 @@ test("keyboard-only estimation and WCAG checks across primary views", async ({
     expect(await host.evaluate(() => navigator.clipboard.readText())).toContain("Two — 5");
   await press(host, "Resume session");
   await expect(button(hand, "Vote 3")).toBeEnabled();
+  await press(host, "View summary");
   host.once("dialog", (d) => d.accept());
   await press(host, "Close session");
   await expect(hand.getByText("Session has ended")).toBeVisible();

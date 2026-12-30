@@ -23,7 +23,7 @@
 }
 .bar :global(.brand) {
   flex-direction: row;
-  margin-top: 4px;
+  margin: 4px 0 0;
 }
 .tools {
   display: grid;
@@ -510,6 +510,7 @@
   }
   .bar :global(.brand) {
     flex-direction: column;
+    margin-inline: auto;
     font-size: 18px;
     text-align: center;
   }

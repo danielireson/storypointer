@@ -193,6 +193,8 @@ test("a pasted code, password retry and reconnect preserve a private phone vote"
     await action(host, "Reveal cards").tap();
     await expect(hand.getByText("Size 63 × 1")).toBeVisible();
     host.once("dialog", (d) => d.accept());
+    await action(host, "View summary").tap();
+    host.once("dialog", (d) => d.accept());
     await action(host, "Close session").tap();
   } finally {
     await hand.close();

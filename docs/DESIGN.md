@@ -19,7 +19,7 @@ The six optional, gitignored exports illustrate composition and hierarchy. Follo
 
 ## Branding and invitations
 
-Use the shared [three-card logo](../apps/web/src/shared/logo.svg) with **Storypointer** and **Planning poker** beneath the name. Put the logo to the left of the text on desktop hosts and private controllers. Stack it above the text wherever the brand is centered, including entry, join, loading, full-screen notices, summary and mobile hosts. On desktop the host header has three columns.
+Use the shared [three-card logo](../apps/web/src/shared/logo.svg) with **Storypointer** and **Planning poker** beneath the name. Link the entire brand to the homepage without closing the session. Put the logo to the left of the text on desktop hosts and private controllers. Stack it above the text wherever the brand is centered, including entry, join, loading, full-screen notices, summary and mobile hosts. On desktop the host header has three columns.
 
 | Position | Contents |
 | --- | --- |
@@ -33,7 +33,7 @@ Keep the issue panel and footer centered as the copy label changes or a sidebar 
 
 Show one 320px sidebar at a time between header and footer, without a left border, shadow or slide animation. Reframe the table in the remaining space on desktop. On smaller screens let the sidebar overlay the stage and keep both toggles reachable. Preserve drafts across switches.
 
-Above the footer actions, use one space for **Waiting for a vote**, **Reconnecting…** and **Discussion time is up**. Prioritise connection problems. Match the waiting text to the session name. Clear expiry feedback after three seconds or a view change and never replay it on reload.
+Above the footer actions, use one space for **Waiting for participants** while there are no voting seats, **Waiting for a vote** once seated, **Reconnecting…** and **Discussion time is up**. Prioritise connection problems. Match the waiting text to the session name. Clear expiry feedback after three seconds or a view change and never replay it on reload.
 
 ## Phone layouts
 
@@ -108,7 +108,7 @@ Use warm, direct sentence case. Use **Create session**, **Join session**, **Copy
 
 ## Interaction states
 
-- **Landing.** Set “Real-time planning poker” above “for remote teams” as one sentence. Balance space around the borderless, shadow-free preview. Deal fictional cards once in shuffled order with independent angles, flip together and show the sample average. Show the finished state immediately with reduced motion. Use “No sign-up required” in the footer.
+- **Landing.** Set “Real-time planning poker” above “for remote teams” as one sentence. Balance space around the borderless, shadow-free preview. Deal fictional cards once in shuffled order with independent angles, flip together and show the sample average. Show the finished state immediately with reduced motion.
 - **Create.** Align the bottoms of the actions in the equal-height **Host a session** and **Join a session** panels. Keep the editable date, estimation scale, custom values and scale preview visible. Put the unsure card, password and reveal settings under **More options**. Enable creation with valid defaults.
 - **Join.** Keep the session code editable and select a prefilled value on focus. Leave the name field blank. Left-align **Participant** and **Observer** under **Role**. Show the participant name in a white pill on the controller and append the observer role when applicable.
 - **Validation.** Place accessible inline alerts below invalid fields with an icon and left-aligned text on pale red. Keep entry messages to one short line without a final period. Clear on correction and retain the name on retry. Use the same alert treatment for import errors.
@@ -121,7 +121,7 @@ Use warm, direct sentence case. Use **Create session**, **Join session**, **Copy
 - **Recovery.** Indicate connection loss, disable unavailable actions and restore the current phase on reconnect. When the host is absent, show “Waiting for the host to return”, keep voting available during voting and disable new reveals. Continue any active countdown under the [roster rules](PRODUCT.md#reveal-precedence).
 - **Expiry.** Show a five-minute warning with the remaining time and **Keep session open** on host and controllers. Dismiss it when activity resumes.
 - **Full-screen notices.** Center loading and recovery notices. Use a single primary action, **Back to home**, after leaving, removal, closure, expiry or restart. Explain the reason when known. Use **Session has ended** for closure, expiry or restart. Explain that history is unavailable. Only attribute closure to the host when confirmed.
-- **Summary.** Open with **View summary**. Keep **Copy summary** and **Resume session** available before closure. Confirm closing and explain that the history will disappear.
+- **Summary.** Open with **View summary**. Keep **Copy summary** and **Resume session** available before closure. Place **Close session** only beside **Resume session** in the summary. Confirm closing and explain that the history will disappear.
 
 ### Discussion after reveal
 

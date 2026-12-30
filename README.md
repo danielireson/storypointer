@@ -42,7 +42,7 @@ Open http://127.0.0.1:5187/ and choose **Create session**. Share only the host w
 
 Sessions start with **Quick vote 1**. Use **Re-vote** to estimate the same item again. Choose **New quick vote** after a reveal or in **Queue** to estimate a separate item without adding an issue. Each revealed quick vote gets its own summary entry.
 
-Tap a selected card again to withdraw before countdown. After reveal, **Ask the team** lets eligible groups [clarify a disagreement](docs/PRODUCT.md#reveal-the-reasons). **Close session** ends the room for everyone. Restarting Fastify clears all rooms.
+Tap a selected card again to withdraw before countdown. After reveal, **Ask the team** lets eligible groups [clarify a disagreement](docs/PRODUCT.md#reveal-the-reasons). Open **View summary** and choose **Close session** to end the session for everyone. Restarting Fastify clears all rooms.
 
 Use the [quick vote smoke test](docs/DEPLOYMENT.md#quick-vote-smoke-test) for a two-participant walkthrough. The [full release checks](docs/DEPLOYMENT.md#smoke-test) also cover issues, agreed estimates and summary export.
 

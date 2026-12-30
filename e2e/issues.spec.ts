@@ -66,6 +66,7 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   await button(host, "Resume session").click();
   await expect(button(p, "Vote 3")).toBeEnabled();
   expect(outbound).toEqual([]);
+  await button(host, "View summary").click();
   host.once("dialog", (d) => d.accept());
   await button(host, "Close session").click();
   await expect(p.getByText("Session has ended")).toBeVisible();

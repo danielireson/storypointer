@@ -32,7 +32,7 @@ export function Estimate({ s }: { s: Live }) {
     </div>
   );
 }
-export function CloseRoom({ s }: { s: Live }) {
+function CloseSession({ s }: { s: Live }) {
   return (
     <button
       disabled={!s.online || !!s.pending}
@@ -61,6 +61,7 @@ export function Wrap({ s }: { s: Live }) {
           <button disabled={!s.online || !!s.pending} onClick={() => navigate(s, "resume")}>
             Resume session
           </button>
+          <CloseSession s={s} />
           {text && <Copy text={text} label="Copy summary" />}
         </div>
       </div>
@@ -106,7 +107,6 @@ export function Wrap({ s }: { s: Live }) {
       </section>
       <footer className="row">
         <p>Copy your summary before closing. This session won’t be saved.</p>
-        <CloseRoom s={s} />
       </footer>
     </main>
   );

@@ -61,6 +61,7 @@ test("host toolbar keeps branding on the left and link sharing on the right", as
   await expect(page).toHaveURL(/host\?room=/);
   const code = new URL(page.url()).searchParams.get("room")!;
   await expect(copy).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close session" })).toHaveCount(0);
   await checkLogo("left");
   await expect(brand).toHaveText("StorypointerPlanning poker");
   await expect(page.locator("header")).not.toContainText(code);
@@ -76,6 +77,14 @@ test("host toolbar keeps branding on the left and link sharing on the right", as
   await expect(brand).toHaveCSS("text-align", "center");
   await checkLogo("above");
   await expect(brand).toHaveText("StorypointerPlanning poker");
+  await expect(
+    page
+      .getByRole("button", { name: "Resume session" })
+      .locator("..")
+      .getByRole("button", { name: "Close session" }),
+  ).toBeVisible();
+  await brand.click();
+  await expect(page).toHaveURL("/");
 });
 
 test("landing panels align and keep extra settings behind More options", async ({ page }) => {
@@ -127,6 +136,7 @@ test("landing panels align and keep extra settings behind More options", async (
   await expect(preview).not.toContainText("?");
   await page.getByRole("button", { name: "Create session" }).click();
   await expect(page.locator("header").getByText(date, { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "View summary" }).click();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Close session" }).click();
   await expect(page.getByText("Session has ended")).toBeVisible();
@@ -254,6 +264,7 @@ test("a shared link prefills an editable code under a centered wordmark", async 
     await hand.getByRole("button", { name: "Join session" }).click();
     await expect(hand.getByRole("button", { name: "Vote 3", exact: true })).toBeEnabled();
     await expect(hand).toHaveURL("/join?room=" + code);
+    await host.getByRole("button", { name: "View summary" }).click();
     host.once("dialog", (dialog) => dialog.accept());
     await host.getByRole("button", { name: "Close session" }).click();
     await expect(

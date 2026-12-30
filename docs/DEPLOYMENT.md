@@ -90,7 +90,7 @@ Start with a quick vote, which requires no queued issue. Use the [environment in
 3. Select 3 and 8. Inspect messages and screens to verify the host sees only progress and each voter sees only their own pick.
 4. Choose **Reveal cards**. Check the countdown, simultaneous display, 5.5 average, 50% agreement and both extremes. Confirm the host can act immediately and refreshing a revealed table does not replay the deal.
 5. Re-vote, select a card and reload that controller. Verify the same seat and private vote return. Refresh the host and check facilitator controls return.
-6. Finish the re-vote. For a standalone quick vote test, close the room and verify prior credentials cannot restore it.
+6. Finish the re-vote. For a standalone quick vote test, open **View summary**, choose **Close session** and verify prior credentials cannot restore it.
 
 ## Smoke test
 

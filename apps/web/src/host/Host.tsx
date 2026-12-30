@@ -1,7 +1,7 @@
 import { Discussion } from "../shared/Discussion.tsx";
 import { Confetti, Timer, useCues } from "./Cues.tsx";
 import Queue, { navigate, NewQuickVote } from "./Queue.tsx";
-import { Estimate, Wrap, CloseRoom } from "./Wrap.tsx";
+import { Estimate, Wrap } from "./Wrap.tsx";
 import {
   Component,
   lazy,
@@ -307,7 +307,6 @@ export default function Host({ s }: { s: Live }) {
           <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "summary")}>
             View summary
           </button>
-          <CloseRoom s={s} />
         </div>
       </footer>
       {drawer && (

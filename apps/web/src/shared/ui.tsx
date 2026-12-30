@@ -14,12 +14,12 @@ export function InlineAlert({ children, id }: { children: ReactNode; id?: string
 
 export function Brand() {
   return (
-    <div className="brand">
+    <a className="brand" href="/" title="Back to home">
       <img src={logo} alt="" width="42" height="36" />
       <span>
         Storypointer<small>Planning poker</small>
       </span>
-    </div>
+    </a>
   );
 }
 export function Copy({ text, label }: { text: string; label: string }) {
@@ -91,7 +91,12 @@ export function Status({ s, waiting = false }: { s: Live; waiting?: boolean }) {
     : s.error || (!v.hostPresent ? "Waiting for the host to return" : "");
   return (
     <div role="status" className="status">
-      {notice || (expired ? "Discussion time is up" : waiting && <span>Waiting for a vote</span>)}
+      {notice ||
+        (expired
+          ? "Discussion time is up"
+          : waiting && (
+              <span>{v.seats.length ? "Waiting for a vote" : "Waiting for participants"}</span>
+            ))}
       {v.warning && (
         <button onClick={() => s.send({ type: "keep" })}>
           Keep session open · <Remaining session={s} end={v.expires} />
