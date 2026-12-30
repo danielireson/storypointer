@@ -1,3 +1,4 @@
+import { blockScene } from "./fallback.ts";
 import { test, expect, type Page } from "@playwright/test";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 async function interrupt(page: Page) {
@@ -37,7 +38,7 @@ test("recovers an interrupted first reply, latest pick and missed reveal without
   page: host,
   browser,
 }) => {
-  await host.route("**/Scene-*.js", (route) => route.abort());
+  await blockScene(host);
   const h = await interrupt(host);
   await host.goto("/");
   h.drop("create");
@@ -73,7 +74,7 @@ test("storage denial allows voting and stale credentials are cleared on return",
   page: host,
   browser,
 }) => {
-  await host.route("**/Scene-*.js", (route) => route.abort());
+  await blockScene(host);
   await host.goto("/");
   await button(host, "Create table").click();
   await expect(host).toHaveURL(/host\?room=/);

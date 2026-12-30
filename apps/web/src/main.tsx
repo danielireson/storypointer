@@ -21,8 +21,10 @@ function App() {
               : "This room has ended"}
         </h1>
         <p>
-          {s.ended === "expired" ? "This room expired after inactivity. " : ""}The session history
-          is unavailable.
+          {s.ended === "expired" && "This room expired after inactivity. "}
+          {s.ended === "restart" && "The server restarted. "}
+          {s.ended === "closed" && "The facilitator closed the table. "}
+          The session history is unavailable.
         </p>
         <a href="/">Create table</a>
         <a href="/join">Join table</a>

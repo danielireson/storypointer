@@ -1,5 +1,5 @@
 import { defaults, presets, ordinaryCards, resolveDeck, type Reply } from "@storypointer/contracts";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Armchair, Spade } from "lucide-react";
 import { initialCode, type Session } from "../session/useRoom.ts";
 import { Brand } from "../shared/ui.tsx";
@@ -9,6 +9,9 @@ function Preview() {
   return (
     <div className={styles.preview} aria-hidden="true">
       <div className={styles.felt}>
+        <span className={"mono " + styles.progress}>
+          {names.length} / {names.length} voted
+        </span>
         {names.map((name, i) => {
           const angle = (Math.PI * (i + 0.5)) / 4;
           return (
@@ -65,16 +68,25 @@ export default function Entry({ s }: { s: Session }) {
   );
   const config = { ...defaults, auto, wider, title, cards: parsed.data ?? [], utilities };
   const deck = info?.deck ?? [];
+  // The session serialises commands. If a room code changes mid-lookup, wait
+  // for that request to finish before looking up the replacement code.
+  const requested = useRef("");
   useEffect(() => {
-    if (!s.online || !/^[A-Z0-9]{6}$/.test(code) || s.restoring) return;
-    let cancelled = false;
+    if (!s.online) requested.current = "";
+    if (
+      !s.online ||
+      s.pending ||
+      s.restoring ||
+      requested.current === code ||
+      !/^[A-Z0-9]{6}$/.test(code)
+    )
+      return;
+    requested.current = code;
     void s.send({ type: "lookup", code }).then((r) => {
-      if (!cancelled) setInfo(r?.room);
+      if (requested.current === code) setInfo(r?.room);
+      else if (r?.error) s.clearError();
     });
-    return () => {
-      cancelled = true;
-    };
-  }, [s.online, code]);
+  }, [s.online, s.pending, s.restoring, code]);
   const disabled = !s.online || !!s.pending;
   return (
     <main className={joining ? styles.join : styles.entry}>
@@ -100,9 +112,18 @@ export default function Entry({ s }: { s: Session }) {
       <div className={joining ? "" : styles.forms}>
         {!joining && (
           <section className="panel stack">
-            <h2>
-              <Spade /> Start a table
-            </h2>
+            <div className="row">
+              <h2>
+                <Spade /> Start a table
+              </h2>
+              <button
+                className="primary"
+                disabled={disabled || !parsed.success}
+                onClick={() => s.send({ type: "create", settings: config, password: lock })}
+              >
+                {s.pending?.type === "create" ? "Creating table…" : "Create table"} <ArrowRight />
+              </button>
+            </div>
             <label>
               Session name (optional)
               <input
@@ -166,13 +187,6 @@ export default function Entry({ s }: { s: Session }) {
               <input type="checkbox" checked={wider} onChange={(e) => setWider(e.target.checked)} />{" "}
               Allow players to reveal
             </label>
-            <button
-              className="primary"
-              disabled={disabled || !parsed.success}
-              onClick={() => s.send({ type: "create", settings: config, password: lock })}
-            >
-              Create table <ArrowRight />
-            </button>
           </section>
         )}
         <form
@@ -197,6 +211,7 @@ export default function Entry({ s }: { s: Session }) {
               placeholder="ABC234"
               value={code}
               onChange={(e) => {
+                requested.current = "";
                 s.clearError();
                 setInfo(undefined);
                 setPassword("");
@@ -242,7 +257,7 @@ export default function Entry({ s }: { s: Session }) {
           </div>
           {s.error && <p role="alert">{s.error}</p>}
           <button className={joining ? "primary" : ""} disabled={disabled}>
-            Join table <ArrowRight />
+            {s.pending?.type === "join" ? "Joining table…" : "Join table"} <ArrowRight />
           </button>
         </form>
       </div>

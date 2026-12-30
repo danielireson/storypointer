@@ -43,7 +43,8 @@ export function useRoom() {
   const [socket] = useState(() =>
     io({ autoConnect: false, transports: ["websocket"], reconnectionDelayMax: 4000 }),
   );
-  const ticket = useRef<Credentials | undefined>(saved());
+  const [initialTicket] = useState(saved);
+  const ticket = useRef<Credentials | undefined>(initialTicket);
   const current = useRef<View | null>(null);
   const [view, setView] = useState<View | null>(null);
   const [online, setOnline] = useState(false);
@@ -55,6 +56,9 @@ export function useRoom() {
   const unconfirmed = useRef<{ secret: string; host: boolean } | null>(null);
   const busy = useRef(false);
   const sync = useRef(0);
+  useEffect(() => {
+    if (ended) socket.disconnect();
+  }, [ended, socket]);
   function finish(reason: string) {
     const t = ticket.current;
     if (t)

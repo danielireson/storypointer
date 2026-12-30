@@ -1,3 +1,4 @@
+import { blockScene } from "./fallback.ts";
 import { test, expect } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer } from "node:net";
@@ -45,7 +46,7 @@ test("active tabs end cleanly on termination and after a forced process replacem
     else expect(code).toBe(0);
   }
   const hand = await browser.newPage();
-  await host.route("**/Scene-*.js", (route) => route.abort());
+  await blockScene(host);
   try {
     await boot();
     for (const signal of ["SIGKILL", "SIGTERM"] as const) {

@@ -1,3 +1,4 @@
+import { blockScene } from "./fallback.ts";
 import { expect, test, type Page } from "@playwright/test";
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
 async function checkWidth(page: Page) {
@@ -11,7 +12,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
 }) => {
   test.setTimeout(150000);
   await host.setViewportSize({ width: 1024, height: 768 });
-  await host.route("**/Scene-*.js", (r) => r.abort());
+  await blockScene(host);
   const hand = await browser.newPage({ viewport: { width: 320, height: 568 } });
   await host.goto("/");
   const deck = Array.from({ length: 64 }, (_, i) => String(i).padStart(32, "x"));

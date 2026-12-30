@@ -34,6 +34,9 @@ test("freehand from scanned and manual entry through closure", async ({
   a.on("request", (request) => requests.push(request.url()));
   await host.goto("/");
   await expect(btn(host, "Create table")).toBeEnabled();
+  const label = host.getByText("Marcus", { exact: true });
+  await expect(label).toBeVisible();
+  expect(await label.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(32);
   await shot(host, "desktop");
   await btn(host, "Create table").click();
   await expect(host).toHaveURL(/host\?room=/);

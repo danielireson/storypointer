@@ -46,6 +46,8 @@
     0 16px 20px #30261920;
 }
 .seat {
+  width: max-content;
+  white-space: nowrap;
   position: absolute;
   transform: translate(-50%, -62%);
   display: grid;
@@ -148,4 +150,15 @@
 }
 .deck {
   display: flex;
+}
+.progress {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  color: var(--pine);
+  border-radius: 20px;
+  padding: 6px 14px;
+  box-shadow: var(--shadow);
 }

@@ -1,3 +1,4 @@
+import { blockScene } from "./fallback.ts";
 import { test, expect } from "@playwright/test";
 declare global {
   interface Window {
@@ -15,7 +16,7 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
   browser,
 }) => {
   test.setTimeout(150000);
-  await host.route("**/Scene-*.js", (route) => route.abort());
+  await blockScene(host);
   await host.addInitScript(() => {
     const probe = (window.probe = {
       starts: 0,
