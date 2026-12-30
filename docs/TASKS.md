@@ -1,10 +1,10 @@
 # Storypointer roadmap
 
-**V1 is implemented and deployed.** The [first public release](VERIFICATION.md#first-public-release) at [storypointer.apps.danireson.com](https://storypointer.apps.danireson.com/) passed automated browser checks. Physical device, hardware performance and team validation remain open.
+**V1 is implemented and deployed.** The [current release](VERIFICATION.md#discussion-and-mobile-release) (`5aa6469`) at [storypointer.apps.danireson.com](https://storypointer.apps.danireson.com/) passed automated browser checks. Physical device, hardware performance and team validation remain open.
 
-**Local development** — P19–P21 implement [Reveal the reasons](PRODUCT.md#reveal-the-reasons) and the last-two-reveals comparison. P22 passed locally with 65 unit and integration tests and 37 Chrome checks. [P23](#p23--make-the-whole-app-work-better-on-mobile) tracks the reported phone usability issues. The public release predates these changes.
+**Deployed features** — P19–P21 implement [Reveal the reasons](PRODUCT.md#reveal-the-reasons) and the last-two-reveals comparison. P22 passed locally with 65 unit and integration tests and 37 Chrome checks. [P23](#p23--make-the-whole-app-work-better-on-mobile) tracks the reported phone usability issues. The release includes the initial mobile fixes.
 
-**Next task** — Test the local build on a physical iPhone and Android phone over a trusted LAN. Start with a protected invite, a pasted code, the on-screen keyboard and a private vote across app switching. Use the [mobile checklist](#p23--make-the-whole-app-work-better-on-mobile) and record device-specific failures before moving on to the experimental backlog.
+**Next task** — Scan the public QR code and repeat the [smoke test](DEPLOYMENT.md#smoke-test) on physical iPhone and Android devices. Repeat on a trusted LAN. Start with a protected invite, a pasted code, the on-screen keyboard and a private vote across app switching. Use the [mobile checklist](#p23--make-the-whole-app-work-better-on-mobile) and record device-specific failures before moving on to the experimental backlog.
 
 ## The bigger idea
 

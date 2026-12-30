@@ -133,9 +133,17 @@ Local development after the first deployment. The initial game test failed when 
 
 ## Mobile verification
 
-Local build at `2893f66`. These results use synthetic rooms and automated browser contexts. The public release predates the changes.
+Local build at `2893f66`. These results use synthetic rooms and automated browser contexts. The first public release predates the changes.
 
 - `e2e/mobile.spec.ts` covers a touch host and a private hand, entry, issue editing, a vote and swap, reload, reveal, acceptance, summary and closure. The layout checks sample 320, 375, 390 and 430 CSS pixels in portrait and 667 × 320 in landscape. The host roster now separates names and cards, both entry actions fit at 320 × 568 and private cards measure at least 44 × 44 CSS pixels in the default deck. The existing limits suite checks zoom and a simulated bottom inset.
 - Chrome’s clipboard reproduced a leading space truncating the last character of a six-character room code. The input now normalises a complete code before the length limit applies. Added scroll margin after the password input was partly clipped at 320 × 272. Enabled touch on the test host after a fixture rejected a tap. The protected flow passed with password correction, a 64-card deck, switching browser pages, a WebSocket interruption and restoration of the private selection.
 - WebKit and Firefox in the Linux Playwright 1.66.1 Noble image each passed the discussion walkthrough and both mobile flows. Their paste cases use a synthetic event. Chrome uses the browser clipboard. None of these runs verifies native keyboards, real app suspension, physical QR scanning, thumb reach or assistive technology. See [P23](TASKS.md#p23--make-the-whole-app-work-better-on-mobile).
 - All 37 Chrome cases passed against the final built app at `2893f66` without a retry, including the new clipboard regression. Run `pnpm build` and `pnpm test:e2e --timeout=270000 --retries=1 --reporter=list` to repeat the final suite. Formatting, lint, workspace boundaries and strict type checking passed. During simultaneous Firefox testing the 500-round unit case exceeded its five-second timeout. A separate run of `pnpm test` passed all 65 tests with unchanged limits. The production build passed with the existing lazy 3D chunk size warning.
+
+## Discussion and mobile release
+
+On 30 December 2026, Dokku deployed `5aa6469637cb53019ca21ba22a7c43ae73208dde` from master to [Storypointer](https://storypointer.apps.danireson.com/). The previous healthy revision was `2d2a846367d41c2a4c2fe1b4fa5e199b4738b9ff`. The operator check showed zero rooms and connections immediately before the push and after public testing.
+
+A clean archive passed frozen installation, formatting, lint, boundaries, type checks, all 65 tests, production build and three Docker smoke tests. Origin and public HTTPS health returned 200 with the deployed revision and no-store. HTML and hashed scripts had the expected cache headers. Let's Encrypt and automatic renewal remained active.
+
+All three public Chrome checks passed. They covered the five-player discussion and comparison, QR decoding and manual entry, private voting, recovery, issue estimation, summary copy, room closure, browser routes and secure WebSockets. Physical phone scanning and hands-on [device checks](TASKS.md#remaining-checks) remain open.
