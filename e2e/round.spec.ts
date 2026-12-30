@@ -119,7 +119,7 @@ test("freehand from shared link and manual entry through closure", async ({
     await btn(host, "Reveal cards").click();
     await btn(host, "Accept estimate").click();
     await expect(host.getByText("Accepted · 5")).toBeVisible();
-    await btn(host, "Summary").click();
+    await btn(host, "View summary").click();
     await expect(host.getByText("13", { exact: true })).toBeVisible();
     await expect(host.getByText("50%", { exact: true })).toBeVisible();
     await btn(host, "Copy summary").click();
@@ -128,7 +128,7 @@ test("freehand from shared link and manual entry through closure", async ({
     );
   }
   host.once("dialog", (d) => d.accept());
-  await btn(host, "Close room").click();
+  await btn(host, "Close session").click();
   for (const p of [host, a, b]) {
     await expect(p.getByText("Session has ended")).toBeVisible();
     expect(

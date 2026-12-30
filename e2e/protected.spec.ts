@@ -76,7 +76,7 @@ test("protected release rehearsal from private import to size estimate and closu
   await host.getByLabel("Final estimate").selectOption("M");
   await btn(host, "Accept estimate").click();
   await expect(host.getByText("Accepted · M")).toBeVisible();
-  await btn(host, "Summary").click();
+  await btn(host, "View summary").click();
   await expect(host.getByText("0%", { exact: true })).toBeVisible();
   await btn(host, "Copy summary").click();
   expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(
@@ -89,7 +89,7 @@ test("protected release rehearsal from private import to size estimate and closu
     );
   }
   host.once("dialog", (dlg) => dlg.accept());
-  await btn(host, "Close room").click();
+  await btn(host, "Close session").click();
   for (const { page } of people) {
     await expect(page.getByText("Session has ended")).toBeVisible();
     await page.close();

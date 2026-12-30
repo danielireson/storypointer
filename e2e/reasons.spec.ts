@@ -85,7 +85,7 @@ test("a delayed receipt cannot contradict published totals at a full table", asy
       if (round === 1) await button("Re-vote").click();
     }
     page.once("dialog", (d) => d.accept());
-    await button("Close room").click();
+    await button("Close session").click();
   } finally {
     for (const socket of sockets) socket.close();
   }

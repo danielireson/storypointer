@@ -84,7 +84,7 @@ test("players privately flag scope and a minority dependency across reveals", as
     await button(host, "Reveal cards").click();
     await button(host, "Accept estimate").click();
     await expect(host.getByText("Accepted · 5")).toBeVisible();
-    await button(host, "Summary").click();
+    await button(host, "View summary").click();
     await expect(host.getByText(/3 reveals/)).toBeVisible();
     await host.locator("summary").click();
     const comparison = host.getByRole("table", { name: "Last two reveals" });
@@ -97,7 +97,7 @@ test("players privately flag scope and a minority dependency across reveals", as
       expect(await host.evaluate(() => navigator.clipboard.readText())).toBe("Freehand 1 — 5");
     }
     host.once("dialog", (d) => d.accept());
-    await button(host, "Close room").click();
+    await button(host, "Close session").click();
     await expect(first.getByText("Session has ended")).toBeVisible();
   } finally {
     await Promise.all(hands.map((p) => p.close()));

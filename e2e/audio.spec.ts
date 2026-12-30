@@ -109,7 +109,7 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
   await expect(host.getByText("Let’s discuss")).toBeVisible();
   await expect.poll(probe).toMatchObject({ starts: 4, celebrations: 1 });
   host.once("dialog", (d) => d.accept());
-  await press("Close room");
+  await press("Close session");
   await expect.poll(async () => (await probe()).closed).toBe(3);
   await Promise.all(guests.map((g) => g.close()));
 });

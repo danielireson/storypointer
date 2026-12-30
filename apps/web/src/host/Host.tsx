@@ -268,7 +268,7 @@ export default function Host({ s }: { s: Live }) {
             {v.discussion.state === "ready" && <Discussion s={s} />}
             <Estimate key={v.round + v.phase} s={s} />
             <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "summary")}>
-              Summary
+              View summary
             </button>
             <CloseRoom s={s} />
           </div>

@@ -51,7 +51,7 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   await button(host, "Reveal cards").click();
   await button(host, "Accept estimate").click();
   await expect(host.getByText("Accepted · 8")).toBeVisible();
-  await button(host, "Summary").click();
+  await button(host, "View summary").click();
   await expect(host.getByText("Round history")).toBeVisible();
   await host.reload();
   await expect(host.getByText(/Improve search/)).toBeVisible();
@@ -63,11 +63,11 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(
     "Improve search — 8\nUnvoted — Unresolved",
   );
-  await button(host, "Resume").click();
+  await button(host, "Resume session").click();
   await expect(button(p, "Vote 3")).toBeEnabled();
   expect(outbound).toEqual([]);
   host.once("dialog", (d) => d.accept());
-  await button(host, "Close room").click();
+  await button(host, "Close session").click();
   await expect(p.getByText("Session has ended")).toBeVisible();
   await p.close();
 });
@@ -114,7 +114,7 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
   await expect(button(hand, "Vote 5")).toHaveAttribute("aria-pressed", "false");
   await page.locator("aside li button").filter({ hasText: "First" }).first().click();
   await expect(hand.getByText("Accepted · 5")).toBeVisible();
-  await button(mirror, "Summary").click();
+  await button(mirror, "View summary").click();
   await expect(mirror.getByText("First", { exact: true })).toBeVisible();
   await expect(mirror.getByText(/2 reveals/)).toBeVisible();
   await hand.close();

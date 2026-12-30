@@ -7,6 +7,7 @@
   overflow-wrap: anywhere;
 }
 .wrap header {
+  text-align: center;
   margin-bottom: 6vh;
 }
 .wrap h1 {

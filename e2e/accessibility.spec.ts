@@ -78,7 +78,7 @@ test("keyboard-only estimation and WCAG checks across primary views", async ({
   await audit(host, "Revealed table");
   await press(host, "Accept estimate");
   await expect(host.getByText("Accepted · 5")).toBeVisible();
-  await press(host, "Summary");
+  await press(host, "View summary");
   await expect(host.getByText("Round history")).toBeVisible();
   await expect(hand.getByRole("status").filter({ hasText: "Summary" })).toBeVisible();
   await expect(hand.getByText("Voting open")).toHaveCount(0);
@@ -86,10 +86,10 @@ test("keyboard-only estimation and WCAG checks across primary views", async ({
   await press(host, "Copy summary");
   if (browserName === "chromium")
     expect(await host.evaluate(() => navigator.clipboard.readText())).toContain("Two — 5");
-  await press(host, "Resume");
+  await press(host, "Resume session");
   await expect(button(hand, "Vote 3")).toBeEnabled();
   host.once("dialog", (d) => d.accept());
-  await press(host, "Close room");
+  await press(host, "Close session");
   await expect(hand.getByText("Session has ended")).toBeVisible();
   await hand.close();
 });

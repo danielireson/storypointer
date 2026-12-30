@@ -102,7 +102,7 @@ test("storage denial allows voting and stale credentials are cleared on return",
   expect(await first.evaluate(() => history.state)).toBeNull();
   await first.close();
   host.once("dialog", (d) => d.accept());
-  await button(host, "Close room").click();
+  await button(host, "Close session").click();
   await expect(p.getByText("Session has ended")).toBeVisible();
   const returned = await other.newPage();
   await returned.goto(url);

@@ -107,10 +107,10 @@ test("a touch host and private hand can finish a round at phone widths", async (
     }
     await action(host, "Accept estimate").tap();
     await expect(host.getByText("Accepted · 5")).toBeVisible();
-    await action(host, "Summary").tap();
+    await action(host, "View summary").tap();
     await inspect(host, "summary");
     host.once("dialog", (d) => d.accept());
-    await action(host, "Close room").tap();
+    await action(host, "Close session").tap();
     await expect(hand.getByText("Session has ended")).toBeVisible();
   } finally {
     await Promise.all([host.close(), hand.close()]);
@@ -191,7 +191,7 @@ test("a pasted code, password retry and reconnect preserve a private phone vote"
     await action(host, "Reveal cards").tap();
     await expect(hand.getByText("Size 63 × 1")).toBeVisible();
     host.once("dialog", (d) => d.accept());
-    await action(host, "Close room").tap();
+    await action(host, "Close session").tap();
   } finally {
     await hand.close();
   }

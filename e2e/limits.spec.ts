@@ -62,7 +62,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await host.getByLabel("Final estimate").selectOption(label);
   await button(host, "Accept estimate").click();
   await expect(host.getByText("Accepted · " + label)).toBeVisible();
-  await button(host, "Summary").click();
+  await button(host, "View summary").click();
   await expect(host.locator("details")).toHaveCount(100);
   await checkWidth(host);
   await hand.close();

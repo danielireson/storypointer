@@ -37,10 +37,10 @@ export function CloseRoom({ s }: { s: Live }) {
     <button
       disabled={!s.online || !!s.pending}
       onClick={() =>
-        confirm("Close room? All history will disappear.") && s.send({ type: "close" })
+        confirm("Close session? All history will disappear.") && s.send({ type: "close" })
       }
     >
-      Close room
+      Close session
     </button>
   );
 }
@@ -51,16 +51,15 @@ export function Wrap({ s, children }: { s: Live; children: React.ReactNode }) {
   const reveals = items.reduce((n, i) => n + i.attempts.length, 0);
   return (
     <main className={css.wrap}>
-      <header className="row">
+      <header>
         <Brand />
-        <span className="pill">Session summary</span>
       </header>
       <Status s={s} />
       <div className="row">
         <h1>{title || "Your session"} · Summary</h1>
         <div className="row">
           <button disabled={!s.online || !!s.pending} onClick={() => navigate(s, "resume")}>
-            Resume
+            Resume session
           </button>
           {text && <Copy text={text} label="Copy summary" />}
         </div>
@@ -86,7 +85,8 @@ export function Wrap({ s, children }: { s: Live; children: React.ReactNode }) {
         {items.map((item) => (
           <details key={item.id} className="panel">
             <summary>
-              <strong>{item.title}</strong> · {item.attempts.length} reveals{" "}
+              <strong>{item.title}</strong> · {item.attempts.length}{" "}
+              {item.attempts.length === 1 ? "reveal" : "reveals"}{" "}
               <span className="pill">{item.accepted ?? "Unresolved"}</span>
             </summary>
             <Comparison deck={s.view.deck} item={item} />
@@ -105,7 +105,7 @@ export function Wrap({ s, children }: { s: Live; children: React.ReactNode }) {
         ))}
       </section>
       <footer className="row">
-        <p>Copy your summary before closing. This table won’t be saved.</p>
+        <p>Copy your summary before closing. This session won’t be saved.</p>
         {children}
         <CloseRoom s={s} />
       </footer>
