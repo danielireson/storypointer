@@ -238,7 +238,8 @@ Requires P7. Finish the polished freehand experience before expanding the workfl
 - [x] Begin the flip on server reveal, adjust the camera subtly, lift and ring every extreme in amber with High and Low text. Avoid false highlights for one ordinary value.
 - [x] Implement HUD transitions and drawer motion. Restrict DOM animation to transform and opacity. Cancel obsolete effects on re-vote, reconnect or rapid navigation.
 - [x] Replace flips and camera moves with immediate cues under reduced motion. Keep all voting paths available when the scene is busy or unavailable.
-- [ ] Polish the mobile hand at 320 × 568, 390 × 844 and desktop-tab sizes. Check thumb reach, safe areas, keyboard focus, selected card, rapid tapping and live progress.
+- [x] Polish the mobile hand at 320 × 568, 390 × 844 and desktop-tab sizes. Check emulated safe areas, keyboard focus, selected card, rapid tapping and live progress.
+- [ ] Confirm thumb reach and safe areas on physical phones.
 
 ### C · Paired visual acceptance
 
@@ -324,7 +325,8 @@ Requires P10 for full roles. Finish with a facilitator able to alternate between
 
 - [x] Exercise two host tabs with overlapping reorder, confirmation and reveal commands. Verify stale actions cannot discard a newer round.
 - [x] In browsers alternate freehand → issue A → re-vote A → issue B → A. Check stable IDs, attempt counts, role changes, reload and absence of inherited votes.
-- [ ] Verify non-facilitators cannot change the queue. Inspect screen-share readability with drawer open and closed and long content in the fallback.
+- [x] Verify non-facilitators cannot change the queue.
+- [ ] Inspect screen-share readability with drawer open and closed and long content in the fallback.
 
 ## P12 — Bulk entry and CSV import
 
@@ -447,7 +449,8 @@ Requires complete P1–P15 flows for sign-off. Start independent checks on finis
 
 - [x] Complete create, join, vote, swap, withdraw, reveal, accept, reorder, import, copy, resume and close using only the keyboard. Repair focus order, visible focus, dialog trapping and return focus.
 - [x] Inspect accessible names and live regions for vote status, role changes, countdown, results, timer, connection loss and expiry. Check accessible HTML parity with the scene and absence of other players’ hidden values.
-- [ ] Check contrast, labelled extremes, readable zoom, text wrapping, safe areas, touch targets and on-screen keyboard overlap. Test tablets, small phones and controller desktop tabs.
+- [x] Check contrast, labelled extremes, readable zoom, text wrapping, safe areas and touch target sizes in browser tests. Exercise tablet, small phone and controller desktop layouts.
+- [ ] Verify physical safe areas, touch comfort and on-screen keyboard overlap on a real phone.
 - [x] Test reduced motion, mute, missing WebGL, context loss, unavailable clipboard and rejected storage. Fix any path that loses a session unnecessarily or leaves controls inaccessible.
 - [x] Inspect empty, loading, error, retry, late arrival, spectator, host-away, expiry warning and room-ended screens. Ensure every recoverable failure has a working next action.
 
@@ -516,29 +519,41 @@ Requires the full product for release sign-off. Local release preparation can pr
 
 - [x] Reconcile each preceding priority with Git history and evidence. For every applicable [product requirement](PRODUCT.md#v1-priorities), identify a passing test or recorded check. Reopen missing or regressed work.
 - [x] Fix outstanding privacy, lost-vote, recovery, incorrect-result and blocked-flow defects first. Follow with accessibility, visual and performance defects. Add a focused regression for each fix and rerun affected flows.
-- [ ] Rehearse a clean checkout using the README alone. Correct prerequisites, commands, local URLs, supported browser notes and troubleshooting. Check internal links and reconcile implemented limits, deployment paths and environment variables.
+- [x] Rehearse a clean checkout using the README alone. Correct prerequisites, commands, local URLs, supported browser notes and troubleshooting. Check internal links and reconcile implemented limits, deployment paths and environment variables.
 
 ### B · Production verification
 
-- [ ] Run frozen install, formatting check, lint and boundaries, typecheck, unit and integration tests, build and Playwright. Investigate flakes and rerun failures. Record skipped checks explicitly.
-- [ ] Commit verified fixes and identify the exact clean revision. Follow [preflight](DEPLOYMENT.md#preflight-for-every-release) using that revision. If code changes, rebuild and repeat affected checks before reporting a candidate.
-- [ ] Verify non-root runtime, health body and revision header, HTML and asset caching, direct routing, socket upgrades, shutdown and exclusion of local references, secrets and development output.
+- [x] Run frozen install, formatting check, lint and boundaries, typecheck, unit and integration tests, build and Playwright. Investigate flakes and rerun failures. Record skipped checks explicitly.
+- [x] Commit verified fixes and identify the exact clean revision. Follow [preflight](DEPLOYMENT.md#preflight-for-every-release) using that revision. If code changes, rebuild and repeat affected checks before reporting a candidate.
+- [x] Verify non-root runtime, health body and revision header, HTML and asset caching, direct routing, socket upgrades, shutdown and exclusion of local references, secrets and development output.
 - [x] Run local freehand and [full release smoke tests](DEPLOYMENT.md#smoke-test). Add a protected-room rehearsal with a spectator, imported issues, automatic reveal, re-vote, final estimate, export and closure.
 - [ ] Repeat the phone join and vote on a trusted LAN when available. Record the device, scan time and outcome independently of local QR decoding. Keep missing physical evidence open.
 
 ### C · Release handoff
 
 - [ ] Confirm branch, reviewed SHA, intended Dokku target and whether this is the first release. Identify the last verified release where available. Prepare the operator count check, session-loss warning and [rollback procedure](DEPLOYMENT.md#later-releases-and-rollback).
-- [ ] Review release status by category below. Give reproducible local review steps, tested environments, known limitations, unfinished work and the next concrete action. Record exactly which commit the tested image contains, even if later documentation commits exist.
-- [ ] Record the authorisation status and hand off the release candidate. Follow the separate checklist below only for authorised operations. Keep production verification open until exercised.
+- [x] Review release status by category below. Give reproducible local review steps, tested environments, known limitations, unfinished work and the next concrete action. Record exactly which commit the tested image contains, even if later documentation commits exist.
+- [x] Record the authorisation status and hand off the release candidate. Follow the separate checklist below only for authorised operations. Keep production verification open until exercised.
+
+### Local release handoff
+
+**Reviewed image** — `storypointer:preflight` was built from a clean archive of `8a3aa88c165009ff7a47c72b656bd8e442c7c9dc` on `master`. The subsequent evidence update only changes documentation. Start with the [local review steps](../README.md#local-setup) and [verification record](VERIFICATION.md). Use `pnpm dev` at http://127.0.0.1:5187/ or `pnpm build` and `pnpm start` at http://127.0.0.1:3000/. The longest walkthrough starts with two private hands, then re-votes, imports issues, confirms an estimate and checks the summary before closing.
+
+**P18 A–B** — The frozen install, format check, lint, package boundaries, type checks, 54 unit and integration tests, production build, three Docker smoke tests and 33 Chrome tests in each serving mode passed. Firefox and WebKit each passed their ten-case Linux subset. The final browser runs used a longer overall test allowance and one available retry. No retries were needed. The previous 32-case suites on aca851a also passed. The last application change fixed the short-screen safe-area override and added a touch and zoom regression. See [browser and container results](VERIFICATION.md#release-candidate).
+
+**P18 C** — No deployment or Dokku configuration change was authorised or performed. The intended target is `dokku@apps-origin.danireson.com:storypointer`, deploy branch `master`, public hostname `storypointer.apps.danireson.com`. Only `origin` was configured. Whether this is a first deployment and the last verified public revision are unknown. The local image is not evidence of a live release.
+
+**Next checks** — On a trusted LAN, scan the QR code with a named phone, time the join, vote, swap, rotate and refresh. Check keyboard occlusion, screen reader, safe areas and thumb reach. With an authorised group, check [screen sharing and performance](VERIFICATION.md#validation-still-needed), the compact roster and idle warnings. Normal-motion software rendering missed its target.
+
+Before any authorised replacement confirm the live revision, target and previous healthy release. Run the [operator check](DEPLOYMENT.md#release-identity-and-active-rooms) in the existing web container. Replacing the process loses all active rooms. Wait for facilitators to copy their results and close the rooms, then recheck zero counts. Follow the [deployment and rollback guide](DEPLOYMENT.md#later-releases-and-rollback) and verify public HTTPS, revision, WSS and the full smoke test before marking any public outcome complete.
 
 ## Release status and authorised follow-up
 
 Track each outcome independently and record the evidence for it.
 
-- [ ] **Feature complete.** Core, estimation and facilitation flows work end to end. Product behaviour, private payloads, recovery, accessibility and fallback have passing evidence. No known blocking regression remains.
+- [x] **Feature complete.** Core, estimation and facilitation flows work end to end. Product behaviour, private payloads, recovery, accessibility and fallback have passing evidence. No known blocking regression remains.
 - [ ] **Device and team validation complete.** Named hardware, real phone joining, screen sharing, large-room and idle-window observations are recorded. Document any targets missed and follow-up work.
-- [ ] **Local preflight passed.** Exact reviewed revision, clean image, root checks, smoke test, operator procedure and recovery rehearsal are recorded.
+- [x] **Local preflight passed.** Exact reviewed revision, clean image, root checks, smoke test, operator procedure and recovery rehearsal are recorded.
 - [ ] **Authorised release performed.** Only after explicit authorisation, verify the target and active rooms again. Defer replacement while rooms remain. Follow the [first deployment](DEPLOYMENT.md#first-deployment) or later release guide. Confirm permission for any required configuration changes.
 - [ ] **Public verification passed.** Check HTTPS, serving revision, health, assets and WSS through the public domain. Scan the QR on a phone and repeat the full smoke test after deployment or rollback. Record the last good revision only after success.
 - [ ] **Release outcome recorded.** If verification fails, identify the live revision, preserve a healthy predecessor and follow the authorised recovery procedure. Record defects, recovery evidence and outstanding checks without exposing user data.

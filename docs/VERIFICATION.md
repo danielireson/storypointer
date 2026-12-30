@@ -87,3 +87,30 @@ In the repeat, the host switched to HTML and received its results after 3,014 an
 ### Long labels and large groups
 
 The initial visual sweep covered 204 captures. The host used 1280 × 720, 1366 × 768 and 1920 × 1080 with both queue states. A touch-enabled controller used 320 × 568, 390 × 844 and a 1280 × 720 tab. Default-deck rooms had 0–5, 10, 20 and 50 seats. The second scenario used 5, 20 and 50 seats, long names, a long issue and 64 custom labels plus utilities. Each non-empty state included both sides of reveal. The sweep checked local font loading, viewport width and label placement. Visual review caught compact rows shrinking below the height of wrapped estimates. Repeated checks also measure the boundaries of each compact card and name inside its row. The regression in `limits.spec.ts` uses 25 seats to force several rows of extremes.
+
+The repeated default-deck captures at 3, 4, 5, 10, 20 and 50 seats cleared the earlier label collisions. A further run exposed height compression in long scrollable rosters. After sizing rows to their full content, 54 custom-deck captures across 5, 20 and 50 seats had no flagged clipping, label collisions or viewport overflow. The checks use synthetic text and per-element bounds. Dense 3D tables still abbreviate long names, with full names in Queue.
+
+### Touch and zoom
+
+The narrow controller initially used 10 px of bottom padding even when Chrome emulated a 34 px safe area. The short-screen rule now respects the larger inset. In the 320 × 568 touch simulation, a 320 × 272 reduced viewport preserved the focused name input, the hand kept 34 px of bottom padding, and zoom reached 200%. The smallest measured control dimensions were 38 px wide and 44 px high. Tapping 3, zooming, restoring scale and replacing the vote with 8 produced the correct result. The controller and a 640 × 360 HTML host had no horizontal page overflow. See `e2e/limits.spec.ts`. The reduced viewport simulates space taken by a keyboard. Physical keyboard behaviour, touch comfort and assistive technology still need a device.
+
+## Release candidate
+
+The local production image `storypointer:preflight` contains **8a3aa88c165009ff7a47c72b656bd8e442c7c9dc**. Build from that revision to reproduce the exact tested source. The [preflight guide](DEPLOYMENT.md#preflight-for-every-release) describes the build and inspection commands.
+
+| Environment | Checks | Outcome |
+| --- | --- | --- |
+| Clean archive, macOS 13.7.8 | Node 26.15.1, pnpm 12.30.1, frozen install, format, lint, boundaries, type checks, Vitest and production build | Passed, 54 tests in ten files |
+| Docker, loopback port 32864 | Non-root runtime, health, revision header, cache policy, contents, counts, shutdown, WebSocket upgrades, freehand and protected rooms | All three smoke cases passed |
+| Chrome 159.0.8154.113, built client | `pnpm test:e2e` | 33 passed |
+| Chrome 159.0.8154.113, Vite | `E2E_DEV=1 pnpm test:e2e` | 33 passed |
+| Firefox 162.0.1, Linux | Shell, round, settings and facilitation | 10 passed |
+| WebKit 27.2, Linux | Shell, round, settings and facilitation | 10 passed |
+
+The Firefox and WebKit subsets used the Playwright 1.66.1 Noble image and the [additional browser commands](../README.md#additional-browser-coverage) with a 150-second default test timeout. These results exclude native Safari, real mobile input and Chromium-only automation.
+
+Chrome ran serially with `--timeout=270000 --retries=1` during the final rehearsal to accommodate throttling. No test needed a retry. Some cases set their own timeouts. No checks were skipped in the full Chrome suites. The controller inset regression uses the Chrome DevTools Protocol. The production build continues to warn about the size of the lazy host scene. Join and controller checks did not request it.
+
+The container ran as `node`. Its health endpoint returned HTTP 200, `{"ok":true}`, `no-store` and the image revision. The three HTML routes returned `no-cache`. A hashed script returned one-year immutable caching. The image omitted Git metadata, local references, application source trees, development scripts, E2E tests, local environment files and the Playwright executable. The counts command reported zero rooms and connections before and after the browser exercise. It also passed on container port 80. Application logs stayed empty during the smoke tests. Process replacement and stale-session recovery were exercised separately through Playwright.
+
+Only local checks are complete. Use the [handoff](TASKS.md#local-release-handoff) for device, team and public verification still outstanding.
