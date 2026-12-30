@@ -4,6 +4,19 @@
 
 Storypointer is a multiplayer planning poker tabletop built for synchronous sprint estimation over screen-share. The interface pairs a bright, lightweight white studio canvas with a tactile card table: natural light oak trim, pale sage felt, warm charcoal and deep pine green accents, and crisp white playing cards. The primary Host View frames an unobstructed oval table at the center of a clean white stage for effortless Zoom/Meet legibility, surrounded by lightweight floating HUD controls and a collapsible right-hand issue queue. Companion mobile controllers mirror the same white-and-emerald card craft in a fast, flat 2D hand.
 
+## High-fidelity references
+
+Use these six screens as the visual and interaction direction for Storypointer. Start with the screenshot for composition and hierarchy, then inspect the matching HTML for component details. The exports live in `tmp/references/design/` and are gitignored, so the links work locally when the reference folder is present. [Product scope](PRODUCT.md) governs behavior and v1 boundaries.
+
+| Screen | HTML | What to carry forward |
+| --- | --- | --- |
+| [Desktop entry](../tmp/references/design/room_creation_join_entry/screen.png) | [Source](../tmp/references/design/room_creation_join_entry/code.html) | Lead with a preview of the populated table. Place deck setup and joining side by side below it. |
+| [Mobile entry](../tmp/references/design/mobile_join_entry/screen.png) | [Source](../tmp/references/design/mobile_join_entry/code.html) | Show the room and deck first, then name, optional password and a Player or Spectator choice. |
+| [Host table](../tmp/references/design/host_table_planning_poker/screen.png) | [Source](../tmp/references/design/host_table_planning_poker/code.html) | Arrange seated figures and name tags around the oval. Keep the issue and vote count above the table and the flip controls below it. |
+| [Private hand](../tmp/references/design/mobile_controller_2d_card_hand/screen.png) | [Source](../tmp/references/design/mobile_controller_2d_card_hand/code.html) | Show the selected card large on sage, with reactions above a two-row fan of cards within thumb reach. |
+| [Reveal](../tmp/references/design/vote_reveal_flip_consensus/screen.png) | [Source](../tmp/references/design/vote_reveal_flip_consensus/code.html) | Keep players in place as cards turn face-up. Ring the high and low votes and group the distribution with the final estimate control. |
+| [Session wrap-up](../tmp/references/design/session_summary_history/screen.png) | [Source](../tmp/references/design/session_summary_history/code.html) | Lead with session totals and a copy action, then list expandable rounds with their agreed estimates. |
+
 ## Colors
 
 The palette pairs **Crisp White** (`#FFFFFF`) and **Pale Sage Felt** (`#D7E8DD`) with **Light Oak** (`#DFD1BC`), **Forest Emerald** (`#1B4D35`), **Warm Charcoal** (`#2D2B28`), and **Deep Pine Green** (`#0F3523`) highlights. The Host View runs in **light mode** so the entire workspace feels airy, playful, and modern while preserving the physicality of a real card table.
@@ -225,11 +238,4 @@ Copy is **warm, concise, and action-oriented**. Use sentence case for all labels
 
 ## Components
 
-Component implementations live as individual HTML sticker sheet files in
-`components/`. Each file contains the canonical, styled HTML components with
-`<!-- COMPONENT: name -->` comment markers. Read each file before use.
-
-- **Badge** → `@components/badge.html` — `badge-numeric`, `badge-dot`
-- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
-- **Drawer** → `@components/drawer.html` — `drawer-left`
-- **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+Use the [screen exports](#high-fidelity-references) to compare shared components in context. The room badge and issue status should be recognizable on both devices. Give the selected card a clear raised edge in the private hand and show only the emerald back on the shared table until reveal.
