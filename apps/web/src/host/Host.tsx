@@ -47,6 +47,17 @@ class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
     return this.state.failed ? null : this.props.children;
   }
 }
+function useMedia(query: string) {
+  const [matches, setMatches] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const media = matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
 export default function Host({ s }: { s: Live }) {
   const v = s.view;
   const cues = useCues(s);
@@ -58,13 +69,8 @@ export default function Host({ s }: { s: Live }) {
   const [drawer, toggle] = useState(false);
   const queueButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const [narrow, setNarrow] = useState(() => matchMedia("(max-width:1040px)").matches);
-  useEffect(() => {
-    const size = matchMedia("(max-width:1040px)");
-    const update = () => setNarrow(size.matches);
-    size.addEventListener("change", update);
-    return () => size.removeEventListener("change", update);
-  }, []);
+  const narrow = useMedia("(max-width:1040px)");
+  const phone = useMedia("(max-width:720px), (max-height:450px)");
   useEffect(() => {
     if (!drawer || v.summary) return;
     closeButton.current?.focus();
@@ -114,7 +120,7 @@ export default function Host({ s }: { s: Live }) {
     );
   const places = indices?.size ?? seats.length;
   const wide = seats.some((p) => (p.value?.length ?? 0) > 3);
-  const compact = places > 20 || wide;
+  const compact = phone || places > 20 || wide;
   const slots =
     compact && indices ? Array.from<(typeof seats)[number] | undefined>({ length: places }) : seats;
   if (slots !== seats) for (const seat of seats) slots[seat.slot] = seat;
@@ -168,6 +174,7 @@ export default function Host({ s }: { s: Live }) {
         </header>
         <Status s={s} />
         <div
+          data-empty={seats.length === 0}
           data-inviting={visible && seats.length > 0}
           data-scene={active ? "3d" : compact ? "compact" : "2d"}
           className={css.space}

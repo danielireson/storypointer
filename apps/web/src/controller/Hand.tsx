@@ -16,7 +16,7 @@ export default function Hand({ s }: { s: Live }) {
           {watching ? "Spectator" : "Player"}
         </span>
       </header>
-      <section className="panel stack">
+      <section className={"panel stack " + css.issue}>
         <Progress s={s} />
         <h2>{v.active.title}</h2>
         {v.active.url && (
@@ -86,7 +86,6 @@ export default function Hand({ s }: { s: Live }) {
               </span>
             </section>
           )}
-          {!watching && <Reactions key={v.round} s={s} />}
           {v.canVote && (
             <section className={css.deck} aria-label="Your cards">
               {v.deck.map((value) => {
@@ -112,6 +111,7 @@ export default function Hand({ s }: { s: Live }) {
               })}
             </section>
           )}
+          {!watching && <Reactions key={v.round} s={s} />}
         </>
       )}
       {v.canReveal && (

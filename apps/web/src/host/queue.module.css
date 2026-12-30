@@ -33,3 +33,8 @@
 .preview small {
   display: block;
 }
+@media (max-width: 720px) {
+  .queue li {
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+  }
+}

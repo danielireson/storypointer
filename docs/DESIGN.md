@@ -23,6 +23,12 @@ Use this guide for materials, motion and accessibility. Use the screenshots for 
 
 If exports are unavailable, work from the written guidance and record visual comparison as pending. Keep private exports out of commits and builds.
 
+## Phone layouts
+
+Place joining ahead of creating a table on narrow screens. On short phones keep both actions in the first viewport with the default entry form. Keep the issue, confirmed pick and deck together. Put reactions after the deck in reading order. Use at least 44 CSS pixels per card in both dimensions, including on short screens. Keep bottom controls clear of the device inset.
+
+On host viewports up to 720 CSS pixels wide or 450 pixels tall use the compact roster for every seat count. Put the vote beside the name. Keep the shared QR, timer and facilitator actions available, with a scrollable queue and reachable close button. Use the larger tabletop layouts below when space permits.
+
 ## 3D tabletop
 
 Use an elevated three-quarter view with gentle perspective. Frame the entire oval and name tags, keeping the nearest seats clear of the controls. Use the pale sage and oak tokens below even where the screenshots appear grey. Keep the white stage bright, with a warm pool of light, soft contact shadows and subtle grain. Keep names and values in focus.

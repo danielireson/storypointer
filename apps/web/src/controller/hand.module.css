@@ -132,3 +132,91 @@
   border: 2px solid #d97706;
   border-radius: 12px;
 }
+
+@media (max-width: 380px), (max-height: 680px) {
+  .hand header {
+    gap: 6px;
+  }
+  .hand header :global(.brand) {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .hand header :global(.mark) {
+    display: none;
+  }
+  .hand .issue {
+    padding: 10px;
+    gap: 6px;
+  }
+  .issue h2 {
+    font-size: 18px;
+  }
+  .pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    flex: none;
+    padding: 12px;
+    gap: 6px;
+  }
+  .pick h2 {
+    font-size: 18px;
+  }
+  .pick span {
+    grid-column: 1;
+  }
+  .pick strong,
+  .pick h2 {
+    grid-column: 2;
+    grid-row: 1/3;
+    max-width: 40vw;
+  }
+  .pick strong {
+    width: 48px;
+    font-size: 26px;
+  }
+  .pick strong[data-long="true"] {
+    max-width: 40vw;
+    padding: 8px;
+    font-size: 18px;
+  }
+  .deck {
+    gap: 8px 6px;
+    padding: 4px 0;
+  }
+  .deck button {
+    min-width: 44px;
+    min-height: 52px;
+    width: calc((100% - 24px) / 5);
+  }
+  .hand .deck button:nth-child(n) {
+    transform: none;
+  }
+}
+@media (min-width: 381px) and (max-height: 680px) {
+  .deck button {
+    width: calc((100% - 36px) / 7);
+  }
+}
+@media (min-width: 550px) and (max-height: 450px) {
+  .hand {
+    max-width: 800px;
+  }
+  .hand .issue {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .issue p {
+    flex-basis: 100%;
+  }
+  .pick {
+    padding: 8px;
+  }
+  .pick strong {
+    width: 34px;
+    font-size: 21px;
+  }
+  .deck button {
+    min-height: 44px;
+  }
+}

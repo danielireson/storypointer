@@ -110,3 +110,10 @@
     animation: none;
   }
 }
+@media (max-width: 720px) {
+  .settings {
+    right: auto;
+    left: 0;
+    z-index: 2;
+  }
+}
