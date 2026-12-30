@@ -12,14 +12,9 @@ const Hand = lazy(() => import("./controller/Hand.tsx"));
 
 function TableScreen({ children, loading = false }: { children: ReactNode; loading?: boolean }) {
   return (
-    <main className="table-screen">
+    <main className="table-screen" data-loading={loading}>
       <div className="stack">
         <Brand />
-        <div className={loading ? "fan dealing" : "fan"} aria-hidden="true">
-          <span className="back" />
-          <span className="back" />
-          <span className="back" />
-        </div>
         {children}
       </div>
     </main>

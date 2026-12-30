@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Copy as CopyIcon, Check, CircleAlert } from "lucide-react";
 import type { Live } from "../session/useRoom.ts";
+import logo from "./logo.svg";
+
 export function InlineAlert({ children, id }: { children: ReactNode; id?: string }) {
   return (
     <div role="alert" id={id} className="inline-alert">
@@ -13,7 +15,10 @@ export function InlineAlert({ children, id }: { children: ReactNode; id?: string
 export function Brand() {
   return (
     <div className="brand">
-      Storypointer<small>Planning poker</small>
+      <img src={logo} alt="" width="42" height="36" />
+      <span>
+        Storypointer<small>Planning poker</small>
+      </span>
     </div>
   );
 }

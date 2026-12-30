@@ -116,7 +116,15 @@ label {
   flex-direction: column;
 }
 .brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   font: 750 18px/1 var(--display);
+}
+.brand img {
+  width: 2.33em;
+  height: auto;
 }
 .brand small {
   font:
@@ -222,38 +230,18 @@ textarea[aria-invalid="true"] {
   font: 650 20px/1.25 var(--display);
   color: var(--pine);
 }
-.fan {
-  display: grid;
-  margin: 24px 0 18px;
+.table-screen .brand {
+  margin-bottom: 20px;
 }
-.fan .back {
-  grid-area: 1 / 1;
-  width: 44px;
-  transform-origin: bottom center;
-  background: repeating-linear-gradient(45deg, #ffffff15 0 1px, transparent 1px 5px), var(--green);
+.table-screen .brand img {
+  width: 64px;
 }
-.fan .back:first-child {
-  transform: translateX(-14px) rotate(-22deg);
-}
-.fan .back:last-child {
-  transform: translateX(14px) rotate(22deg);
-}
-.fan .back:nth-child(2) {
-  translate: 0 -6px;
-  z-index: 1;
-}
-.dealing .back {
+.table-screen[data-loading="true"] .brand img {
   animation: deal-card 1.4s ease-in-out infinite;
-}
-.dealing .back:nth-child(2) {
-  animation-delay: 120ms;
-}
-.dealing .back:last-child {
-  animation-delay: 240ms;
 }
 @keyframes deal-card {
   30% {
-    translate: 0 -14px;
+    translate: 0 -8px;
   }
 }
 .results {

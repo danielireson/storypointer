@@ -5,6 +5,9 @@
   min-height: 100dvh;
   overflow-wrap: anywhere;
 }
+.hand header :global(.brand) {
+  flex-direction: row;
+}
 .name {
   max-width: 100%;
   padding: 6px 12px;

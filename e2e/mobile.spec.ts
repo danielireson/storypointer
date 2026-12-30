@@ -56,6 +56,7 @@ test("a touch host and private hand can finish a round at phone widths", async (
     await inspect(hand, "join");
     await action(hand, "Join session").tap();
     await action(hand, "Vote 3").tap();
+    await expect(hand.locator("header .brand")).toHaveCSS("flex-direction", "row");
     await expect(action(hand, "Withdraw 3")).toBeVisible();
     for (const width of widths) {
       await hand.setViewportSize({ width, height: width === 320 ? 568 : 780 });
@@ -224,6 +225,8 @@ test("mobile host centers the brand and keeps every toolbar action on one line",
     await expect(header.getByRole("button").first()).toHaveCSS("transform", "none");
     const brand = header.locator(".brand");
     await expect(brand).toHaveCSS("text-align", "center");
+    await expect(brand).toHaveCSS("flex-direction", "column");
+    await expect(brand.locator("img")).toBeVisible();
     const box = (await brand.boundingBox())!;
     const width = page.viewportSize()!.width;
     expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);

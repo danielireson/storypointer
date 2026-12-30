@@ -36,16 +36,32 @@ test("serves direct browser routes and WebSocket upgrades", async ({ page, reque
 
 test("host toolbar keeps branding on the left and link sharing on the right", async ({ page }) => {
   const brand = page.locator("header .brand");
+  const logo = brand.locator("img");
+  const wordmark = brand.locator("span");
+  async function checkLogo(placement: "above" | "left") {
+    await expect(logo).toHaveAttribute("alt", "");
+    await logo.evaluate((image: HTMLImageElement) => image.decode());
+    const mark = (await logo.boundingBox())!;
+    const text = (await wordmark.boundingBox())!;
+    if (placement === "above") {
+      expect(mark.y + mark.height).toBeLessThan(text.y);
+      expect(mark.x + mark.width / 2).toBeCloseTo(text.x + text.width / 2, 0);
+    } else {
+      expect(mark.x + mark.width).toBeLessThan(text.x);
+      expect(mark.y + mark.height / 2).toBeCloseTo(text.y + text.height / 2, 0);
+    }
+  }
   const copy = page.getByRole("button", { name: "Copy join link" });
   for (const path of ["/join", "/"]) {
     await page.goto(path);
     await expect(brand).toHaveText("StorypointerPlanning poker");
-    await expect(brand.locator("svg")).toHaveCount(0);
+    await checkLogo("above");
   }
   await page.getByRole("button", { name: "Create session" }).click();
   await expect(page).toHaveURL(/host\?room=/);
   const code = new URL(page.url()).searchParams.get("room")!;
   await expect(copy).toBeVisible();
+  await checkLogo("left");
   await expect(brand).toHaveText("StorypointerPlanning poker");
   await expect(page.locator("header")).not.toContainText(code);
   await expect(copy.locator("..")).not.toHaveClass(/panel/);
@@ -58,6 +74,7 @@ test("host toolbar keeps branding on the left and link sharing on the right", as
   await expect(page.getByRole("heading", { name: /Summary/ })).toBeVisible();
   await expect(page.locator("header .pill")).toHaveCount(0);
   await expect(brand).toHaveCSS("text-align", "center");
+  await checkLogo("above");
   await expect(brand).toHaveText("StorypointerPlanning poker");
 });
 

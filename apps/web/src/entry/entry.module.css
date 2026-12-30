@@ -16,6 +16,9 @@
 .wordmark {
   text-align: center;
 }
+.wordmark img {
+  width: 52px;
+}
 .roles {
   border: 0;
   padding: 0;
@@ -316,8 +319,19 @@
   .forms > * > * {
     grid-column: 1 / -1;
   }
-  .forms > * > label:nth-of-type(-n + 2) {
+  .wordmark img {
+    width: 42px;
+  }
+  .forms > * > label:nth-of-type(-n + 2),
+  .forms .options:not([open]),
+  .forms .options:not([open]) + button {
     grid-column: auto;
+  }
+  .options:not([open]) + button {
+    padding-inline: 4px;
+  }
+  .options:not([open]) + button svg {
+    display: none;
   }
   .deck {
     padding: 5px;
