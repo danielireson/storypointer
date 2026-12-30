@@ -17,11 +17,13 @@ declare global {
     ack: number;
   }
 }
+const interactive = process.env.MEASURE_HEADED === "1";
 const browser = await chromium.launch({
+  headless: !interactive,
   channel:
     process.env.PLAYWRIGHT_CHANNEL ??
     (existsSync("/Applications/Google Chrome.app") ? "chrome" : undefined),
-  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  args: interactive ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 const { app } = createApp();
 const base = await app.listen({ host: "127.0.0.1", port: 0 });
@@ -66,6 +68,8 @@ async function measure(
       .sort((a, b) => a - b);
     return {
       frames: times.length - 2,
+      elapsedMs: Math.round(elapsed),
+      worstFrameMs: Math.round(gaps.at(-1)!),
       meanFps: Math.round((1000 * (times.length - 2)) / elapsed),
       p95FrameMs: Math.round(gaps[Math.floor(gaps.length * 0.95)]!),
       peakProps: window.peakProps,
@@ -75,7 +79,7 @@ async function measure(
   console.log(JSON.stringify({ event, count, reduced, ...record }));
 }
 try {
-  console.log({ chrome: browser.version() });
+  console.log({ chrome: browser.version(), interactive });
   await host.goto(base);
   await button("Create table").click();
   await host.waitForURL(/host\?room=/);
@@ -135,6 +139,12 @@ try {
     await p.close();
   }
   await host.bringToFront();
+  await host.locator('[data-scene="3d"] canvas').waitFor();
+  if (interactive) {
+    console.log("Share the host window if required. Press Enter to run the synthetic rounds.");
+    await new Promise<void>((resolve) => process.stdin.once("data", () => resolve()));
+    process.stdin.pause();
+  }
   let instance = "";
   let round = 1;
   for (const count of [5, 12, 50]) {
