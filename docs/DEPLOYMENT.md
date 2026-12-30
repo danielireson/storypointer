@@ -81,20 +81,20 @@ Use synthetic data and isolated browser contexts. Record each environment separa
 - **Physical device on a trusted LAN.** For a separate test run, bind the container port to the laptop’s LAN address and open the host using that address. Open the join link on a phone on the same network. Check mobile joining and voting. Use HTTPS for browser features that require a secure context.
 - **Public deployment.** After every deployment and rollback, run the full test at the public HTTPS domain. Open the public join link on a phone, verify WSS upgrades and check the serving revision.
 
-## Freehand smoke test
+## Quick vote smoke test
 
-Run this subset as soon as the first freehand build is playable. Use the [environment instructions](#verification-environments) above.
+Start with a quick vote, which requires no queued issue. Use the [environment instructions](#verification-environments) above.
 
 1. Verify `GET /api/health` returns HTTP 200 and `{"ok":true}`. Load the main page and confirm assets and live connections work.
-2. Create a room. Join from two independent controllers. Check the invite origin and QR code for the test environment.
+2. Create a session. Select **Copy join link**. Verify that the link points to the public join route (`/join?room=…`) on the origin under test. Join from two independent controllers.
 3. Select 3 and 8. Inspect messages and screens to verify the host sees only progress and each voter sees only their own pick.
 4. Reveal. Check the simultaneous display, 5.5 average, 50% agreement and both extremes.
 5. Re-vote, select a card and reload that controller. Verify the same seat and private vote return. Refresh the host and check facilitator controls return.
-6. Finish the re-vote. For a standalone freehand test, close the room and verify prior credentials cannot restore it.
+6. Finish the re-vote. For a standalone quick vote test, close the room and verify prior credentials cannot restore it.
 
 ## Smoke test
 
-For every release, run the [freehand smoke test](#freehand-smoke-test) and keep the room open after the re-vote. Then complete these checks.
+For every release, run the [quick vote smoke test](#quick-vote-smoke-test) and keep the room open after the re-vote. Then complete these checks.
 
 1. Add an issue, vote, reveal and accept an estimate. Copy the summary and check the recorded value and absence of voter names and credentials.
 2. Close the room. Confirm the join link and prior credentials no longer restore it.

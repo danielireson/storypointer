@@ -4,7 +4,7 @@
 
 **Deployed features** — P19–P21 implement [Reveal the reasons](PRODUCT.md#reveal-the-reasons) and the last-two-reveals comparison. P22 passed locally with 65 unit and integration tests and 37 Chrome checks. [P23](#p23--make-the-whole-app-work-better-on-mobile) tracks the reported phone usability issues. The release includes the initial mobile fixes.
 
-**Next task** — Scan the public QR code and repeat the [smoke test](DEPLOYMENT.md#smoke-test) on physical iPhone and Android devices. Repeat on a trusted LAN. Start with a protected invite, a pasted code, the on-screen keyboard and a private vote across app switching. Use the [mobile checklist](#p23--make-the-whole-app-work-better-on-mobile) and record device-specific failures before moving on to the experimental backlog.
+**Next task** — Open the public join link and repeat the [smoke test](DEPLOYMENT.md#smoke-test) on physical iPhone and Android devices. Repeat on a trusted LAN. Start with a protected invite, a pasted code, the on-screen keyboard and a private vote across app switching. Use the [mobile checklist](#p23--make-the-whole-app-work-better-on-mobile) and record device-specific failures before moving on to the experimental backlog.
 
 ## The bigger idea
 
@@ -29,7 +29,7 @@ Storypointer already protects independent estimates. Extend that principle to th
 
 ### P20 · Make the second reveal feel like part of the table
 
-- [x] **Complete the simplest working flow first.** Add **Ask the table** beside the host’s revealed result in `host/Host.tsx`. Explain the three-person minimum. In `controller/Hand.tsx`, show five optional choices, private selection feedback and a clear action. Explain that only totals will be shared. Show spectators a read-only waiting state. Make selection, replacement and recovery work before adding effects.
+- [x] **Complete the simplest working flow first.** Show **Ask the team** beside the host’s revealed result in `host/Host.tsx` when at least three participants are eligible. In `controller/Hand.tsx`, show five optional choices, private selection feedback and a clear action. Explain that only totals will be shared. Show spectators a read-only waiting state. Make selection, replacement and recovery work before adding effects.
 - [x] **Give the host a clear stopping point.** Show “3 responses” with **Reveal reasons** and **Cancel**. Explain why publishing is disabled below the minimum. Never wait for every participant or auto-publish. Preserve the regular re-vote and estimate controls. Make clear when an action will discard unpublished choices.
 - [x] **Stage the reveal.** On publication, group labelled cards by theme on the shared screen with exact counts. Use a single brief flip and a static reduced-motion version. Never animate a reason from a named seat. Render accessible HTML over the existing table, including the 2D fallback. Give phones the same compact result without loading 3D assets.
 - [x] **Turn a result into a question.** Pair each visible theme with one concrete prompt. Scope asks what work is included. Dependencies asks what needs to happen first. Technical risk asks what could invalidate the approach. Testing asks how the team will know it works. Missing context asks what information is missing. Keep minority concerns visible. Leave speaking order, timer and re-vote to the facilitator.
@@ -37,7 +37,7 @@ Storypointer already protects independent estimates. Extend that principle to th
 
 ### P21 · Show what changed
 
-- [x] **Compare two reveals of the same item.** Start inside the existing host summary using `summary.items[].attempts` in `host/Wrap.tsx`. Show the last two distributions side by side with one scale, deck order, exact counts, utilities, abstentions and each attempt’s sample size. Use stable item IDs, including freehand. Do not expand live payloads or store reasons.
+- [x] **Compare two reveals of the same item.** Start inside the existing host summary using `summary.items[].attempts` in `host/Wrap.tsx`. Show the last two distributions side by side with one scale, deck order, exact counts, utilities, abstentions and each attempt’s sample size. Use stable item IDs, including quick votes. Do not expand live payloads or store reasons.
 - [x] **Keep the interpretation honest.** Label the attempts by round. Avoid scoring people or implying a change of mind when the roster may have changed. Test one attempt, identical results, wider disagreement, size decks, different turnouts and 500 reveals. Preserve first-flip consensus, totals and copied text.
 
 ### P22 · Verify and hand off
@@ -53,7 +53,7 @@ Storypointer already protects independent estimates. Extend that principle to th
 
 - [x] **Reproduce and address layout problems.** At 320 × 568 the original home screen pushed the main actions below the fold. A host card overlapped a name, and in short landscape the private hand placed the deck below the viewport. Verify the new entry layout, compact roster, action order and touch targets in Playwright.
 - [x] **Exercise joining and recovery.** Cover link and code entry, whitespace in pasted codes, a wrong password, a short keyboard viewport, a 64-card deck, portrait and landscape, a connection break, restoring the seat, issue editing, accepting an estimate and summary review.
-- [ ] **Confirm on real phones.** Record iOS Safari and Android Chrome separately. Include device model, OS, browser version, text size and browser chrome. Try scanning, pasting from another app, a protected invite in a new tab, password correction and a keyboard obscuring the input. Verify the primary action remains reachable.
+- [ ] **Confirm on real phones.** Record iOS Safari and Android Chrome separately. Include device model, OS, browser version, text size and browser chrome. Try opening a shared link, pasting from another app, a protected invite in a new tab, password correction and a keyboard obscuring the input. Verify the primary action remains reachable.
 - [ ] **Test one-handed play.** Reach every card, swap and withdraw, clear a reason, rotate and background the browser. Confirm the accepted vote survives the return. Check large text, cutouts, bottom insets, long titles, long decks, screen reader navigation and accidental taps.
 - [ ] **Facilitate from a phone.** Use a second device as a player. Show the invite, open and dismiss the queue, edit an issue, operate the timer, reveal, re-vote, accept and review the summary. Keep the private hand separate. Record before and after evidence for remaining failures and add regression coverage. Repeat the [device checks](#remaining-checks) as applicable.
 
@@ -80,17 +80,17 @@ These are separate product decisions. Keep each experiment room-local and preser
 
 ### Phone and accessibility · P8, P16, P18
 
-Record the phone model, OS, browser version and connection for each run. Keep public and LAN results separate. Browser emulation and decoded QR images cannot confirm physical behaviour.
+Record the phone model, OS, browser version and connection for each run. Keep public and LAN results separate. Browser emulation cannot confirm physical behaviour.
 
-- [ ] **Public walkthrough.** Confirm the serving revision and secure WebSocket connection. Scan the host QR code with a phone and run the full [release smoke test](DEPLOYMENT.md#smoke-test). Check private votes, reveal, re-vote, refresh, issue estimation, summary copy and closure. Confirm the old invitation no longer works. Record the verified revision and any failures.
-- [ ] **Trusted LAN.** Follow the [physical device setup](DEPLOYMENT.md#verification-environments). Repeat an unprotected join and vote. Measure from scan to usable hand against the [15-second target](PRODUCT.md#quality-targets). Check immediate tap feedback and server confirmation.
+- [ ] **Public walkthrough.** Confirm the serving revision and secure WebSocket connection. Open the shared link on a phone and run the full [release smoke test](DEPLOYMENT.md#smoke-test). Check private votes, reveal, re-vote, refresh, issue estimation, summary copy and closure. Confirm the old invitation no longer works. Record the verified revision and any failures.
+- [ ] **Trusted LAN.** Follow the [physical device setup](DEPLOYMENT.md#verification-environments). Repeat an unprotected join and vote. Measure from opening the link to a usable hand against the [15-second target](PRODUCT.md#quality-targets). Check immediate tap feedback and server confirmation.
 - [ ] **Touch and layout.** Join, vote, swap cards, rotate and reload. Check thumb reach, safe areas, zoom and whether the on-screen keyboard obscures inputs or actions. Repeat on a short screen where available.
 - [ ] **Assistive technology.** Follow the [visual acceptance checks](DESIGN.md#visual-acceptance) with a keyboard and a screen reader. Record the assistive software, focus order, announcements and any actions that cannot be completed.
 
 ### Screen sharing and performance · P11, P16, P17
 
-- [ ] **Hardware rendering.** Run the [attended measurement](VERIFICATION.md#repeat-with-shared-card-resources) on a named laptop. Record browser, GPU and renderer, resolution, display scale, effects and call conditions. Measure dealing, revealing, resizing and reactions with 5–12 players. Compare normal motion with the 60 FPS target and reduced effects with 30 FPS. Record missed targets and follow-up work.
-- [ ] **Shared-screen readability.** With an authorised group, share the host window through a compressed call. Check names, voting status, estimates and reactions with the queue open and closed. Include long issue content and the 2D fallback. Record what viewers could read and where they struggled.
+- [ ] **Hardware rendering.** Run the [attended measurement](VERIFICATION.md#repeat-with-shared-card-resources) on a named laptop. Record browser, GPU and renderer, resolution, display scale, effects and call conditions. Measure dealing, revealing and resizing with 5–12 players. Compare normal motion with the 60 FPS target and reduced effects with 30 FPS. Record missed targets and follow-up work.
+- [ ] **Shared-screen readability.** With an authorised group, share the host window through a compressed call. Check names, voting status and estimates with the queue open and closed. Include long issue content and the 2D fallback. Record what viewers could read and where they struggled.
 
 ### Team feedback · P17
 
@@ -101,12 +101,12 @@ Record the phone model, OS, browser version and connection for each run. Keep pu
 
 | Priority | Implemented and verified in automated checks                                                       |
 | -------- | -------------------------------------------------------------------------------------------------- |
-| P1–P3    | Production shell, room identity, live connections and private freehand voting                      |
+| P1–P3    | Production shell, room identity, live connections and private quick votes                      |
 | P4–P6    | Host invitations, mobile joining, accessible voting, recovery, removal and expiry                  |
 | P7–P8    | Procedural 3D table, responsive seating, motion controls and 2D fallback                           |
 | P9–P10   | Configurable decks, protected rooms, spectators, role changes and automatic reveal                 |
 | P11–P13  | Issue queue, CSV import, estimates, history and summary export                                     |
-| P14–P15  | Timer, sound, agreement, reactions, targeted throws and celebrations                               |
+| P14–P15  | Timer, sound, agreement and celebrations                                                          |
 | P16–P18  | Browser accessibility, privacy, load and recovery checks, container preflight and first deployment |
 
 See [product checks by priority](VERIFICATION.md#product-checks-by-priority) for regression coverage. The detailed implementation checklist and earlier progress log are available with `git show a86ad96:docs/TASKS.md`.

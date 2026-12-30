@@ -13,21 +13,27 @@ Use these six screens as the visual and interaction direction for Storypointer. 
 | Screen | HTML | What to carry forward |
 | --- | --- | --- |
 | [Desktop entry](../tmp/references/design/room_creation_join_entry/screen.png) | [Source](../tmp/references/design/room_creation_join_entry/code.html) | Lead with a preview of the populated table. Place deck setup and joining side by side below it. |
-| [Mobile entry](../tmp/references/design/mobile_join_entry/screen.png) | [Source](../tmp/references/design/mobile_join_entry/code.html) | Show the room and deck first, then name, optional password and a Player or Spectator choice. |
+| [Mobile entry](../tmp/references/design/mobile_join_entry/screen.png) | [Source](../tmp/references/design/mobile_join_entry/code.html) | Show the room and deck first, then name, optional password and a Participant or Observer choice. |
 | [Host table](../tmp/references/design/host_table_planning_poker/screen.png) | [Source](../tmp/references/design/host_table_planning_poker/code.html) | Arrange seated figures and name tags around the oval. Keep the issue and vote count above the table and the flip controls below it. |
-| [Private hand](../tmp/references/design/mobile_controller_2d_card_hand/screen.png) | [Source](../tmp/references/design/mobile_controller_2d_card_hand/code.html) | Show the selected card large on sage, with reactions above a two-row fan of cards within thumb reach. |
-| [Reveal](../tmp/references/design/vote_reveal_flip_consensus/screen.png) | [Source](../tmp/references/design/vote_reveal_flip_consensus/code.html) | Keep players in place as cards turn face-up. Ring the high and low votes and group the distribution with the final estimate control. |
+| [Private hand](../tmp/references/design/mobile_controller_2d_card_hand/screen.png) | [Source](../tmp/references/design/mobile_controller_2d_card_hand/code.html) | Show the selected card large on sage, with voting cards within thumb reach. |
+| [Reveal](../tmp/references/design/vote_reveal_flip_consensus/screen.png) | [Source](../tmp/references/design/vote_reveal_flip_consensus/code.html) | Keep participants in place as cards turn face-up. Ring the high and low votes and group the distribution with the final estimate control. |
 | [Session wrap-up](../tmp/references/design/session_summary_history/screen.png) | [Source](../tmp/references/design/session_summary_history/code.html) | Lead with session totals and a copy action, then list expandable rounds with their agreed estimates. |
 
-Use this guide for materials, motion and accessibility. Use the screenshots for composition and the HTML for component details. The exports contain illustrative copy, sample calculations and partial decks. Render the full [selected deck](PRODUCT.md#decks), derive [results](PRODUCT.md#results-and-agreement) from live votes and follow the labels below. Keep the entry preview internally consistent, with either hidden cards and progress or revealed cards and results. Use fictional sample data.
+Use this guide for materials, motion and accessibility. Use the screenshots for composition and the HTML for component details. The exports contain illustrative copy, sample calculations and partial decks. Render the full [selected deck](PRODUCT.md#decks), derive [results](PRODUCT.md#results-and-agreement) from live votes and follow the labels below. On desktop, deal the preview cards from their seats in a random order and flip them together once. Show the sample average at reveal. With reduced motion, show the finished result immediately. Use fictional sample data.
 
 If exports are unavailable, work from the written guidance and record visual comparison as pending. Keep private exports out of commits and builds.
 
+## Branding and invitations
+
+Use **Storypointer** with **Planning poker** below it wherever the brand appears. Keep the wordmark text-only. On desktop, keep the host wordmark at the top left. Group **Copy join link** with the timer, **Queue** and **Participants** at the top right without an enclosing panel. Restore the copy label after 2.5 seconds of success feedback. Retain manual selection when clipboard access fails.
+
+Keep the issue panel and footer centered on the viewport as the surrounding controls change width or either sidebar opens. Place each sidebar between the header and footer. Center the session name below the panel. Match its type and color to **Waiting for a vote** above the action panel. Show **Reconnecting…** and **Discussion time is up** in that same space, with connection problems taking priority. Show each participant’s name in a white header pill matching the host seat labels. Keep the observer role visible alongside the name.
+
 ## Phone layouts
 
-Place joining ahead of creating a table on narrow screens. On short phones keep both actions in the first viewport with the default entry form. Keep the issue, confirmed pick and deck together. Put reactions after the deck in reading order. Use at least 44 CSS pixels per card in both dimensions, including on short screens. Keep bottom controls clear of the device inset.
+Place joining ahead of creating a table on narrow screens. On short phones keep both actions in the first viewport with the default entry form. Keep the issue, confirmed pick and deck together. Use at least 44 CSS pixels per card in both dimensions, including on short screens. Keep bottom controls clear of the device inset.
 
-On host viewports up to 720 CSS pixels wide or 450 pixels tall use the compact roster for every seat count. Put the vote beside the name. Keep the shared QR, timer and facilitator actions available, with a scrollable queue and reachable close button. Use the larger tabletop layouts below when space permits.
+On host viewports up to 720 CSS pixels wide or 450 pixels tall use the compact roster for every seat count. At widths up to 720px center the wordmark above one row of sharing, timer, queue and participant controls. Below 360px, show the copy icon with its accessible label. Place the manual copy field below the controls. Put the vote beside the name. Keep the copy button, timer and host actions available, with scrollable sidebars below the header. Keep both sidebar toggles reachable while either sidebar is open. Use the larger tabletop layouts below when space permits.
 
 ## 3D tabletop
 
@@ -35,9 +41,9 @@ Use an elevated three-quarter view with gentle perspective. Frame the entire ova
 
 Use simple rounded seated figures with varied clothing and skin tones. Anchor readable labels to seats. Bevel the thin white cards, use emerald patterned backs and keep face values upright to the viewer. Deal from the seat toward the centre. Keep seats stable through reveal and discussion. Ring and slightly raise every extreme, adding high and low text cues. When the queue opens, reframe within the remaining width.
 
-| Players | Layout to verify |
+| Participants | Layout to verify |
 | --- | --- |
-| 0 | Centre the invitation, QR code and join link on an empty table. |
+| 0 | Leave the table clear. Keep **Copy join link** in the header. |
 | 1 | Frame one seat with space for its face-up card and name. |
 | 2 | Place seats across the table and frame the pair closely. |
 | 3–4 | Space seats evenly around the oval, with opposite pairs for four. Keep the closest labels above the controls. |
@@ -52,8 +58,8 @@ Reduce shadows, effects and pixel density before sacrificing readable text. If 3
 The palette pairs **Crisp White** (`#FFFFFF`) and **Pale Sage Felt** (`#D7E8DD`) with **Light Oak** (`#DFD1BC`), **Forest Emerald** (`#1B4D35`), **Warm Charcoal** (`#2D2B28`), and **Deep Pine Green** (`#0F3523`) highlights. The Host View runs in **light mode** so the entire workspace feels airy, playful, and modern while preserving the physicality of a real card table.
 
 - **Primary & Emerald:** Forest emerald anchors primary status indicators, card backs, and active highlights.
-- **Secondary & Warm Charcoal:** Warm charcoal (`#2D2B28`) marks primary actions such as Create table and Reveal cards.
-- **Tertiary & Deep Pine Green:** Deep pine green (`#0F3523`), darker than the primary emerald, highlights playful table props and secondary interactive controls.
+- **Secondary & Warm Charcoal:** Warm charcoal (`#2D2B28`) marks primary actions such as Create session and Reveal cards.
+- **Tertiary & Deep Pine Green:** Deep pine green (`#0F3523`), darker than the primary emerald, highlights secondary interactive controls.
 - **Crisp White Cardstock:** Pure white surfaces (`#FFFFFF`) for floating HUD pills and revealed face-up cards.
 - **Status:** Emerald success (`#2E7D4F`) for consensus and voted states; warm amber (`#D97706`) for outliers; crimson (`#BA1A1A`) for destructive or timer-expired states.
 
@@ -109,11 +115,11 @@ colors:
     scrim: "#000000"
 ```
 
-Use `action-primary` for Create table and Reveal cards, `action-secondary` for secondary controls and `outlier` for both extreme rings. Pair amber rings with charcoal High and Low labels.
+Use `action-primary` for Create session and Reveal cards, `action-secondary` for secondary controls and `outlier` for both extreme rings. Pair amber rings with charcoal High and Low labels.
 
 ## Typography
 
-**Bricolage Grotesque** brings warm, crafted personality to card values, story banners, and display headings. **Inter** handles all HUD labels, player names, and issue queue rows with crisp legibility over screen-share. **IBM Plex Mono** formats room codes, timers, and tabular vote counts.
+**Bricolage Grotesque** brings warm, crafted personality to card values, story banners, and display headings. **Inter** handles all HUD labels, participant names, and issue queue rows with crisp legibility over screen-share. **IBM Plex Mono** formats session codes, timers, and tabular vote counts.
 
 ```yaml
 typography:
@@ -175,7 +181,7 @@ typography:
 
 ## Layout & Spacing
 
-The Host View uses a full-bleed stage layout (`100vw` / `min-h-screen`) centered on the card table, with floating HUD clusters anchored to a `16px` outer safe margin and a collapsible `320px` right-hand Issue Queue drawer. All spacing follows a strict `4px` / `8px` grid so HUD pills, card trays, and queue items align cleanly.
+The Host View uses a full-bleed stage layout (`100vw` / `min-h-screen`) centered on the card table, with floating HUD clusters anchored to a `16px` outer safe margin and separate `320px` right-hand sidebars for issues and participants. Show one at a time without a border, shadow or slide animation. All spacing follows a strict `4px` / `8px` grid so HUD pills, card trays, and queue items align cleanly.
 
 ```yaml
 spacing:
@@ -208,7 +214,7 @@ rounded:
 
 ## Motion & Micro-interaction
 
-Motion feels physical and responsive: HUD toggles land in `120ms`, cards deal onto the felt with a crisp `240ms` deceleration, and the simultaneous reveal flip unfolds over `420ms`. For DOM transitions animate only `transform` and `opacity`. The 3D scene can move the camera and simulate props independently. Start flips at the server reveal. Never wait for an animation to finish before accepting the next state.
+Motion feels physical and responsive: HUD toggles land in `120ms`, cards deal onto the felt with a crisp `240ms` deceleration, and the simultaneous reveal flip unfolds over `420ms`. For DOM transitions animate only `transform` and `opacity`. The 3D scene can move the camera independently. Start flips at the server reveal. Never wait for an animation to finish before accepting the next state.
 
 ```yaml
 motion:
@@ -224,38 +230,35 @@ motion:
     duration: 420ms
     delay: 0ms
     timingFunction: cubic-bezier(0.22, 1, 0.36, 1)
-  drawer-slide:
-    duration: 260ms
-    delay: 0ms
-    timingFunction: cubic-bezier(0.2, 0, 0, 1)
 ```
 
-With reduced motion, replace throws, confetti, flips and camera moves with static cues and immediate state changes. Use brief deal, reveal and agreement sounds on the host. Provide a persistent mute control during the session. Keep controllers quiet and never rely on audio alone.
+With reduced motion, replace confetti, flips and camera moves with static cues and immediate state changes. Use brief deal, reveal, agreement and timer expiry sounds on the host. Place **Table sounds** in the timer settings and preserve the preference across refreshes in that tab. Show **Discussion time is up** above the host actions. Clear the notice after three seconds or when the view changes. Never replay it on reload. Keep controllers quiet and never rely on audio alone.
 
 ## Voice and controls
 
-Use warm, direct sentence case. Use **Create table**, **Join table**, **Copy join link**, **Reveal cards**, **Re-vote**, **Add issue**, **Accept estimate**, **Copy summary** and **Close room** consistently. Call participants players or spectators. Preserve imported issue titles as written.
+Use warm, direct sentence case. Use **Create session**, **Join session**, **Copy join link**, **Reveal cards**, **Re-vote**, **Add issue**, **Accept estimate**, **Copy summary** and **Close session** consistently. Use **Host** for the person running the session, **Participant** for someone voting and **Observer** for someone watching. Use **session** for the activity and **table** for the visual tabletop. Preserve imported issue titles as written.
 
 ## Interaction states
 
-- **Entry.** Keep the default create action available without editing settings. Show field-level errors for invalid codes, passwords and duplicate names. Preserve the entered name on retry.
-- **Waiting.** Keep the invite prominent on an empty table. Show “No issues queued yet — voting freehand” in an empty drawer. Explain invalid import rows before submission.
+- **Entry.** Center the wordmark on the landing and join pages. Show the session code only in the editable join field, including when a link prefills it. Select the prefilled code on focus so typing replaces it. Show the table preview without an outer border or shadow. Balance the space above and below the visible seat labels. Group the role buttons on the left under **Role**. Prefill the editable session name with the host’s local date. Give the two side-by-side panels equal height and align their buttons at the bottom. Label the panels **Host a session** and **Join a session**. Keep the session name and estimation scale selector visible, including the card input for a custom deck. Show the scale preview above the options. Place the unsure card setting, password and reveal settings under **More options**. Keep the default create action available without editing settings. Show invalid codes, incorrect passwords and duplicate names directly below the affected field. Use the same inline alert for custom scales and issue imports. Keep entry alerts to one short line without a final period. Pair a small alert icon with left-aligned text on a pale red background. Associate the message with the invalid field and clear it on correction. Preserve the entered name on retry.
+- **Waiting.** Keep invitations in the header while waiting for participants. Use **Queue** to open and close the sidebar. Stack **New quick vote** above **Add issue** at the top of the issue queue. Show “No issues in the queue” when the list is empty. Use **Participants** to view or remove people in a separate sidebar. Preserve issue drafts when switching between sidebars. Group **Issue**, **Paste** and **CSV** together at the left of the editor. Explain invalid import rows before submission.
+- **Quick votes.** Start with **Quick vote 1** and show “Voting ad-hoc” below the title in the host panel. After reveal, place **New quick vote** beside **Re-vote**. Keep the number for a re-vote and increment it for a new quick vote.
 - **Voting.** Match the room badge, issue and progress across devices. Raise the selected private card and distinguish sending from accepted. Keep the accepted pick visible during a failed swap. Show only the emerald back on the table. Allow tapping the accepted card to withdraw during voting and explain that action in its accessible label.
-- **Spectating.** Replace the hand with the issue, progress, public results and reactions. Show the Spectator role and a role switch, with no vote or reveal controls. Explain when a pending switch will apply. Distinguish **Leave table** from simply closing a tab and warn that leaving releases the seat across tabs.
+- **Observing.** Replace the hand with the issue, progress and public results. Show the Observer role and a role switch, with no vote or reveal controls. Explain when a pending switch will apply. Distinguish **Leave session** from simply closing a tab and warn that leaving releases the seat across tabs.
 - **Countdown and results.** Show the same remaining time on both screens. Allow swaps but disable tap-to-withdraw. Show excluded arrivals the countdown and “You can vote next round” in place of a picker. After reveal, replace the private picker with results and announce the outcome. Distinguish a suggested estimate from an accepted one.
 - **Recovery.** Indicate connection loss, disable unavailable actions and restore the current phase on reconnect. When the host is absent, show “Waiting for the host to return”, keep voting available during voting and disable new reveals. Continue any active countdown under the [roster rules](PRODUCT.md#reveal-precedence).
-- **Expiry.** Show a five-minute warning with the remaining time and **Keep room open** on host and controllers. Dismiss it when activity resumes.
-- **Room ended.** Reuse one recovery screen for closure, expiry and restart. Explain the reason when known, say that history is unavailable and offer **Create table** and **Join table**.
-- **Summary.** Keep copy and resume available before closure. Confirm closing and explain that the history will disappear.
+- **Expiry.** Show a five-minute warning with the remaining time and **Keep session open** on host and controllers. Dismiss it when activity resumes.
+- **Full-screen notices.** Use a single primary action, **Back to home**, after leaving, removal, closure, expiry or restart. Explain the reason when known. Use **Session has ended** for closure, expiry or restart. Explain that history is unavailable. Only attribute closure to the host when confirmed.
+- **Summary.** Open with **View summary**. Center the wordmark alone in the header. Keep **Copy summary** and **Resume session** available before closure. Confirm closing and explain that the history will disappear.
 
 ### Discussion after reveal
 
-- Place **Ask the table** near the decision controls. When fewer than three seats remain, explain the minimum. Keep the original result visible while collecting. Display a single response count, the threshold and the consequences of moving on. Never mark individual seats.
-- On phones put the question before reactions. Use two columns of touch controls, with the fifth choice spanning both columns. Pair the selected fill with a check, pressed state and text. Keep the last confirmed selection visible during a swap. Give spectators and late arrivals a waiting message.
+- Place **Ask the team** near the decision controls. Hide the control when fewer than three participants are eligible. Keep the original result visible while collecting. Display a single response count, the threshold and the consequences of moving on. Never mark individual seats.
+- On phones, put the question above two columns of touch controls, with the fifth choice spanning both columns. Pair the selected fill with a check, pressed state and text. Keep the last confirmed selection visible during a swap. Give observers and late arrivals a waiting message.
 - Publish an accessible row of white cards with exact counts and one question per topic. Wrap on small screens. Keep categories in a consistent order, including minority responses. Animate cards in place once on reveal and use static cards with reduced motion. Never associate a reason with a seat.
 
 ## Visual acceptance
 
-Inspect the rendered host at 1920 × 1080, 1366 × 768 and 1280 × 720 with the drawer open and closed. Check the private hand at 320 × 568, 390 × 844 and in a desktop tab. Wrap or scroll long decks so every card remains reachable. Keep the selected card and voting status clear. Verify long names and issue titles, and test 0, 1, 2, 3, 4, 5, 10, 20 and 50 seats. Check tablet hosting and the spectator, waiting, offline and ended states.
+Inspect the rendered host at 1920 × 1080, 1366 × 768 and 1280 × 720 with the drawer open and closed. Check the private hand at 320 × 568, 390 × 844 and in a desktop tab. Wrap or scroll long decks so every card remains reachable. Keep the selected card and voting status clear. Verify long names and issue titles, and test 0, 1, 2, 3, 4, 5, 10, 20 and 50 seats. Check tablet hosting and the observer, waiting, offline and ended states.
 
 Compare the same round on host and controller before and after reveal. Check readability through screen sharing. Use keyboard-operable controls, visible focus, labelled values, generous touch targets and text or shape alongside colour. Expose the table roster, progress and results as accessible HTML. Verify reduced motion, mute and the 2D fallback. Record simulated and physical-device evidence separately.

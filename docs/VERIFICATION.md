@@ -2,19 +2,19 @@
 
 ## Browser performance
 
-Run `pnpm build` and `node --conditions=development scripts/measure.ts`. The script creates a loopback server and disposable rooms, decodes the host QR in memory, opens fresh touch-enabled browser contexts and measures browser frame callbacks during simultaneous deals, reactions, viewport changes and reveals. It never contacts an existing room. Run `node --conditions=development --expose-gc scripts/load.ts` separately to exercise server load and cleanup.
+Run `pnpm build` and `node --conditions=development scripts/measure.ts`. The script creates a loopback server and disposable rooms, constructs a join link from the session code, opens fresh touch-enabled browser contexts and measures browser frame callbacks during simultaneous deals, viewport changes and reveals. It never contacts an existing room. The historical frame measurements below include reactions, which have since been removed from the app and the benchmark. Run `node --conditions=development --expose-gc scripts/load.ts` separately to exercise server load and cleanup.
 
 Local machine was a MacBookPro14,3 with an Intel Core i7-7920HQ on macOS 13.7.8. Chrome 159.0.8154.113 ran headless with SwiftShader software WebGL and no call or screen sharing. Controllers were emulated at 390 × 844. The host started at 1366 × 768 and resized to 1280 × 720 and back. These results describe the automated environment. Real phones, hardware GPU performance, network latency over a LAN, screen sharing and team feedback remain unverified.
 
 ### Cold controller entry
 
-| Run | Decoded link to usable hand | Click to pending text | Click to accepted state |
+| Run | Join link to usable hand | Click to pending text | Click to accepted state |
 | --- | ---: | ---: | ---: |
 | 1 | 2,837 ms | 2.6 ms | 55.7 ms |
 | 2 | 2,387 ms | 2.4 ms | 16.2 ms |
 | 3 | 2,000 ms | 2.5 ms | 15.1 ms |
 
-All three runs loaded 11 resource entries totalling 505,271 transfer bytes each, excluding the initial document. No scene chunk was requested. The test fills the name automatically, so it only measures part of the 15-second scan-to-hand target. The controller uses React updates for accepted views and an interval for active deadlines. It has no animation frame loop.
+All three runs loaded 11 resource entries totalling 505,271 transfer bytes each, excluding the initial document. No scene chunk was requested. The test fills the name automatically, so it only measures part of the 15-second join target. The controller uses React updates for accepted views and an interval for active deadlines. It has no animation frame loop.
 
 ### Host rendering
 
@@ -48,20 +48,20 @@ For an attended check, run `MEASURE_HEADED=1 node --conditions=development scrip
 
 ### Validation still needed
 
-Use the [visual acceptance checks](DESIGN.md#visual-acceptance) with physical phones and a keyboard and screen reader. Run the [release smoke test](DEPLOYMENT.md#smoke-test) on a trusted LAN with a physical QR scan. Record screen-sharing readability, participant feedback, reactions and idle warning behaviour during an authorised group session. Keep synthetic data out of production.
+Use the [visual acceptance checks](DESIGN.md#visual-acceptance) with physical phones and a keyboard and screen reader. Run the [release smoke test](DEPLOYMENT.md#smoke-test) on a trusted LAN by opening the link on a phone. Record screen-sharing readability, participant feedback and idle warning behaviour during an authorised group session. Keep synthetic data out of production.
 
 ## Product checks by priority
 
-Use `pnpm test` for game, transport and lifecycle rules. Run `pnpm build` before Playwright. The names below refer to files in `e2e/` unless a different directory is given. For example, run `pnpm test:e2e round.spec settings.spec` to check a freehand round, password recovery and role changes.
+Use `pnpm test` for game, transport and lifecycle rules. Run `pnpm build` before Playwright. The names below refer to files in `e2e/` unless a different directory is given. For example, run `pnpm test:e2e round.spec settings.spec` to check a quick vote, password recovery and role changes.
 
 | Priorities | Behaviour | Evidence |
 | --- | --- | --- |
 | P1–P3 | Direct routes, health, sockets, per-room membership, private picks, deadline precedence, agreement and ranked results | `shell.spec.ts`, `apps/server/test/rooms.test.ts`, `packages/game/test/game.test.ts` |
-| P4–P6 | QR and manual entry, duplicate names, retries, simultaneous tabs, countdown swaps, offline host, removal, restart and expiry | `round.spec.ts`, `latency.spec.ts`, `recovery.spec.ts`, `restart.spec.ts`, `expiry.spec.ts`, `process.spec.ts` |
+| P4–P6 | Link and manual entry, duplicate names, retries, simultaneous tabs, countdown swaps, offline host, removal, restart and expiry | `round.spec.ts`, `latency.spec.ts`, `recovery.spec.ts`, `restart.spec.ts`, `expiry.spec.ts`, `process.spec.ts` |
 | P7–P8 | Projected labels, drawer and viewport changes, frozen seats, WebGL denial, failed import, context loss, HTML roster and commands | `table.spec.ts`, `positions.spec.ts`, `expiry.spec.ts`, `limits.spec.ts` |
 | P9–P10 | Deck settings, utility cards, protected entry, half points, spectators, auto-reveal, deferred roles and selective permissions | `settings.spec.ts`, `positions.spec.ts`, `protected.spec.ts`, `apps/server/test/settings.test.ts` and `rooms.test.ts` |
 | P11–P13 | Queue, literal user content, web links, CSV, navigation, confirmed estimates, consensus, unresolved items, summary, export and history recovery | `issues.spec.ts`, `limits.spec.ts`, `round.spec.ts`, `history.spec.ts`, `apps/server/test/history.test.ts` |
-| P14–P15 | Discussion expiry, mute, agreement cues, reactions, cooldowns, target coordinates and cleanup | `audio.spec.ts`, `facilitation.spec.ts`, `table.spec.ts`, `apps/server/test/rooms.test.ts` |
+| P14–P15 | Discussion expiry, mute, agreement cues and cleanup | `audio.spec.ts`, `facilitation.spec.ts`, `table.spec.ts`, `apps/server/test/rooms.test.ts` |
 | P16–P17 | Keyboard paths, accessibility checks, large groups, privacy, active counts, process replacement and cleanup | `accessibility.spec.ts`, `limits.spec.ts`, `process.spec.ts`, `apps/server/test/operator.test.ts`, `scripts/load.ts` and `scripts/measure.ts` |
 
 ### Visual review
@@ -74,7 +74,7 @@ The models use simple rounded figures and a broad sage playing surface. Crowded 
 
 ### Privacy review
 
-Real loopback sockets exercise private pick projection, reconnect snapshots, host and spectator denial, stale credentials, retry identifiers and invalid payloads. Browser checks cover the scanned join URL, role-separated local storage, unavailable storage, clipboard fallback, summary content, password exclusion and stale URL state. Process tests check for unexpected application output. The counts command uses local IPC, and the health endpoint gives no membership information. These checks cover the application. Production proxy logging and public routing still require operator verification.
+Real loopback sockets exercise private pick projection, reconnect snapshots, host and spectator denial, stale credentials, retry identifiers and invalid payloads. Browser checks cover the copied join URL, role-separated local storage, unavailable storage, clipboard fallback, summary content, password exclusion and stale URL state. Process tests check for unexpected application output. The counts command uses local IPC, and the health endpoint gives no membership information. These checks cover the application. Production proxy logging and public routing still require operator verification.
 
 ### Slow rendering and recovery
 
@@ -101,7 +101,7 @@ The original local rehearsal used `storypointer:preflight` built from **8a3aa88c
 | Environment | Checks | Outcome |
 | --- | --- | --- |
 | Clean archive, macOS 13.7.8 | Node 26.15.1, pnpm 12.30.1, frozen install, format, lint, boundaries, type checks, Vitest and production build | Passed, 54 tests in ten files |
-| Docker, loopback port 32864 | Non-root runtime, health, revision header, cache policy, contents, counts, shutdown, WebSocket upgrades, freehand and protected rooms | All three smoke cases passed |
+| Docker, loopback port 32864 | Non-root runtime, health, revision header, cache policy, contents, counts, shutdown, WebSocket upgrades, quick votes and protected rooms | All three smoke cases passed |
 | Chrome 159.0.8154.113, built client | `pnpm test:e2e` | 33 passed |
 | Chrome 159.0.8154.113, Vite | `E2E_DEV=1 pnpm test:e2e` | 33 passed |
 | Firefox 162.0.1, Linux | Shell, round, settings and facilitation | 10 passed |
