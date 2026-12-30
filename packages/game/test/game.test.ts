@@ -103,3 +103,27 @@ it("separates discussion expiry from reveals and idle activity", () => {
   expect(r.timer.expired).toBe(true);
   expect(r.attempts).toHaveLength(1);
 });
+it("breaks exact decimal ties upwards while preserving near-ties and large labels", () => {
+  function decide(deck: string[]) {
+    return calculate(
+      deck,
+      deck.map((value, i) => ({ value, id: String(i), name: String(i) })),
+      1,
+    );
+  }
+  expect(decide(["0.3", "0.4"])).toMatchObject({ suggestion: "0.4", mean: 0.35 });
+  expect(decide(["-.3", "-0.4"])).toMatchObject({ suggestion: "-.3", mean: -0.35 });
+  expect(decide(["0.5", "0.3", "0.4000000000000000001"])).toMatchObject({
+    suggestion: "0.4000000000000000001",
+  });
+  expect(decide(["0.2", "0.3", "0.4", "0.49999999999999999999"])).toMatchObject({
+    suggestion: "0.3",
+  });
+  expect(decide(["0.2", "0.3", "0.4", "0.50000000000000000001"])).toMatchObject({
+    suggestion: "0.4",
+  });
+  expect(decide(["9007199254740993", "9007199254740992"])).toMatchObject({
+    suggestion: "9007199254740993",
+    low: "9007199254740992",
+  });
+});

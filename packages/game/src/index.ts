@@ -1,6 +1,12 @@
 import { newTimer, control, expire } from "./timer.ts";
 import { initialHistory, addFreehand, append, summarise } from "./history.ts";
-import { defaults, resolveDeck, numericValue, type Settings } from "@storypointer/contracts";
+import {
+  defaults,
+  resolveDeck,
+  decimalNumber,
+  decimalUnits,
+  type Settings,
+} from "@storypointer/contracts";
 import type { Command, Failure, Result, View } from "@storypointer/contracts";
 export const fibonacci = resolveDeck(defaults);
 export const idle = 30 * 60_000;
@@ -45,26 +51,40 @@ export function start(
 }
 export type Room = ReturnType<typeof start>;
 const ordinary = (label: string) => label !== "?" && label !== "☕";
-const decimal = numericValue;
+
 export function calculate(deck: string[], votes: Result["votes"], round: number): Result {
   const submitted = votes.flatMap((v) => (v.value === null ? [] : [v.value]));
   const cards = deck.filter(ordinary);
-  const numeric = cards.every((c) => Number.isFinite(decimal(c)));
+  const units = new Map(cards.map((label) => [label, decimalUnits(label)]));
+  const numeric = ![...units.values()].includes(null);
   const distribution = deck
     .map((label) => ({ label, count: submitted.filter((v) => v === label).length }))
     .filter((d) => d.count);
   const ranked = distribution.filter((d) => ordinary(d.label));
-  if (numeric) ranked.sort((a, b) => decimal(a.label) - decimal(b.label));
+  if (numeric) ranked.sort((a, b) => Number(units.get(a.label)! - units.get(b.label)!));
   const best = Math.max(0, ...ranked.map((d) => d.count));
-  const values = submitted.filter(ordinary).map(decimal);
-  const mean = numeric && values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
-  const suggestion =
-    mean === null
-      ? null
-      : ([...cards].sort(
-          (a, b) =>
-            Math.abs(decimal(a) - mean) - Math.abs(decimal(b) - mean) || decimal(b) - decimal(a),
-        )[0] ?? null);
+  let mean: number | null = null;
+  let suggestion: string | null = null;
+  if (numeric && ranked.length) {
+    const count = ranked.reduce((n, d) => n + d.count, 0);
+    const total = ranked.reduce((n, d) => n + units.get(d.label)! * BigInt(d.count), 0n);
+    mean = decimalNumber(total) / count;
+    // Compare distances before division so a decimal midpoint always ties.
+    let nearest: bigint | undefined;
+    for (const label of cards) {
+      const value = units.get(label)!;
+      const delta = value * BigInt(count) - total;
+      const distance = delta < 0n ? -delta : delta;
+      if (
+        nearest === undefined ||
+        distance < nearest ||
+        (distance === nearest && value > units.get(suggestion!)!)
+      ) {
+        nearest = distance;
+        suggestion = label;
+      }
+    }
+  }
   return {
     round,
     votes,

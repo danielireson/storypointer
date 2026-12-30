@@ -25,3 +25,8 @@ it("validates custom labels after trimming and numeric equivalence", () => {
   expect(ordinaryCards.parse([" M ", "L", "1"])).toEqual(["M", "L", "1"]);
   expect(ordinaryCards.safeParse(["x".repeat(32)]).success).toBe(true);
 });
+it("compares decimal spellings without losing digits", () => {
+  expect(ordinaryCards.safeParse(["+0.30", ".3"]).success).toBe(false);
+  expect(ordinaryCards.safeParse(["-.0", "0"]).success).toBe(false);
+  expect(ordinaryCards.safeParse(["9007199254740992", "9007199254740993"]).success).toBe(true);
+});

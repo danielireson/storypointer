@@ -476,7 +476,7 @@ Requires P13 for long histories and P15 for peak effects. Finish with measured l
 
 - [x] Use a repeatable local TypeScript harness for simultaneous rooms, long queues, repeated reveals, tab churn and reconnection bursts. Measure snapshot size, memory, event-loop delays and cleanup after expiry.
 - [x] Address measured bottlenecks first. Recheck rendering resolution, object reuse, unnecessary broadcasts and retained listeners. Preserve every accepted attempt and private projection. Repeat the same scenario after each fix.
-- [ ] Verify length, size and rate limits at and beyond documented values, including normal office-network bursts. Ensure rejected inputs cannot partially mutate room state or extend idle lifetime.
+- [x] Verify length, size and rate limits at and beyond documented values, including normal office-network bursts. Ensure rejected inputs cannot partially mutate room state or extend idle lifetime.
 - [x] Implement the [operator-only check](DEPLOYMENT.md#release-identity-and-active-rooms) against the live process. Verify counts for empty, connected, fully disconnected, closed and expired rooms. Keep the check off public routes.
 - [x] Handle termination by stopping admission, signalling clients, closing sockets and HTTP, then cancelling scheduled work. Test graceful stop and forced local process loss with active sessions. Document verified inspection and shutdown commands.
 
@@ -491,6 +491,8 @@ Requires P13 for long histories and P15 for peak effects. Finish with measured l
 **P17 synthetic load.** Three rooms of 12, 50 and 50 participants including 15 spectators, 100 issues each, extra tabs, reaction bursts and four reveals per room. The loopback harness checked all 388 accepted picks, first through fourth attempts and expiry from 115 bindings to zero. Coalescing recipient views within one poll cycle reduced aggregate JSON bytes from 152,771,915 to 41,778,039 and median/p95 acknowledgement latency from 826/1,727 ms to 339/504 ms. Event-loop p99 fell from 706 to 193 ms. Both runs peaked at 29 MiB sampled heap including synthetic clients, with a 72,459-byte largest view. Measurements include concurrent browser testing and forced garbage collection. These figures are local comparisons only.
 
 **Release rehearsal.** Chrome passed the combined freehand and issue flow, 13 points and 50% first-flip consensus, and a protected room with five isolated controllers, removal, rejoining, imported issues, operator mute, timer, spectator reaction, automatic reveal, re-vote, acceptance, summary and closure. A separate browser exercise denied WebGL, advanced the clock, renewed from a spectator, refreshed a voter and checked the expired state for everyone. The [performance record](VERIFICATION.md) includes measured misses. Manual screen-reader, physical phone and team validation remain open.
+
+**P17 input and numeric checks.** All 54 unit and integration tests passed, including the exact 60,000-byte issue batch, 64 KiB socket boundary, 100 rows, maximum individual fields, rate windows, 64-card decks and timer bounds. A decimal midpoint of 0.3 and 0.4 previously suggested 0.3. Decimal cards now use a common integer scale for comparison, duplicate validation, summation and upward ties. Verified both signs, non-ties just above and below the midpoint, and distinct integer labels beyond the safe integer range. Raw labels remain strings. Projected averages and totals remain JSON numbers with normal floating-point display limits.
 
 ## P18 — Release candidate and final verification
 

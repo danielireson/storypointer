@@ -5,17 +5,26 @@ export const presets = {
   "Powers of two": ["1", "2", "4", "8", "16", "32", "64"],
   "T-shirt sizes": ["XS", "S", "M", "L", "XL"],
 };
-export const numericValue = (label: string) =>
-  label === "½" ? 0.5 : /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(label) ? Number(label) : NaN;
+// All permitted decimal labels fit this common scale. Keep it internal
+// to validation and calculations, and send only labels and JSON numbers.
+const labelLimit = 32;
+export function decimalUnits(label: string): bigint | null {
+  if (label === "½") label = "0.5";
+  if (label.length > labelLimit || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(label)) return null;
+  const [integer, fraction = ""] = label.split(".");
+  return BigInt(integer + fraction.padEnd(labelLimit, "0"));
+}
+export function decimalNumber(units: bigint) {
+  return Number(String(units) + "e-" + labelLimit);
+}
 export const ordinaryCards = z
-  .array(z.string().trim().min(1).max(32))
+  .array(z.string().trim().min(1).max(labelLimit))
   .min(1)
   .max(64)
   .superRefine((labels, ctx) => {
-    const seen = new Set<number | string>();
+    const seen = new Set<bigint | string>();
     for (const label of labels) {
-      const n = numericValue(label);
-      const key = Number.isFinite(n) ? n : label;
+      const key = decimalUnits(label) ?? label;
       if (label === "?" || label === "☕" || label.includes(",") || seen.has(key)) {
         ctx.addIssue({
           code: "custom",

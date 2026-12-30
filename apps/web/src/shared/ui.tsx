@@ -101,7 +101,10 @@ export function Results({ s }: { s: Live }) {
       {r.consensus && <b className="pill">Everyone agrees</b>}
       {r.mean !== null && (
         <div>
-          Average<strong>{Number(r.mean.toFixed(2))}</strong>
+          Average
+          <strong>
+            {r.mean.toLocaleString("en-GB", { maximumFractionDigits: 2, useGrouping: false })}
+          </strong>
         </div>
       )}
       {r.agreement !== null ? (

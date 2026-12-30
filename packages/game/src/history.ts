@@ -1,5 +1,5 @@
 import type { IssueInput, Item, Summary, Result } from "@storypointer/contracts";
-import { numericValue } from "@storypointer/contracts";
+import { decimalNumber, decimalUnits } from "@storypointer/contracts";
 
 export function initialHistory() {
   return {
@@ -54,14 +54,12 @@ export function summarise(h: History, deck: string[]): Summary {
     .filter((item) => !item.freehand || grouped.has(item.id))
     .map((item) => ({ ...item, attempts: grouped.get(item.id) ?? [] }));
   const revealed = items.filter((i) => i.attempts.length > 0);
-  const estimates = items.flatMap((i) => (i.accepted === null ? [] : [numericValue(i.accepted)]));
+  const estimates = items.flatMap((i) => (i.accepted === null ? [] : [decimalUnits(i.accepted)!]));
   const numeric = deck.every(
-    (label) => label === "?" || label === "☕" || Number.isFinite(numericValue(label)),
+    (label) => label === "?" || label === "☕" || decimalUnits(label) !== null,
   );
   const total =
-    numeric && estimates.length
-      ? Number(estimates.reduce((a, b) => a + b, 0).toPrecision(15))
-      : null;
+    numeric && estimates.length ? decimalNumber(estimates.reduce((a, b) => a + b, 0n)) : null;
   const consensus = revealed.length
     ? revealed.filter((i) => i.attempts[0]?.consensus).length / revealed.length
     : null;
