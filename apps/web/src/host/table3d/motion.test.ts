@@ -120,6 +120,13 @@ it("settles only newly seated voters and never replays arrival on a reconnect", 
   d.update(frame(first), 520, false);
   d.update(frame(first, second), 530, true);
   expect(d.active(530)).toBe(false);
+  d.update(frame(first), 540, false);
+  d.update(frame(first, second), 550, false);
+  expect(d.active(550)).toBe(true);
+  d.update(frame(first, { ...second, online: false }), 580, false);
+  expect(d.active(580)).toBe(false);
+  d.update(frame(first, second), 600, false);
+  expect(d.arrival(second.id, 600)).toBe(1);
 });
 it("only stamps a newly accepted public result, including zero", () => {
   const d = createDirector(),

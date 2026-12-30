@@ -299,6 +299,7 @@ export default memo(
         seat.slot === next.slot &&
         seat.places === next.places &&
         seat.id === next.id &&
+        seat.online === next.online &&
         seat.voted === next.voted &&
         seat.value === next.value
       );
