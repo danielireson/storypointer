@@ -23,7 +23,7 @@ test("freehand from scanned and manual entry through closure", async ({
   browserName,
   baseURL,
 }) => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   await host.setViewportSize({ width: 1366, height: 768 });
   const a = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const b = await browser.newPage({ viewport: { width: 320, height: 568 } });
@@ -94,6 +94,8 @@ test("freehand from scanned and manual entry through closure", async ({
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
   await shot(host, "revealed");
+  await shot(a, "hand-result");
+  await shot(b, "narrow-result");
   await btn(host, "Re-vote").click();
   await btn(a, "Vote 5").click();
   await expect(btn(a, "Withdraw 5")).toBeVisible();
@@ -103,6 +105,30 @@ test("freehand from scanned and manual entry through closure", async ({
   await btn(a, "Vote 8").click();
   await btn(host, "Reveal cards").click();
   await expect(host.getByText(/Abstained: Bob/)).toBeVisible();
+  if (browserName === "chromium") {
+    await btn(host, "Accept estimate").click();
+    await expect(host.getByText("Accepted · 8")).toBeVisible();
+    await btn(host, "Queue").click();
+    await btn(host, "Add issue").click();
+    await host.getByLabel("Title", { exact: true }).fill("Delivery");
+    await btn(host, "Save issue").click();
+    await btn(host, "Delivery").click();
+    await expect(a.getByRole("heading", { name: "Delivery" })).toBeVisible();
+    await btn(host, "Close queue").click();
+    await btn(a, "Vote 5").click();
+    await btn(b, "Vote 5").click();
+    await expect(host.getByText("2 / 2 voted")).toBeVisible();
+    await btn(host, "Reveal cards").click();
+    await btn(host, "Accept estimate").click();
+    await expect(host.getByText("Accepted · 5")).toBeVisible();
+    await btn(host, "Summary").click();
+    await expect(host.getByText("13", { exact: true })).toBeVisible();
+    await expect(host.getByText("50%", { exact: true })).toBeVisible();
+    await btn(host, "Copy summary").click();
+    expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Freehand 1 — 8\nDelivery — 5",
+    );
+  }
   host.once("dialog", (d) => d.accept());
   await btn(host, "Close room").click();
   for (const p of [host, a, b]) {

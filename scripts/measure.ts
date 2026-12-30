@@ -1,0 +1,188 @@
+import { chromium } from "@playwright/test";
+import { io, type Socket } from "socket.io-client";
+import { existsSync } from "node:fs";
+import assert from "node:assert/strict";
+import { PNG } from "pngjs";
+import { createRequire } from "node:module";
+import { createApp } from "../apps/server/src/app.ts";
+import type { Reply, Command } from "../packages/contracts/src/index.ts";
+const jsQR: typeof import("jsqr").default = createRequire(import.meta.url)("jsqr");
+declare global {
+  interface Window {
+    framesSeen: number[];
+    peakProps: number;
+    frameId: number;
+    tap: number;
+    feedback: number;
+    ack: number;
+  }
+}
+const browser = await chromium.launch({
+  channel:
+    process.env.PLAYWRIGHT_CHANNEL ??
+    (existsSync("/Applications/Google Chrome.app") ? "chrome" : undefined),
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
+const { app } = createApp();
+const base = await app.listen({ host: "127.0.0.1", port: 0 });
+const sockets: Socket[] = [];
+const host = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+const button = (name: string) => host.getByRole("button", { name, exact: true });
+async function send(socket: Socket, command: Command, instance?: string): Promise<Reply> {
+  return socket
+    .timeout(15000)
+    .emitWithAck("command", { command, id: crypto.randomUUID(), instance });
+}
+async function measure(
+  event: string,
+  count: number,
+  reduced: boolean,
+  action: () => Promise<unknown>,
+) {
+  await host.evaluate(() => {
+    window.framesSeen = [performance.now()];
+    window.peakProps = 0;
+
+    function sample() {
+      window.framesSeen.push(performance.now());
+      window.peakProps = Math.max(
+        window.peakProps,
+        document.querySelectorAll("[data-prop]").length,
+      );
+      window.frameId = requestAnimationFrame(sample);
+    }
+    window.frameId = requestAnimationFrame(sample);
+  });
+  await action();
+  await host.waitForTimeout(1150);
+  const record = await host.evaluate(() => {
+    cancelAnimationFrame(window.frameId);
+    const times = window.framesSeen;
+    const elapsed = performance.now() - times[0]!;
+    times.push(performance.now());
+    const gaps = times
+      .slice(1)
+      .map((time, i) => time - times[i]!)
+      .sort((a, b) => a - b);
+    return {
+      frames: times.length - 2,
+      meanFps: Math.round((1000 * (times.length - 2)) / elapsed),
+      p95FrameMs: Math.round(gaps[Math.floor(gaps.length * 0.95)]!),
+      peakProps: window.peakProps,
+    };
+  });
+  assert(record.peakProps <= 4);
+  console.log(JSON.stringify({ event, count, reduced, ...record }));
+}
+try {
+  console.log({ chrome: browser.version() });
+  await host.goto(base);
+  await button("Create table").click();
+  await host.waitForURL(/host\?room=/);
+  const qr = PNG.sync.read(await host.locator("svg:has(title)").first().screenshot());
+  const url = jsQR(new Uint8ClampedArray(qr.data), qr.width, qr.height)?.data;
+  assert(url && url.startsWith(base + "/join?room="));
+  const code = new URL(url).searchParams.get("room")!;
+  for (let i = 0; i < 3; i++) {
+    const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    await p.addInitScript(() => {
+      document.addEventListener(
+        "click",
+        (e) => {
+          if ((e.target as Element).closest('[aria-label="Vote 5"]'))
+            window.tap = performance.now();
+        },
+        true,
+      );
+      new MutationObserver(() => {
+        if (!window.tap) return;
+        if (!window.feedback && document.body?.innerText.includes("Sending 5"))
+          window.feedback = performance.now() - window.tap;
+        if (!window.ack && document.querySelector('[aria-label="Withdraw 5"]'))
+          window.ack = performance.now() - window.tap;
+      }).observe(document, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+      });
+    });
+    const start = performance.now();
+    await p.goto(url);
+    await p.getByLabel("Your name").fill("Member " + i);
+    await p.getByRole("button", { name: "Join table" }).tap();
+    const card = p.getByRole("button", { name: "Vote 5", exact: true });
+    await card.waitFor();
+    const joinMs = Math.round(performance.now() - start);
+    await card.tap();
+    await p.getByRole("button", { name: "Withdraw 5" }).waitFor();
+    console.log({
+      joinMs,
+      ...(await p.evaluate(() => {
+        const resources = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
+        return {
+          requests: resources.length,
+          bytes: resources.reduce((n, r) => n + r.transferSize, 0),
+          scene: resources.some((r) => r.name.includes("/Scene-")),
+          pendingMs: window.feedback,
+          ackMs: window.ack,
+        };
+      })),
+    });
+    p.once("dialog", (d) => d.accept());
+    await p.getByRole("button", { name: "Leave table" }).click();
+    await p.getByText("You left the table").waitFor();
+    await p.close();
+  }
+  await host.bringToFront();
+  let instance = "";
+  let round = 1;
+  for (const count of [5, 12, 50]) {
+    const joining = Array.from(
+      { length: count - sockets.length },
+      (_, i) => "Guest " + (sockets.length + i),
+    );
+    await Promise.all(
+      joining.map(async (name) => {
+        const socket = io(base, { forceNew: true, transports: ["websocket"] });
+        sockets.push(socket);
+        const r = await send(socket, { type: "join", code, name });
+        instance = r.credentials!.instance;
+      }),
+    );
+    await host.getByText("0 / " + count + " voted").waitFor();
+    for (const reduced of count === 50 ? [false] : [false, true]) {
+      await host.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+      await host.waitForTimeout(300);
+      await measure("deal and reactions", count, reduced, async () => {
+        const effects = await Promise.all(
+          sockets.map((s) =>
+            send(s, { type: "react", kind: "star", target: null, round }, instance),
+          ),
+        );
+        assert.equal(effects.filter((r) => !r.error).length, 4);
+        await Promise.all(
+          sockets.map((s, i) =>
+            send(s, { type: "pick", round, value: i % 2 ? "3" : "8" }, instance),
+          ),
+        );
+        await host.getByText(count + " / " + count + " voted").waitFor();
+      });
+      await measure("resize", count, reduced, async () => {
+        await host.setViewportSize({ width: 1280, height: 720 });
+        await host.waitForTimeout(200);
+        await host.setViewportSize({ width: 1366, height: 768 });
+      });
+      await button("Reveal cards").click();
+      await host.waitForTimeout(2800);
+      await measure("reveal", count, reduced, () => button("Re-vote").waitFor());
+      await button("Re-vote").click();
+      await host.getByText("0 / " + count + " voted").waitFor();
+      round++;
+    }
+  }
+} finally {
+  for (const s of sockets) s.close();
+  await browser.close();
+  await app.close();
+}

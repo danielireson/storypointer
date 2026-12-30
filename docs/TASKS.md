@@ -268,9 +268,9 @@ Requires P5 and the P8 freehand baseline. Finish with configurable creation and 
 
 ### C · Verification
 
-- [ ] Round-trip each preset and representative valid and invalid custom decks through creation, join, vote and reveal. Check T-shirt votes S, M, M, L → 50% agreement, no average or automatic suggestion.
-- [ ] Test a password-protected room with two independent browsers, refresh, removal and fresh join. Inspect payloads for unintended disclosure. Compare the default entry against both entry references.
-- [ ] Repeat the default smoke flow unchanged. Document the chosen input and payload limits with their boundary tests.
+- [x] Round-trip each preset and representative valid and invalid custom decks through creation, join, vote and reveal. Check T-shirt votes S, M, M, L → 50% agreement, no average or automatic suggestion.
+- [x] Test a password-protected room with two independent browsers, refresh, removal and fresh join. Inspect payloads for unintended disclosure. Compare the default entry against both entry references.
+- [x] Repeat the default smoke flow unchanged. Document the chosen input and payload limits with their boundary tests.
 
 
 **P9 checkpoint.** Vitest covered deck parsing and ranking, protected resume, removal and new credentials. Chrome passed the protected custom table flow with field errors, retry and refresh. Keep long-label rendering, all-preset browser coverage and the final default-flow comparison open.
@@ -297,7 +297,7 @@ Requires P6 and P9. Finish with a tested permission matrix for every phase and c
 
 - [x] Table-test each actor against vote, reveal, removal, room settings, re-vote and close. Send disallowed commands directly through the integration harness to check server enforcement.
 - [x] Race the last vote, manual reveal and disconnect. Verify one countdown and attempt. Remove the only vote during countdown and confirm cancellation. Test host return with all remaining players ready.
-- [ ] Run one host, two players and a spectator in isolated contexts. Verify role switching during voting and countdown, spectator reconnect privacy and re-vote eligibility.
+- [x] Run one host, two players and a spectator in isolated contexts. Verify role switching during voting and countdown, spectator reconnect privacy and re-vote eligibility.
 
 
 **P10 evidence.** Socket tests cover spectator denials, automatic and manual reveal, host return and applying a pending role during re-vote. Chrome verified one host, two players and a spectator, including spectator refresh, automatic reveal and the next roster. Extended race and expiry cases remain open.
@@ -323,7 +323,7 @@ Requires P10 for full roles. Finish with a facilitator able to alternate between
 ### C · Queue acceptance
 
 - [x] Exercise two host tabs with overlapping reorder, confirmation and reveal commands. Verify stale actions cannot discard a newer round.
-- [ ] In browsers alternate freehand → issue A → re-vote A → issue B → A. Check stable IDs, attempt counts, role changes, reload and absence of inherited votes.
+- [x] In browsers alternate freehand → issue A → re-vote A → issue B → A. Check stable IDs, attempt counts, role changes, reload and absence of inherited votes.
 - [ ] Verify non-facilitators cannot change the queue. Inspect screen-share readability with drawer open and closed and long content in the fallback.
 
 ## P12 — Bulk entry and CSV import
@@ -371,7 +371,7 @@ Requires P11, with P12 fixtures for end-to-end review. Finish with a team able t
 ### C · Worked acceptance cases
 
 - [x] Issue A first reveals 3 and 3, accepts 3, re-votes 5 and 8 and accepts 8. Issue B reveals 3 and 5 and accepts 5. Leave C untouched. Verify three attempts, total 13, first-flip consensus 50% and C unresolved.
-- [ ] Test a lone voter, abstentions, only utilities, muted and reduced-motion unanimity, T-shirt decks and repeated freehand items. Confirm no replay changes first-flip metrics.
+- [x] Test a lone voter, abstentions, only utilities, muted and reduced-motion unanimity, T-shirt decks and repeated freehand items. Confirm no replay changes first-flip metrics.
 - [ ] Run the [full smoke test](DEPLOYMENT.md#smoke-test) locally. Inspect copied text and summary recovery. Grow history over many rounds and measure snapshot size and render cost without dropping earlier attempts.
 
 
@@ -427,8 +427,8 @@ Requires P7 and P10. Finish with bounded cosmetic interactions for players and s
 ### C · Interaction verification
 
 - [x] Exercise a player, spectator and removed participant with targeted and room-wide events. Verify available targets, no duplicate playback and no reaction access after removal.
-- [ ] Send concurrent synthetic reactions with 12 and 50 participants. Observe frame time, object counts, vote responsiveness and resource release on navigation.
-- [ ] Run a full estimation cycle with timer, throws, celebration and mute. Recheck privacy, reveal ordering, first-flip metrics and summary text with effects disabled.
+- [x] Send concurrent synthetic reactions with 12 and 50 participants. Observe frame time, object counts, vote responsiveness and resource release on navigation.
+- [x] Run a full estimation cycle with timer, throws, celebration and mute. Recheck privacy, reveal ordering, first-flip metrics and summary text with effects disabled.
 
 
 **P15 checkpoint.** 42 tests passed. Real socket checks covered player and spectator sends, duplicate IDs, removed seats, same-name replacement and throttled bursts. Chrome checked a reduced-motion targeted throw with audio unavailable, timer running, muted unanimity and 100% first-flip consensus. Large-room timing and normal-motion inspection remain open.
@@ -448,8 +448,8 @@ Requires complete P1–P15 flows for sign-off. Start independent checks on finis
 - [x] Complete create, join, vote, swap, withdraw, reveal, accept, reorder, import, copy, resume and close using only the keyboard. Repair focus order, visible focus, dialog trapping and return focus.
 - [ ] Inspect accessible names and live regions for vote status, role changes, countdown, results, timer, connection loss and expiry. Check accessible HTML parity with the scene and absence of other players’ hidden values.
 - [ ] Check contrast, labelled extremes, readable zoom, text wrapping, safe areas, touch targets and on-screen keyboard overlap. Test tablets, small phones and controller desktop tabs.
-- [ ] Test reduced motion, mute, missing WebGL, context loss, unavailable clipboard and rejected storage. Fix any path that loses a session unnecessarily or leaves controls inaccessible.
-- [ ] Inspect empty, loading, error, retry, late arrival, spectator, host-away, expiry warning and room-ended screens. Ensure every recoverable failure has a working next action.
+- [x] Test reduced motion, mute, missing WebGL, context loss, unavailable clipboard and rejected storage. Fix any path that loses a session unnecessarily or leaves controls inaccessible.
+- [x] Inspect empty, loading, error, retry, late arrival, spectator, host-away, expiry warning and room-ended screens. Ensure every recoverable failure has a working next action.
 
 ### C · Browser and human evidence
 
@@ -468,7 +468,7 @@ Requires P13 for long histories and P15 for peak effects. Finish with measured l
 ### A · Performance measurements
 
 - [ ] Record named laptop and phone models, browser versions, resolution, quality settings and screen-sharing conditions against the [quality targets](PRODUCT.md#quality-targets). Separate actual hardware from emulation.
-- [ ] Check the journey from unprotected QR scan to usable hand against the [joining target](PRODUCT.md#quality-targets). Record repeat runs, cold asset requests, local tap feedback and acknowledgement delays. Check the idle controller has no continuous render loop.
+- [x] Check the journey from unprotected QR scan to usable hand against the [joining target](PRODUCT.md#quality-targets). Record repeat runs, cold asset requests, local tap feedback and acknowledgement delays. Check the idle controller has no continuous render loop.
 - [ ] Measure host frame times while dealing, revealing, reacting and resizing with 5–12 players. Compare normal and reduced effects against the product targets. Record actual results and repeat after tuning.
 - [ ] Exercise 50 participants in one room, spectator mixes and a compact layout above 50. Check progress, roster scrolling, command latency and allocations. Treat performance beyond 50 as unverified.
 
@@ -489,6 +489,8 @@ Requires P13 for long histories and P15 for peak effects. Finish with measured l
 **P17 operational evidence.** On the MacBookPro14,3 running macOS 13.7.8, 49 Vitest cases passed. Chrome 159.0.8154.113 with the built UI checked SIGTERM and SIGKILL replacement with active tabs, stale credential cleanup and silent application output. The local counts CLI and IPC tests covered disconnected rooms, closure, expiry and shutdown admission. An initial exit-output assertion included Node’s colour flag warning. Removed the conflicting test flag and reran both paths successfully.
 
 **P17 synthetic load.** Three rooms of 12, 50 and 50 participants including 15 spectators, 100 issues each, extra tabs, reaction bursts and four reveals per room. The loopback harness checked all 388 accepted picks, first through fourth attempts and expiry from 115 bindings to zero. Coalescing recipient views within one poll cycle reduced aggregate JSON bytes from 152,771,915 to 41,778,039 and median/p95 acknowledgement latency from 826/1,727 ms to 339/504 ms. Event-loop p99 fell from 706 to 193 ms. Both runs peaked at 29 MiB sampled heap including synthetic clients, with a 72,459-byte largest view. Measurements include concurrent browser testing and forced garbage collection. These figures are local comparisons only.
+
+**Release rehearsal.** Chrome passed the combined freehand and issue flow, 13 points and 50% first-flip consensus, and a protected room with five isolated controllers, removal, rejoining, imported issues, operator mute, timer, spectator reaction, automatic reveal, re-vote, acceptance, summary and closure. A separate browser exercise denied WebGL, advanced the clock, renewed from a spectator, refreshed a voter and checked the expired state for everyone. The [performance record](VERIFICATION.md) includes measured misses. Manual screen-reader, physical phone and team validation remain open.
 
 ## P18 — Release candidate and final verification
 

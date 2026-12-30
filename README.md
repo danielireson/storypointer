@@ -41,6 +41,7 @@ Use the [freehand smoke test](docs/DEPLOYMENT.md#freehand-smoke-test) to repeat 
 - [Design](docs/DESIGN.md) covers the table, hand, references and visual checks.
 - [Working conventions](AGENTS.md) define engineering boundaries and autonomous sessions.
 - [Roadmap](docs/TASKS.md) tracks priorities and verification.
+- [Local verification](docs/VERIFICATION.md) reports test environments, timing results and device checks still needed.
 - [Deployment](docs/DEPLOYMENT.md) describes local preflight, Dokku releases and recovery.
 
 ## Room limits

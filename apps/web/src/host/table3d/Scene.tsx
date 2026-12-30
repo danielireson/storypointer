@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   CanvasTexture,
   DoubleSide,
@@ -42,36 +42,43 @@ function grain() {
   texture.colorSpace = SRGBColorSpace;
   return texture;
 }
-function Surface() {
+function Surface({ lite }: { lite: boolean }) {
   const wood = useMemo(grain, []);
   useEffect(() => () => wood.dispose(), [wood]);
   return (
     <group>
       <mesh position={[0, -0.23, 0]} scale={[4.8, 1, 3.28]} castShadow receiveShadow>
         <cylinderGeometry args={[1, 0.986, 0.36, 128]} />
-        <meshStandardMaterial color="#dfcbb0" map={wood} />
+        <meshLambertMaterial color="#dfcbb0" map={wood} />
       </mesh>
       <mesh scale={[4.76, 3.25, 1]} position={[0, -0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.956, 0.047, 16, 128]} />
-        <meshStandardMaterial map={wood} color="#dfd1bc" />
+        <meshLambertMaterial map={wood} color="#dfd1bc" />
       </mesh>
       <mesh scale={[4.48, 1, 3.06]} position={[0, -0.055, 0]} receiveShadow>
         <cylinderGeometry args={[1, 1, 0.11, 128]} />
-        <meshStandardMaterial color="#d7e8dd" roughness={1} />
+        <meshLambertMaterial color="#d7e8dd" />
       </mesh>
       <mesh scale={[4.08, 2.77, 1]} position={[0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.996, 1, 128]} />
         <meshBasicMaterial color="#99b5a2" />
       </mesh>
-      <mesh position={[0, -0.9, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[60, 60]} />
-        <shadowMaterial transparent opacity={0.085} />
-      </mesh>
+      {lite ? (
+        <mesh position={[0.1, -0.89, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[4.95, 3.44, 1]}>
+          <circleGeometry args={[1, 96]} />
+          <meshBasicMaterial color="#64462a" transparent opacity={0.08} />
+        </mesh>
+      ) : (
+        <mesh position={[0, -0.9, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[60, 60]} />
+          <shadowMaterial transparent opacity={0.085} />
+        </mesh>
+      )}
     </group>
   );
 }
 function Players({ seats }: { seats: PublicSeat[] }) {
-  const body = useMemo(() => new RoundedBoxGeometry(0.8, 0.97, 0.64, 4, 0.26), []);
+  const body = useMemo(() => new RoundedBoxGeometry(0.8, 0.97, 0.64, 2, 0.26), []);
   const shirts = useRef<InstancedMesh>(null),
     heads = useRef<InstancedMesh>(null),
     hair = useRef<InstancedMesh>(null);
@@ -110,15 +117,15 @@ function Players({ seats }: { seats: PublicSeat[] }) {
   return (
     <>
       <instancedMesh ref={shirts} args={[body, undefined, 20]} castShadow>
-        <meshStandardMaterial />
+        <meshLambertMaterial />
       </instancedMesh>
       <instancedMesh ref={heads} args={[undefined, undefined, 20]} castShadow>
-        <sphereGeometry args={[0.32, 24, 16]} />
-        <meshStandardMaterial />
+        <sphereGeometry args={[0.32, 18, 12]} />
+        <meshLambertMaterial />
       </instancedMesh>
       <instancedMesh ref={hair} args={[undefined, undefined, 20]}>
-        <sphereGeometry args={[0.331, 24, 14, 0, Math.PI * 2, 0, 1.31]} />
-        <meshStandardMaterial />
+        <sphereGeometry args={[0.331, 18, 10, 0, Math.PI * 2, 0, 1.31]} />
+        <meshLambertMaterial />
       </instancedMesh>
     </>
   );
@@ -169,11 +176,11 @@ function Card({
   return (
     <group ref={group} scale={n > 10 ? 0.68 : 1}>
       <mesh castShadow geometry={geometry}>
-        <meshStandardMaterial color="#ffffff" />
+        <meshLambertMaterial color="#ffffff" />
       </mesh>
       <mesh ref={back} position={[0, 0.032, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.56, 0.92]} />
-        <meshStandardMaterial color="#1b4d35" side={DoubleSide} />
+        <meshLambertMaterial color="#1b4d35" side={DoubleSide} />
       </mesh>
       <mesh position={[0, 0.036, 0]} rotation={[-Math.PI / 2, 0, Math.PI / 4]}>
         <ringGeometry args={[0.09, 0.13, 4]} />
@@ -182,12 +189,23 @@ function Card({
     </group>
   );
 }
-function Stage(props: Props) {
+function Stage(props: Props & { lite: boolean; reduceQuality: () => void }) {
   const { gl, camera, size, invalidate } = useThree();
   const { seats, revealed, onFailure, onReady } = props;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const geometry = useMemo(() => new RoundedBoxGeometry(0.64, 0.055, 1, 3, 0.027), []);
+  const geometry = useMemo(() => new RoundedBoxGeometry(0.64, 0.055, 1, 2, 0.027), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  // Probe only at mount. Keep labels at native resolution even on slow GPUs.
+  useEffect(() => {
+    if (props.lite) return;
+    const start = performance.now();
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (performance.now() - start > 150) props.reduceQuality();
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [props.lite, props.reduceQuality]);
   useEffect(() => {
     const canvas = gl.domElement;
     canvas.addEventListener("webglcontextlost", onFailure);
@@ -230,14 +248,14 @@ function Stage(props: Props) {
         position={[-4, 10, 4]}
         intensity={1.7}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[512, 512]}
         shadow-camera-left={-7}
         shadow-camera-right={7}
         shadow-camera-top={7}
         shadow-camera-bottom={-7}
         shadow-bias={-0.0005}
       />
-      <Surface />
+      <Surface lite={props.lite} />
       <Players seats={seats} />
       {seats.map((seat, i) =>
         seat.voted ? (
@@ -255,17 +273,42 @@ function Stage(props: Props) {
     </>
   );
 }
-export default function Scene(props: Props) {
+function Scene(props: Props) {
+  const [slow, setSlow] = useState(false);
+  const reduceQuality = useMemo(() => () => setSlow(true), []);
+  const [motion] = useState(() => matchMedia("(prefers-reduced-motion: reduce)"));
+  const [reduced, reduce] = useState(motion.matches);
+  useEffect(() => {
+    const update = () => reduce(motion.matches);
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
+  }, [motion]);
+  const lite = slow || props.seats.length > 10 || reduced;
   return (
     <Canvas
       aria-hidden="true"
       resize={{ debounce: 0 }}
       frameloop="demand"
-      shadows={props.seats.length <= 10 ? "percentage" : false}
-      dpr={[1, 1.5]}
+      shadows={lite ? false : "percentage"}
+      dpr={slow ? 0.7 : lite ? 1 : [1, 1.5]}
       gl={{ alpha: true, antialias: true }}
     >
-      <Stage {...props} />
+      <Stage {...props} lite={lite} reduceQuality={reduceQuality} />
     </Canvas>
   );
 }
+
+// Avoid re-rendering the canvas for unrelated queue, timer or cosmetic updates.
+export default memo(
+  Scene,
+  (a, b) =>
+    a.round === b.round &&
+    a.revealed === b.revealed &&
+    a.high === b.high &&
+    a.low === b.low &&
+    a.seats.length === b.seats.length &&
+    a.seats.every((seat, i) => {
+      const next = b.seats[i]!;
+      return seat.id === next.id && seat.voted === next.voted && seat.value === next.value;
+    }),
+);

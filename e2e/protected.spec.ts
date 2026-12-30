@@ -1,0 +1,96 @@
+import { test, expect, type Page } from "@playwright/test";
+const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+test("protected release rehearsal from private import to size estimate and closure", async ({
+  page: host,
+  browser,
+}) => {
+  test.setTimeout(180000);
+  await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await host.goto("/");
+  await host.getByLabel("Voting deck").selectOption("T-shirt sizes");
+  const password = "local-rehearsal";
+  await host.getByLabel("Set password").fill(password);
+  await host.getByLabel("Automatically reveal").check();
+  await btn(host, "Create table").click();
+  await expect(host).toHaveURL(/host\?room=/);
+  const link = host.url().replace("/host?", "/join?");
+  await btn(host, "Queue").click();
+  await btn(host, "Add issue").click();
+  await btn(host, "CSV").click();
+  await host
+    .getByLabel("CSV contents")
+    .fill("title,description\nRelease,<b>literal</b>\nDeferred,secret backlog");
+  await btn(host, "Add 2 issues").click();
+  await btn(host, "Release").click();
+  await expect(btn(host, "Release")).toHaveAttribute("aria-current", "true");
+  const people = await Promise.all(
+    ["Ana", "Max", "Will", "Nia", "Visitor"].map(async (name) => {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      const messages: string[] = [];
+      page.on("websocket", (socket) =>
+        socket.on("framereceived", ({ payload }) => messages.push(String(payload))),
+      );
+      await page.goto(link);
+      const join = async () => {
+        await page.getByLabel("Your name").fill(name);
+        await page.getByLabel("Room password").fill(password);
+        if (name === "Visitor") await btn(page, "Spectator").click();
+        await btn(page, "Join table").click();
+        await expect(page.getByRole("heading", { name: "Release" })).toBeVisible();
+      };
+      await join();
+      return { page, join, messages };
+    }),
+  );
+  const [a, b, c, d, spectator] = people.map((p) => p.page);
+  await a!.reload();
+  await expect(btn(a!, "Vote M")).toBeEnabled();
+  await btn(a!, "Switch to spectator").click();
+  await expect(btn(a!, "Play at table")).toBeEnabled();
+  await btn(a!, "Play at table").click();
+  await expect(btn(a!, "Vote S")).toBeEnabled();
+  await spectator!.locator("summary").click();
+  await expect(spectator!.getByText("<b>literal</b>")).toBeVisible();
+  await spectator!.reload();
+  await expect(spectator!.getByText("Spectating")).toBeVisible();
+  host.once("dialog", (dlg) => dlg.accept());
+  await btn(host, "Remove Nia").click();
+  await expect(d!.getByText("You were removed")).toBeVisible();
+  await expect(btn(d!, "Send star")).toHaveCount(0);
+  await d!.goto(link);
+  await people[3]!.join();
+  await btn(host, "Close queue").click();
+  await btn(host, "Mute").click();
+  await btn(host, "Start timer").click();
+  await btn(spectator!, "Send star").click();
+  await expect(spectator!.getByText("Sent star")).toBeVisible();
+  for (const [index, value] of ["S", "M", "M", "L"].entries())
+    await btn(people[index]!.page, "Vote " + value).click();
+  await expect(host.getByText("50%", { exact: true })).toBeVisible();
+  await expect(host.getByText("Average")).toHaveCount(0);
+  await expect(btn(host, "Accept estimate")).toBeDisabled();
+  await btn(host, "Re-vote").click();
+  await Promise.all([a!, b!, c!, d!].map((p) => btn(p, "Vote M").click()));
+  await expect(host.getByText("Everyone agrees")).toBeVisible();
+  await host.getByLabel("Final estimate").selectOption("M");
+  await btn(host, "Accept estimate").click();
+  await expect(host.getByText("Accepted · M")).toBeVisible();
+  await btn(host, "Summary").click();
+  await expect(host.getByText("0%", { exact: true })).toBeVisible();
+  await btn(host, "Copy summary").click();
+  expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(
+    "Release — M\nDeferred — Unresolved",
+  );
+  for (const { page, messages } of people) {
+    expect(messages.join("")).not.toMatch(/local-rehearsal|secret backlog/);
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(
+      /local-rehearsal|literal|Release/,
+    );
+  }
+  host.once("dialog", (dlg) => dlg.accept());
+  await btn(host, "Close room").click();
+  for (const { page } of people) {
+    await expect(page.getByText("This room has ended")).toBeVisible();
+    await page.close();
+  }
+});
