@@ -1,0 +1,147 @@
+import { cardRadius, position, type PublicSeat } from "../layout.ts";
+
+export const clamp = (t: number) => Math.max(0, Math.min(1, t));
+export const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const duration = 620;
+const release = 190;
+export const reachAt = (t: number) => smooth(t / release) * (1 - smooth((t - release - 30) / 355));
+export type Point = { x: number; y: number; z: number };
+
+// Cosmetic only. Separate streams keep hair, hand and each landing independent.
+export function variation(id: string, channel: string) {
+  let hash = 2166136261;
+  for (const c of id + ":" + channel) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+  hash = Math.imul(hash ^ (hash >>> 16), 0x7feb352d);
+  hash = Math.imul(hash ^ (hash >>> 15), 0x846ca68b);
+  return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
+}
+
+export function anchor(seat: PublicSeat, round: number) {
+  const n = seat.places;
+  const { x, y } = position(seat.slot, n);
+  const radius = cardRadius(seat.slot, n);
+  const startX = 5.34 * x,
+    startZ = 3.78 * y;
+  const dx = x * radius * (n > 12 ? 3.55 : 3.04) - startX;
+  const dz = y * radius * (n > 12 ? 2.45 : n > 10 ? 2.22 : 2.04) - startZ;
+  const yaw = Math.atan2(dx, dz);
+  const scale = n > 10 ? 0.74 : 1;
+  const cardScale = n > 15 ? 0.59 : n > 10 ? 0.72 : 1;
+  const angle = (variation(seat.id, "tilt" + round) - 0.5) * (n > 10 ? 0.16 : 0.46);
+  const hand = variation(seat.id, "hand") < 0.32 ? -1 : 1;
+  const flick = variation(seat.id, "throw") > 0.45;
+  return {
+    startX,
+    startZ,
+    yaw,
+    scale,
+    cardScale,
+    angle,
+    hand,
+    flick,
+    distance: Math.hypot(dx, dz),
+  };
+}
+export type Anchor = ReturnType<typeof anchor>;
+
+// Local +Z faces the landing spot. The actor and the card share this wrist
+// transform until release, including when the same path runs backwards.
+export function wrist(a: Anchor, t: number, side: number): Point {
+  const reach = side === a.hand ? reachAt(t) : 0;
+  return {
+    x: side * (0.36 - 0.125 * reach),
+    y: 0.145 + (a.flick ? 0.245 : 0.085) * reach,
+    z: 0.65 + 0.27 * reach,
+  };
+}
+
+export function deal(a: Anchor, ms: number) {
+  const t = Math.min(release, ms);
+  const palm = wrist(a, t, a.hand);
+  const extension = 0.43 * a.cardScale;
+  const gripX = palm.x * a.scale;
+  const gripZ = palm.z * a.scale + extension;
+  const travel = clamp((ms - release) / (duration - release));
+  const glide = 1 - (1 - travel) ** 2;
+  const fall = clamp(travel / (a.flick ? 0.77 : 0.56));
+  const airborne = Math.sin(fall * Math.PI);
+  const angular = a.flick ? 0.25 : 0.075;
+  const rotation = a.yaw - Math.round(a.yaw / Math.PI) * Math.PI;
+  const weight = smooth(fall);
+  return {
+    x: mix(gripX, 0, glide) + a.hand * angular * Math.sin(travel * Math.PI),
+    y:
+      mix(palm.y * a.scale, 0.042, weight) +
+      airborne * (a.flick ? 0.25 : 0.065) +
+      0.018 * Math.sin(Math.PI * clamp((travel - 0.78) / 0.22)),
+    z: mix(gripZ, a.distance, glide),
+    yaw: mix(rotation, a.angle, glide) + a.hand * angular * airborne,
+    roll: airborne * angular * a.hand,
+    size: smooth(ms / 95),
+  };
+}
+
+export type PublicFrame = {
+  seats: PublicSeat[];
+  round: number;
+  instance: string;
+  online: boolean;
+  revealed: boolean;
+};
+type Movement = { from: number; at: number; direction: 1 | -1 };
+function sample(m: Movement, now: number) {
+  return clamp((m.from + (now - m.at) * m.direction) / duration) * duration;
+}
+
+// This clock receives only public changes. Repeated snapshots (including
+// private swaps) cannot restart motion. Initial and restored views snap.
+export function createDirector() {
+  const moves = new Map<string, Movement>();
+  let previous: PublicFrame | undefined;
+  let flip = -Infinity;
+  function update(next: PublicFrame, now: number, still: boolean) {
+    const oldFrame = previous;
+    previous = next;
+    if (still || !oldFrame?.online || !next.online || oldFrame.instance !== next.instance) {
+      moves.clear();
+      flip = -Infinity;
+      return;
+    }
+    if (oldFrame.round !== next.round) {
+      moves.clear();
+      flip = -Infinity;
+    }
+    if (next.revealed) {
+      moves.clear();
+      if (!oldFrame.revealed && oldFrame.round === next.round) flip = now;
+    } else {
+      const prior = new Map(oldFrame.seats.map((s) => [s.id, s]));
+      const present = new Set(next.seats.map((s) => s.id));
+      for (const id of moves.keys()) if (!present.has(id)) moves.delete(id);
+      for (const seat of next.seats) {
+        const old = prior.get(seat.id);
+        if (!old || old.voted === seat.voted) continue;
+        const current = moves.get(seat.id);
+        moves.set(seat.id, {
+          at: now,
+          from: current ? sample(current, now) : old.voted ? duration : 0,
+          direction: seat.voted ? 1 : -1,
+        });
+      }
+    }
+  }
+  function elapsed(seat: PublicSeat, now: number) {
+    const move = moves.get(seat.id);
+    if (!move) return seat.voted ? duration : 0;
+    const t = sample(move, now);
+    if (t === (move.direction === 1 ? duration : 0)) moves.delete(seat.id);
+    return t;
+  }
+  return {
+    update,
+    elapsed,
+    flipAge: (now: number) => now - flip,
+    active: (now: number) => moves.size > 0 || now - flip < 420,
+  };
+}

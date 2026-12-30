@@ -168,6 +168,7 @@
   outline: none;
 }
 .space[data-scene="3d"] .name {
+  padding: 4px 10px;
   left: var(--namex) !important;
   top: var(--namey) !important;
 }

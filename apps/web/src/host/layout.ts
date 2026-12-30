@@ -12,7 +12,7 @@ export type PublicSeat = {
   value: string | null;
 };
 export function tableSize(width: number, height: number) {
-  return Math.min(width / 12.9, height / 7.95);
+  return Math.min(width / 12.9, height / 8.45);
 }
 
 // Alternate card depth on crowded tables. Leave the unpaired gap on the

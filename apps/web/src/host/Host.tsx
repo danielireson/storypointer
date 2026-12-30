@@ -197,6 +197,8 @@ export default function Host({ s }: { s: Live }) {
               <Boundary fail={fail}>
                 <Suspense fallback={null}>
                   <Scene
+                    instance={v.instance}
+                    online={s.online}
                     seats={seats}
                     high={v.result?.high ?? null}
                     low={v.result?.low ?? null}

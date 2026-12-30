@@ -4,10 +4,6 @@ import {
   CanvasTexture,
   DoubleSide,
   Group,
-  InstancedMesh,
-  Color,
-  Object3D,
-  Mesh,
   PlaneGeometry,
   RingGeometry,
   MeshBasicMaterial,
@@ -17,18 +13,15 @@ import {
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { cardRadius, position, tableSize, type PublicSeat } from "../layout.ts";
-type Props = {
-  seats: PublicSeat[];
+import { figures } from "./figures.ts";
+import { anchor, createDirector, deal, smooth, type PublicFrame } from "./motion.ts";
+import { position, tableSize } from "../layout.ts";
+type Props = PublicFrame & {
   high: string | null;
   low: string | null;
-  round: number;
-  revealed: boolean;
   onFailure: () => void;
   onReady: () => void;
 };
-const colours = ["#367a63", "#b27a62", "#5d7796", "#a98399", "#818766", "#467d88"];
-const skins = ["#c9926c", "#704732", "#f3c699", "#9b6346", "#e4ae84"];
 function grain() {
   const el = document.createElement("canvas");
   el.width = el.height = 512;
@@ -81,59 +74,6 @@ function Surface({ lite }: { lite: boolean }) {
     </group>
   );
 }
-function Players({ seats }: { seats: PublicSeat[] }) {
-  const body = useMemo(() => new RoundedBoxGeometry(0.8, 0.97, 0.64, 2, 0.26), []);
-  const shirts = useRef<InstancedMesh>(null),
-    heads = useRef<InstancedMesh>(null),
-    hair = useRef<InstancedMesh>(null);
-  const invalidate = useThree((s) => s.invalidate);
-  useEffect(() => () => body.dispose(), [body]);
-  useLayoutEffect(() => {
-    const parts = [shirts.current!, heads.current!, hair.current!];
-    const obj = new Object3D();
-    const color = new Color();
-    const scale = (seats[0]?.places ?? 0) > 10 ? 0.74 : 1;
-    for (const mesh of parts) mesh.count = seats.length;
-    seats.forEach((seat, i) => {
-      const { x, y } = position(seat.slot, seat.places);
-      const seed = parseInt(seat.id.slice(0, 6), 16);
-      const palette = [
-        colours[seed % colours.length]!,
-        skins[seed % skins.length]!,
-        seed % 3 ? "#47392f" : "#302b27",
-      ];
-      obj.scale.setScalar(scale);
-      parts.forEach((mesh, j) => {
-        obj.position.set(5.34 * x, [-0.29, 0.44, 0.49][j]! * scale, 3.78 * y);
-        obj.rotation.set(j === 2 ? -0.32 : 0, Math.atan2(x, y), 0, "YXZ");
-        obj.updateMatrix();
-        mesh.setMatrixAt(i, obj.matrix);
-        mesh.setColorAt(i, color.set(palette[j]!));
-      });
-    });
-    for (const mesh of parts) {
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-      mesh.computeBoundingSphere();
-    }
-    invalidate();
-  }, [seats, invalidate]);
-  return (
-    <>
-      <instancedMesh ref={shirts} args={[body, undefined, 20]} castShadow>
-        <meshLambertMaterial />
-      </instancedMesh>
-      <instancedMesh ref={heads} args={[undefined, undefined, 20]} castShadow>
-        <sphereGeometry args={[0.32, 18, 12]} />
-        <meshLambertMaterial />
-      </instancedMesh>
-      <instancedMesh ref={hair} args={[undefined, undefined, 20]}>
-        <sphereGeometry args={[0.331, 18, 10, 0, Math.PI * 2, 0, 1.31]} />
-        <meshLambertMaterial />
-      </instancedMesh>
-    </>
-  );
-}
 function cardResources() {
   return {
     front: new RoundedBoxGeometry(0.64, 0.055, 1, 2, 0.027),
@@ -144,88 +84,92 @@ function cardResources() {
     ivory: new MeshBasicMaterial({ color: "#f9f7ed" }),
   };
 }
-function cardPosition(index: number, count: number) {
-  const { x, y } = position(index, count);
-  const radius = cardRadius(index, count);
-  return {
-    left: x * radius * (count > 12 ? 3.55 : 3.04),
-    depth: y * radius * (count > 12 ? 2.45 : count > 10 ? 2.22 : 2.04),
-  };
-}
-function Card({
-  seat,
-  i,
-  n,
-  extreme,
-  reduced,
-  geometry,
-}: {
-  seat: PublicSeat;
-  i: number;
-  n: number;
-  extreme: boolean;
-  reduced: boolean;
-  geometry: ReturnType<typeof cardResources>;
-}) {
-  const group = useRef<Group>(null);
-  const back = useRef<Mesh>(null);
-  const { x, y } = position(i, n);
-  const { left, depth } = cardPosition(i, n);
-  const { invalidate } = useThree();
-  const face = seat.value !== null;
-  const dealStart = useRef(face ? -Infinity : performance.now());
-  const flipStart = useRef<number | null>(face ? -Infinity : null);
+function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
+  const cast = useMemo(figures, []);
+  const director = useMemo(createDirector, []);
+  const geometry = useMemo(cardResources, []);
+  const hands = useRef(new Map<string, Group>());
+  const invalidate = useThree((s) => s.invalidate);
+  const actors = useMemo(
+    () => frame.seats.map((seat) => ({ seat, a: anchor(seat, frame.round) })),
+    [frame.seats, frame.round],
+  );
+  useEffect(
+    () => () => {
+      cast.dispose();
+      for (const item of Object.values(geometry)) item.dispose();
+    },
+    [cast, geometry],
+  );
   useLayoutEffect(() => {
-    if (face && flipStart.current === null) flipStart.current = performance.now();
-    invalidate();
-  }, [face, reduced, invalidate]);
-  useFrame(() => {
-    if (!group.current || !back.current) return;
-    const now = performance.now();
-    const p = {
-      deal: reduced ? 1 : Math.min(1, (now - dealStart.current) / 240),
-      flip: face ? (reduced ? 1 : Math.min(1, (now - (flipStart.current ?? now)) / 420)) : 0,
+    const snap = () => {
+      director.update(frame, performance.now(), true);
+      invalidate();
     };
-    const away = (1 - p.deal) ** 2;
-    group.current.position.set(
-      left + x * away,
-      0.055 + away * 0.25 + Math.sin(Math.PI * p.flip) * 0.63 + (extreme ? 0.12 : 0),
-      depth + y * away * 0.74,
-    );
-    group.current.rotation.z = p.flip * Math.PI;
-    back.current.visible = p.flip < 0.5;
-    if (p.deal < 1 || (face && p.flip < 1)) invalidate();
+    director.update(frame, performance.now(), reduced || document.hidden);
+    invalidate();
+    document.addEventListener("visibilitychange", snap);
+    return () => document.removeEventListener("visibilitychange", snap);
+  }, [director, frame, reduced, invalidate]);
+  useFrame(() => {
+    const now = performance.now();
+    const flip = smooth(director.flipAge(now) / 420);
+    cast.begin();
+    for (const { seat, a } of actors) {
+      const t = director.elapsed(seat, now);
+      cast.draw(a, seat.id, t);
+      const card = hands.current.get(seat.id)!;
+      card.visible = t > 0;
+      if (!card.visible) continue;
+      const path = deal(a, t);
+      const turn = seat.value === null ? 0 : flip;
+      const high = seat.value !== null && (seat.value === frame.high || seat.value === frame.low);
+      const sin = Math.sin(a.yaw),
+        cos = Math.cos(a.yaw);
+      card.position.set(
+        a.startX + cos * path.x + sin * path.z,
+        path.y + Math.sin(turn * Math.PI) * 0.62 + (high ? 0.12 * turn : 0),
+        a.startZ - sin * path.x + cos * path.z,
+      );
+      card.rotation.set(0, path.yaw * (1 - turn), path.roll + turn * Math.PI, "YXZ");
+      card.scale.setScalar(path.size * a.cardScale);
+    }
+    cast.finish();
+    if (director.active(now)) invalidate();
   });
   return (
-    <group ref={group} scale={n > 15 ? 0.59 : n > 10 ? 0.72 : 1}>
-      <mesh castShadow geometry={geometry.front} material={geometry.white} />
-      <mesh
-        ref={back}
-        position={[0, 0.032, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        geometry={geometry.back}
-        material={geometry.green}
-      />
-      <mesh
-        position={[0, 0.036, 0]}
-        rotation={[-Math.PI / 2, 0, Math.PI / 4]}
-        geometry={geometry.mark}
-        material={geometry.ivory}
-      />
-    </group>
+    <>
+      <primitive object={cast.root} />
+      {actors.map(({ seat }) => (
+        <group
+          key={seat.id}
+          ref={(node) => {
+            if (node) hands.current.set(seat.id, node);
+            else hands.current.delete(seat.id);
+          }}
+        >
+          <mesh castShadow geometry={geometry.front} material={geometry.white} />
+          <mesh
+            position={[0, 0.032, 0]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            geometry={geometry.back}
+            material={geometry.green}
+          />
+          <mesh
+            position={[0, 0.036, 0]}
+            rotation={[-Math.PI / 2, 0, Math.PI / 4]}
+            geometry={geometry.mark}
+            material={geometry.ivory}
+          />
+        </group>
+      ))}
+    </>
   );
 }
 function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () => void }) {
   const { gl, camera, size, invalidate } = useThree();
   const { seats, revealed, onFailure, onReady } = props;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const geometry = useMemo(cardResources, []);
-  useEffect(
-    () => () => {
-      for (const asset of Object.values(geometry)) asset.dispose();
-    },
-    [geometry],
-  );
   // Measure work inside a demand frame, excluding idle time between draws.
   // A busy WebGL driver can block the main thread and delay socket events.
   const stalled = useRef(-Infinity);
@@ -279,17 +223,19 @@ function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () 
       const node = root?.querySelector<HTMLElement>(`[data-seat="${s.id}"]`);
       if (!node) return;
       const { x, y } = position(s.slot, s.places);
-      function anchor(prefix: string, a: number, b: number, c: number) {
+      function project(prefix: string, a: number, b: number, c: number) {
         point.set(a, b, c).project(camera);
         node?.style.setProperty("--" + prefix + "x", 50 * (1 + point.x) + "%");
         node?.style.setProperty("--" + prefix + "y", 50 * (1 - point.y) + "%");
       }
-      const height = s.places > 10 ? 0.96 + (s.slot % 2) * 0.15 : 1.24;
+      const height = s.places > 10 ? 1.03 + (s.slot % 2) * 0.15 : 1.62;
       const front = y > 0.7;
-      anchor("name", 5.34 * x, front ? height - (s.places > 12 ? 0.33 : 0.16) : height, 3.78 * y);
+      project("name", 5.34 * x, front ? height - (s.places > 12 ? 0.4 : 0.2) : height, 3.78 * y);
       const extreme = s.value && (s.value === props.high || s.value === props.low);
-      const { left, depth } = cardPosition(s.slot, s.places);
-      anchor("card", left, extreme ? 0.2 : 0.075, depth);
+      const a = anchor(s, props.round);
+      const left = a.startX + Math.sin(a.yaw) * a.distance,
+        depth = a.startZ + Math.cos(a.yaw) * a.distance;
+      project("card", left, extreme ? 0.2 : 0.075, depth);
     });
     invalidate();
   }, [camera, size, gl, seats, revealed, reduced, props.high, props.low, invalidate]);
@@ -308,20 +254,7 @@ function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () 
         shadow-bias={-0.0005}
       />
       <Surface lite={props.lite} />
-      <Players seats={seats} />
-      {seats.map((seat) =>
-        seat.voted ? (
-          <Card
-            key={seat.id + props.round}
-            geometry={geometry}
-            seat={seat}
-            i={seat.slot}
-            n={seat.places}
-            reduced={reduced}
-            extreme={!!seat.value && (seat.value === props.high || seat.value === props.low)}
-          />
-        ) : null,
-      )}
+      <Ensemble frame={props} reduced={reduced} />
     </>
   );
 }
@@ -354,6 +287,8 @@ function Scene(props: Props) {
 export default memo(
   Scene,
   (a, b) =>
+    a.instance === b.instance &&
+    a.online === b.online &&
     a.round === b.round &&
     a.revealed === b.revealed &&
     a.high === b.high &&

@@ -120,3 +120,7 @@ The unchanged scene at `0686ab0` rendered in headless Chrome 159 with SwiftShade
 Run `pnpm build` then `CAPTURE=1 pnpm test:e2e choreography.spec --output=/tmp/storypointer-shots` to capture the synthetic deal, split, re-vote and consensus. The test uses six independent loopback sockets and a real host. A test-only clock samples the first deal. Other captures are illustrative because browser scheduling can move a screenshot beyond its requested instant. Use a distinct output directory for each pass.
 
 The kickoff build retained the 934.05 kB scene chunk. Normal motion averaged 49/53/45 frame callbacks per second at five seats and 23/29/45 at twelve seats for deal/resize/reveal. The latter included a 665ms deal gap while a second browser process was starting. Treat this as a loaded sample and repeat in isolation before attributing changes to graphics.
+
+### Seated figures and dealing
+
+The six-seat split and consensus completed on the new instanced figures in headless Chrome. Sampling the same 85ms instant showed the previous detached card and the new back under the throwing hand. The first pass crowded the hair with name labels, so the next pass increased clearance and adjusted framing. Pure tests use fixed IDs across 1, 2, 6, 12 and 20 seats to check that both hands and throw styles release continuously. They also check reversal, immediate resubmission, unchanged public votes, reduced motion and restoration.
