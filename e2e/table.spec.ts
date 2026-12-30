@@ -9,7 +9,7 @@ test("host frames each roster and survives WebGL context loss", async ({ page, b
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await page.getByRole("button", { name: "Create table" }).click();
+  await page.getByRole("button", { name: "Create session" }).click();
   await expect(space).toHaveAttribute("data-scene", "3d", { timeout: 20000 });
   const code = new URL(page.url()).searchParams.get("room")!;
   try {
@@ -106,7 +106,7 @@ test("host frames each roster and survives WebGL context loss", async ({ page, b
     await page.reload();
     await expect(page.locator("[data-seat]")).toHaveCount(51);
     await page.goto("/");
-    await page.getByRole("button", { name: "Create table" }).click();
+    await page.getByRole("button", { name: "Create session" }).click();
     await expect(space).toHaveAttribute("data-scene", "3d", { timeout: 15000 });
     const url = page.url();
     await page.locator("canvas").evaluate((c) => c.dispatchEvent(new Event("webglcontextlost")));
@@ -123,7 +123,7 @@ test("context loss keeps private picks, controls and revealed results in HTML", 
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Create table" }).click();
+  await page.getByRole("button", { name: "Create session" }).click();
   const space = page.locator("[data-scene]");
   await expect(space).toHaveAttribute("data-scene", "3d");
   const code = new URL(page.url()).searchParams.get("room")!;

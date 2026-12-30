@@ -14,7 +14,7 @@ for (const mode of ["2d", "3d"])
       const button = (name: string) => page.getByRole("button", { name, exact: true });
       if (mode === "2d") await blockScene(page);
       await page.goto("/");
-      await button("Create table").click();
+      await button("Create session").click();
       await expect(page.locator('[data-scene="' + mode + '"]')).toBeVisible();
       const code = new URL(page.url()).searchParams.get("room")!;
       try {

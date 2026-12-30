@@ -6,19 +6,42 @@
   display: grid;
   gap: 28px;
 }
+.entry {
+  gap: 32px;
+}
 .join {
   max-width: 480px;
   padding: 16px;
+}
+.wordmark {
+  text-align: center;
+}
+.roles {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.roles legend {
+  padding: 0;
+  margin-bottom: 5px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.roles > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .hero {
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: 16px;
+  gap: 32px;
 }
 .hero h1 {
   font-size: clamp(31px, 4vw, 46px);
   letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 .hero p {
   max-width: 530px;
@@ -28,15 +51,14 @@
   width: 100%;
   display: grid;
   place-items: center;
-  padding: 52px 0 40px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  box-shadow: var(--shadow);
+  /* The lower name tags extend farther beyond the felt than the upper ones. */
+  padding: 32px 0 40px;
   background: radial-gradient(ellipse, #f8f7f3, white 70%);
 }
 .felt {
+  --reveal: 2400ms;
   position: relative;
-  width: 58%;
+  width: min(86%, 575px);
   aspect-ratio: 2.7;
   border-radius: 50%;
   background: radial-gradient(ellipse, #e6f0e6, var(--felt));
@@ -53,6 +75,12 @@
   display: grid;
   justify-items: center;
   gap: 7px;
+}
+.seat[data-near="true"] {
+  transform: translate(-50%, -20%);
+}
+.seat[data-near="true"] span {
+  order: 1;
 }
 .seat span {
   background: white;
@@ -89,7 +117,19 @@
 .join form {
   padding: 24px;
   gap: 16px;
-  justify-content: space-between;
+}
+.forms > * > button {
+  margin-top: auto;
+}
+.options summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+  font-size: 14px;
+  padding-block: 12px;
+}
+.options > div {
+  padding-top: 8px;
 }
 .deck {
   display: flex;
@@ -124,12 +164,6 @@
   .hero h1 {
     font-size: 28px;
   }
-  .entry header :global(.pill) {
-    font-size: 11px;
-  }
-}
-.forms {
-  align-items: start;
 }
 .forms > * {
   min-width: 0;
@@ -178,7 +212,6 @@
     padding: 16px;
     gap: 12px;
   }
-  .entry header :global(.pill),
   .hero p {
     display: none;
   }
@@ -193,9 +226,6 @@
     background: var(--green);
     color: white;
   }
-  .forms section > :global(.row) button {
-    width: 100%;
-  }
   .forms h2,
   .join h2 {
     font-size: 20px;
@@ -207,7 +237,7 @@
   }
   .entry,
   .join {
-    gap: 10px;
+    gap: 8px;
   }
   .forms > *,
   .join form {
@@ -215,7 +245,29 @@
     gap: 8px;
   }
   .forms {
-    gap: 10px;
+    gap: 8px;
+  }
+  .forms > * {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .forms > * > * {
+    grid-column: 1 / -1;
+  }
+  .forms > * > label:nth-of-type(-n + 2) {
+    grid-column: auto;
+  }
+  .deck {
+    padding: 5px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .deck b {
+    padding: 3px;
+  }
+  .forms > * {
+    padding-block: 8px;
+    row-gap: 6px;
   }
 }
 .entry input,

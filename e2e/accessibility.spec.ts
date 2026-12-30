@@ -37,14 +37,14 @@ test("keyboard-only estimation and WCAG checks across primary views", async ({
   if (browserName === "chromium")
     await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await host.goto("/");
-  await expect(button(host, "Create table")).toBeEnabled();
+  await expect(button(host, "Create session")).toBeEnabled();
   await audit(host, "Entry");
-  await press(host, "Create table");
+  await press(host, "Create session");
   await expect(host).toHaveURL(/host\?room=/);
   await expect(host.locator('[data-scene="2d"]')).toBeVisible();
   const hand = await browser.newPage({ viewport: { width: 320, height: 568 } });
   await hand.goto(host.url().replace("/host?", "/join?"));
-  await expect(button(hand, "Join table")).toBeEnabled();
+  await expect(button(hand, "Join session")).toBeEnabled();
   await audit(hand, "Join");
   await tab(hand, hand.getByLabel("Your name"));
   await hand.keyboard.type("Leslie");

@@ -51,11 +51,11 @@ test("active tabs end cleanly on termination and after a forced process replacem
     await boot();
     for (const signal of ["SIGKILL", "SIGTERM"] as const) {
       await host.goto(url);
-      await host.getByRole("button", { name: "Create table" }).click();
+      await host.getByRole("button", { name: "Create session" }).click();
       await expect(host).toHaveURL(/host\?room=/);
       await hand.goto(host.url().replace("/host?", "/join?"));
       await hand.getByLabel("Your name").fill("Local");
-      await hand.getByRole("button", { name: "Join table" }).click();
+      await hand.getByRole("button", { name: "Join session" }).click();
       await hand.getByRole("button", { name: "Vote 3", exact: true }).click();
       await expect(host.getByText("1 / 1 voted")).toBeVisible();
       expect(await readCounts(port)).toEqual({ rooms: 1, connections: 2 });

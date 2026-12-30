@@ -12,12 +12,12 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
     if (r.url().includes("example.org")) outbound.push(r.url());
   });
   await host.goto("/");
-  await button(host, "Create table").click();
+  await button(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await p.goto(host.url().replace("/host?", "/join?"));
   await p.getByLabel("Your name").fill("Private voter");
-  await button(p, "Join table").click();
+  await button(p, "Join session").click();
   await button(p, "Vote 3").click();
   await button(host, "Queue").click();
   await button(host, "Add issue").click();
@@ -77,7 +77,7 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
   browser,
 }) => {
   await page.goto("/");
-  await button(page, "Create table").click();
+  await button(page, "Create session").click();
   await expect(page).toHaveURL(/host\?room=/);
   const mirror = await context.newPage();
   await mirror.goto(page.url());
@@ -100,7 +100,7 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
   const hand = await browser.newPage();
   await hand.goto(page.url().replace("/host?", "/join?"));
   await hand.getByLabel("Your name").fill("Alice");
-  await button(hand, "Join table").click();
+  await button(hand, "Join session").click();
   await button(hand, "Vote 8").click();
   await button(mirror, "Reveal cards").click();
   await expect(button(page, "Second")).toBeDisabled();

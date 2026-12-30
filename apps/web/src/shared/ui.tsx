@@ -1,6 +1,15 @@
-import { useState, useEffect } from "react";
-import { Copy as CopyIcon, Check } from "lucide-react";
+import { useState, useEffect, type ReactNode } from "react";
+import { Copy as CopyIcon, Check, CircleAlert } from "lucide-react";
 import type { Live } from "../session/useRoom.ts";
+export function InlineAlert({ children, id }: { children: ReactNode; id?: string }) {
+  return (
+    <div role="alert" id={id} className="inline-alert">
+      <CircleAlert size={18} aria-hidden="true" />
+      <div>{children}</div>
+    </div>
+  );
+}
+
 export function Brand() {
   return (
     <div className="brand">

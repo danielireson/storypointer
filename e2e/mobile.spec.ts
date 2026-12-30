@@ -42,19 +42,19 @@ test("a touch host and private hand can finish a round at phone widths", async (
   try {
     await host.goto("/");
     await inspect(host, "home");
-    await expect(action(host, "Create table")).toBeInViewport({ ratio: 1 });
-    await expect(action(host, "Join table")).toBeInViewport({ ratio: 1 });
-    await action(host, "Create table").tap();
+    await expect(action(host, "Create session")).toBeInViewport({ ratio: 1 });
+    await expect(action(host, "Join session")).toBeInViewport({ ratio: 1 });
+    await action(host, "Create session").tap();
     await expect(host).toHaveURL(/host\?room=/);
     await expect(action(host, "Copy join link")).toBeInViewport({ ratio: 1 });
     await inspect(host, "invite");
     const code = new URL(host.url()).searchParams.get("room")!;
     await hand.goto("/join");
-    await hand.getByLabel("Room code").fill(code.toLowerCase());
+    await hand.getByLabel("Session code").fill(code.toLowerCase());
     await hand.getByLabel("Your name").fill("River");
-    await expect(action(hand, "Join table")).toBeEnabled();
+    await expect(action(hand, "Join session")).toBeEnabled();
     await inspect(hand, "join");
-    await action(hand, "Join table").tap();
+    await action(hand, "Join session").tap();
     await action(hand, "Vote 3").tap();
     await expect(action(hand, "Withdraw 3")).toBeVisible();
     for (const width of widths) {
@@ -126,11 +126,12 @@ test("a pasted code, password retry and reconnect preserve a private phone vote"
   await host.setViewportSize({ width: 390, height: 844 });
   await host.goto("/");
   const password = "practice-room";
-  await host.getByLabel("Set password").fill(password);
-  await host.getByLabel("Voting deck").selectOption("Custom");
+  await host.getByText("More options").click();
+  await host.getByLabel("Session password").fill(password);
+  await host.getByLabel("Estimation scale").selectOption("Custom");
   const labels = Array.from({ length: 64 }, (_, i) => "Size " + i);
-  await host.getByLabel("Comma-separated cards").fill(labels.join(","));
-  await action(host, "Create table").click();
+  await host.getByLabel("Custom values (comma-separated)").fill(labels.join(","));
+  await action(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const code = new URL(host.url()).searchParams.get("room")!;
   const hand = await browser.newPage({
@@ -150,7 +151,7 @@ test("a pasted code, password retry and reconnect preserve a private phone vote"
       };
     });
     await hand.goto("/join");
-    const field = hand.getByLabel("Room code");
+    const field = hand.getByLabel("Session code");
     await field.tap();
     const pasted = " " + code.toLowerCase() + "\n";
     if (browserName === "chromium") {
@@ -165,16 +166,16 @@ test("a pasted code, password retry and reconnect preserve a private phone vote"
       }, pasted);
     await expect(field).toHaveValue(code);
     await hand.getByLabel("Your name").fill("River");
-    const secret = hand.getByLabel("Room password");
+    const secret = hand.getByLabel("Session password");
     await secret.tap();
     await hand.setViewportSize({ width: 320, height: 272 });
     await secret.fill("wrong");
     await secret.scrollIntoViewIfNeeded();
     await expect(secret).toBeInViewport({ ratio: 1 });
-    await action(hand, "Join table").tap();
-    await expect(hand.getByRole("alert")).toHaveText("Enter the correct room password.");
+    await action(hand, "Join session").tap();
+    await expect(hand.getByRole("alert")).toHaveText("Incorrect password");
     await secret.fill(password);
-    await action(hand, "Join table").tap();
+    await action(hand, "Join session").tap();
     await hand.setViewportSize({ width: 320, height: 568 });
     await action(hand, "Vote Size 63").tap();
     const pick = action(hand, "Withdraw Size 63");

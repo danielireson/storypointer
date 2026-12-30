@@ -162,10 +162,42 @@ label {
 .status:empty {
   display: none;
 }
-.status,
-[role="alert"] {
+.status {
   color: #992811;
   text-align: center;
+}
+.inline-alert {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #f2cdc4;
+  border-radius: 9px;
+  background: #fff4f0;
+  color: #902d1a;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.inline-alert > svg {
+  margin-top: 1px;
+}
+.inline-alert p {
+  color: inherit;
+  margin-top: 4px;
+}
+.inline-alert button {
+  margin-top: 8px;
+  background: white;
+  border-color: #f2cdc4;
+}
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: #b64b35;
+  outline-color: #b64b35;
 }
 .table-screen {
   min-height: 100vh;

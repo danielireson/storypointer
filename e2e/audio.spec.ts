@@ -63,7 +63,7 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
   const probe = () => host.evaluate(() => window.probe);
   const press = (name: string) => host.getByRole("button", { name, exact: true }).click();
   await host.goto("/");
-  await press("Create table");
+  await press("Create session");
   await expect(host).toHaveURL(/host\?room=/);
   await press("Start timer");
   const guests = await Promise.all(
@@ -71,7 +71,7 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
       const guest = await browser.newPage();
       await guest.goto(host.url().replace("/host?", "/join?"));
       await guest.getByLabel("Your name").fill(name);
-      await guest.getByRole("button", { name: "Join table" }).click();
+      await guest.getByRole("button", { name: "Join session" }).click();
       await expect(guest.getByRole("button", { name: "Vote 3", exact: true })).toBeEnabled();
       return guest;
     }),

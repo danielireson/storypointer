@@ -3,6 +3,7 @@ import { ArrowUp, ArrowDown } from "lucide-react";
 import { issueInput, type IssueInput } from "@storypointer/contracts";
 import { preview, fileLimit } from "./import.ts";
 import type { Live } from "../session/useRoom.ts";
+import { InlineAlert } from "../shared/ui.tsx";
 import css from "./queue.module.css";
 export function navigate(s: Live, target: number | "summary" | "freehand" | "resume") {
   const v = s.view;
@@ -120,6 +121,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
             <textarea
               ref={contents}
               aria-invalid={!!input && errors.length > 0}
+              aria-describedby={input && errors.length ? "import-error" : undefined}
               rows={6}
               value={input}
               onChange={(e) => {
@@ -132,7 +134,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
           {input && (
             <section className={css.preview} tabIndex={0} aria-label="Issue preview">
               {errors.length > 0 && (
-                <div role="alert">
+                <InlineAlert id="import-error">
                   <b>
                     {errors.length} {errors.length === 1 ? "error" : "errors"} to fix
                   </b>
@@ -140,7 +142,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
                     <p key={i}>{message}</p>
                   ))}
                   <button onClick={() => contents.current?.focus()}>Edit contents</button>
-                </div>
+                </InlineAlert>
               )}
               {rows.map((r, i) => (
                 <div key={i}>
@@ -161,7 +163,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
           </button>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <InlineAlert>{error}</InlineAlert>}
       <button onClick={close}>Cancel</button>
     </section>
   );

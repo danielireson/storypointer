@@ -1,9 +1,27 @@
-import { defaults, presets, ordinaryCards, resolveDeck, type Reply } from "@storypointer/contracts";
+import {
+  defaults,
+  presets,
+  ordinaryCards,
+  resolveDeck,
+  type Reply,
+  type Failure,
+} from "@storypointer/contracts";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Armchair, Spade } from "lucide-react";
+import { ArrowRight, Users, Presentation } from "lucide-react";
 import { initialCode, type Session } from "../session/useRoom.ts";
-import { Brand } from "../shared/ui.tsx";
+import { Brand, InlineAlert } from "../shared/ui.tsx";
 import styles from "./entry.module.css";
+const formErrors: Record<Failure, string> = {
+  ended: "Session unavailable",
+  taken: "Name already in use",
+  password: "Incorrect password",
+  invalid: "Check your details",
+  denied: "Action unavailable",
+  stale: "Try again",
+  limited: "Try again shortly",
+  offline: "Check your connection",
+};
+
 const names = ["Maya", "Liam", "Priya", "Devon", "Emma", "Noah", "Sofia", "Marcus"];
 function Preview() {
   return (
@@ -56,19 +74,27 @@ export default function Entry({ s }: { s: Session }) {
   const [info, setInfo] = useState<Reply["room"]>();
   const [password, setPassword] = useState("");
   const [lock, setLock] = useState("");
-  const [title, setTitle] = useState("");
+  const defaultTitle = new Date().toLocaleDateString("en-GB", { dateStyle: "medium" });
+  const [title, setTitle] = useState(defaultTitle);
   const [kind, setKind] = useState("Fibonacci");
   const [custom, setCustom] = useState("");
   const [auto, setAuto] = useState(false);
   const [wider, setWider] = useState(false);
-  const [spectator, setSpectator] = useState(false);
+  const [observer, setObserver] = useState(false);
   const [utilities, setUtilities] = useState(true);
   const parsed = ordinaryCards.safeParse(
     kind === "Custom" ? custom.split(",") : presets[kind as keyof typeof presets],
   );
-  const config = { ...defaults, auto, wider, title, cards: parsed.data ?? [], utilities };
+  const config = {
+    ...defaults,
+    auto,
+    wider,
+    title: title.trim() || defaultTitle,
+    cards: parsed.data ?? [],
+    utilities,
+  };
   const deck = info?.deck ?? [];
-  // The session serialises commands. If a room code changes mid-lookup, wait
+  // The session serialises commands. If a session code changes mid-lookup, wait
   // for that request to finish before looking up the replacement code.
   const requested = useRef("");
   function changeCode(value: string) {
@@ -94,24 +120,27 @@ export default function Entry({ s }: { s: Session }) {
       else if (r?.error) s.clearError();
     });
   }, [s.online, s.pending, s.restoring, code]);
+  const message = s.errorCode ? formErrors[s.errorCode] : "Please try again";
+  const codeError = s.errorCode === "ended";
+  const nameError = s.errorCode === "taken";
+  const passwordError = s.errorCode === "password";
   const disabled = !s.online || !!s.pending;
   return (
     <main className={joining ? styles.join : styles.entry}>
-      <header className="row">
+      <header className={styles.wordmark}>
         <Brand />
-        <span className="pill">{joining ? code || "Join table" : "Free forever · No sign-up"}</span>
       </header>
       {!joining && (
         <div className={styles.hero}>
           <Preview />
           <div>
             <h1>
-              Deal your sprint estimates
-              <br /> like a real card game
+              Real-time planning poker
+              <br /> for remote teams
             </h1>
             <p>
-              Share the table on your call. Everyone plays a private hand from their phone or
-              browser.
+              Create a session, invite your team and estimate stories together. Vote privately,
+              reveal simultaneously and agree on an estimate.
             </p>
           </div>
         </div>
@@ -119,29 +148,15 @@ export default function Entry({ s }: { s: Session }) {
       <div className={joining ? "" : styles.forms}>
         {!joining && (
           <section className="panel stack">
-            <div className="row">
-              <h2>
-                <Spade /> Start a table
-              </h2>
-              <button
-                className="primary"
-                disabled={disabled || !parsed.success}
-                onClick={() => s.send({ type: "create", settings: config, password: lock })}
-              >
-                {s.pending?.type === "create" ? "Creating table…" : "Create table"} <ArrowRight />
-              </button>
-            </div>
+            <h2>
+              <Presentation /> Host a session
+            </h2>
             <label>
-              Session name (optional)
-              <input
-                value={title}
-                maxLength={80}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Sprint refinement"
-              />
+              Session name
+              <input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />
             </label>
             <label>
-              Voting deck
+              Estimation scale
               <select value={kind} onChange={(e) => setKind(e.target.value)}>
                 {[...Object.keys(presets), "Custom"].map((d) => (
                   <option key={d}>{d}</option>
@@ -150,8 +165,10 @@ export default function Entry({ s }: { s: Session }) {
             </label>
             {kind === "Custom" && (
               <label>
-                Comma-separated cards
+                Custom values (comma-separated)
                 <input
+                  aria-invalid={!parsed.success}
+                  aria-describedby={!parsed.success ? "deck-error" : undefined}
                   value={custom}
                   onChange={(e) => setCustom(e.target.value)}
                   placeholder="Small, Medium, Large"
@@ -159,64 +176,87 @@ export default function Entry({ s }: { s: Session }) {
               </label>
             )}
             {!parsed.success && (
-              <p role="alert">
-                Use 1–64 distinct cards of up to 32 characters each. Leave out blanks, ? and ☕.
-              </p>
+              <InlineAlert id="deck-error">{parsed.error.issues[0]!.message}</InlineAlert>
             )}
-            <div className={styles.deck}>
+            <div className={styles.deck} role="group" aria-label="Scale preview">
               {resolveDeck(config).map((v) => (
                 <b key={v}>{v}</b>
               ))}
             </div>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={utilities}
-                onChange={(e) => setUtilities(e.target.checked)}
-              />{" "}
-              Allow unsure votes (?)
-            </label>
-            <label>
-              Set password (optional)
-              <input
-                type="password"
-                autoComplete="new-password"
-                maxLength={128}
-                value={lock}
-                onChange={(e) => setLock(e.target.value)}
-              />
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />{" "}
-              Automatically reveal when everyone votes
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={wider} onChange={(e) => setWider(e.target.checked)} />{" "}
-              Allow players to reveal
-            </label>
+            <details className={styles.options}>
+              <summary>More options</summary>
+              <div className="stack">
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={utilities}
+                    onChange={(e) => setUtilities(e.target.checked)}
+                  />{" "}
+                  Allow unsure votes (?)
+                </label>
+                <label>
+                  Session password (optional)
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    maxLength={128}
+                    value={lock}
+                    onChange={(e) => setLock(e.target.value)}
+                  />
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={auto}
+                    onChange={(e) => setAuto(e.target.checked)}
+                  />{" "}
+                  Reveal votes automatically
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={wider}
+                    onChange={(e) => setWider(e.target.checked)}
+                  />{" "}
+                  Allow participants to reveal votes
+                </label>
+              </div>
+            </details>
+            <button
+              className="primary"
+              disabled={disabled || !parsed.success}
+              onClick={() => s.send({ type: "create", settings: config, password: lock })}
+            >
+              {s.pending?.type === "create" ? "Creating session…" : "Create session"} <ArrowRight />
+            </button>
           </section>
         )}
         <form
           className="panel stack"
           onSubmit={(e) => {
             e.preventDefault();
-            void s.send({ type: "join", code, name, password, spectator });
+            void s.send({ type: "join", code, name, password, spectator: observer });
           }}
         >
           <h2>
-            <Armchair /> Pull up a chair
+            <Users /> Join a session
           </h2>
           {info?.title && <strong>{info.title}</strong>}
           {deck.length > 0 && <div className="pill">{deck.join(" · ")}</div>}
           <label>
-            Room code
+            Session code
             <input
               required
               autoCapitalize="characters"
               autoComplete="off"
               maxLength={6}
               placeholder="ABC234"
+              aria-invalid={codeError}
+              aria-describedby={codeError ? "code-error" : undefined}
               value={code}
+              onFocus={(e) => {
+                if (initialCode && code === initialCode) e.currentTarget.select();
+              }}
               onChange={(e) => changeCode(e.target.value)}
               onPaste={(e) => {
                 // Trim a complete code before the input truncates pasted text to six characters.
@@ -227,51 +267,68 @@ export default function Entry({ s }: { s: Session }) {
               }}
             />
           </label>
+          {codeError && <InlineAlert id="code-error">{message}</InlineAlert>}
           <label>
             Your name
             <input
               required
               maxLength={40}
               autoComplete="off"
-              placeholder="Maya"
+              aria-invalid={nameError}
+              aria-describedby={nameError ? "name-error" : undefined}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                if (nameError) s.clearError();
+                setName(e.target.value);
+              }}
             />
           </label>
-          {(info?.protected || s.error.includes("password") || password) && (
-            <label>
-              Room password
-              <input
-                required
-                type="password"
-                autoComplete="off"
-                value={password}
-                maxLength={128}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
+          {nameError && <InlineAlert id="name-error">{message}</InlineAlert>}
+          {(info?.protected || passwordError || password) && (
+            <>
+              <label>
+                Session password
+                <input
+                  required
+                  type="password"
+                  autoComplete="off"
+                  aria-invalid={passwordError}
+                  aria-describedby={passwordError ? "password-error" : undefined}
+                  value={password}
+                  maxLength={128}
+                  onChange={(e) => {
+                    if (passwordError) s.clearError();
+                    setPassword(e.target.value);
+                  }}
+                />
+              </label>
+              {passwordError && <InlineAlert id="password-error">{message}</InlineAlert>}
+            </>
           )}
-          <div className="row" role="group" aria-label="Role">
-            {["Player", "Spectator"].map((r, i) => (
-              <button
-                key={r}
-                type="button"
-                aria-pressed={spectator === !!i}
-                onClick={() => setSpectator(!!i)}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-          {s.error && <p role="alert">{s.error}</p>}
+          <fieldset className={styles.roles}>
+            <legend>Role</legend>
+            <div>
+              {["Participant", "Observer"].map((r, i) => (
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={observer === !!i}
+                  onClick={() => setObserver(!!i)}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          {s.error && !codeError && !nameError && !passwordError && (
+            <InlineAlert>{message}</InlineAlert>
+          )}
           <button className={joining ? "primary" : ""} disabled={disabled}>
-            {s.pending?.type === "join" ? "Joining table…" : "Join table"} <ArrowRight />
+            {s.pending?.type === "join" ? "Joining session…" : "Join session"} <ArrowRight />
           </button>
         </form>
       </div>
-      <footer>
-        {s.online ? "No sign-up. Your pick stays private until reveal." : "Connecting…"}
-      </footer>
+      <footer>No sign-up required</footer>
     </main>
   );
 }

@@ -20,7 +20,7 @@ test("players privately flag scope and a minority dependency across reveals", as
   await host.setViewportSize({ width: 1280, height: 720 });
   await blockScene(host);
   await host.goto("/");
-  await button(host, "Create table").click();
+  await button(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const hands: Page[] = [];
   try {
@@ -36,7 +36,7 @@ test("players privately flag scope and a minority dependency across reveals", as
         hands[i] = hand;
         await hand.goto(link);
         await hand.getByLabel("Your name").fill("Player " + i);
-        await button(hand, "Join table").click();
+        await button(hand, "Join session").click();
         await button(hand, "Vote " + value).click();
       }),
     );

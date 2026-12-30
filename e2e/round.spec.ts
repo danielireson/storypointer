@@ -30,12 +30,12 @@ test("freehand from shared link and manual entry through closure", async ({
   const requests: string[] = [];
   a.on("request", (request) => requests.push(request.url()));
   await host.goto("/");
-  await expect(btn(host, "Create table")).toBeEnabled();
+  await expect(btn(host, "Create session")).toBeEnabled();
   const label = host.getByText("Marcus", { exact: true });
   await expect(label).toBeVisible();
   expect(await label.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(32);
   await shot(host, "desktop");
-  await btn(host, "Create table").click();
+  await btn(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const code = new URL(host.url()).searchParams.get("room")!;
   const link = baseURL + "/join?room=" + code;
@@ -45,20 +45,20 @@ test("freehand from shared link and manual entry through closure", async ({
     expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(link);
   }
   await a.goto(link);
-  await expect(a.getByLabel("Room code")).toHaveValue(code);
-  await expect(btn(a, "Join table")).toBeEnabled();
+  await expect(a.getByLabel("Session code")).toHaveValue(code);
+  await expect(btn(a, "Join session")).toBeEnabled();
   await shot(a, "join");
   await a.getByLabel("Your name").fill("Alice");
   await a.getByLabel("Your name").press("Enter");
   await expect(btn(a, "Vote 3")).toBeEnabled();
   await b.goto("/");
-  await b.getByLabel("Room code").fill(code);
+  await b.getByLabel("Session code").fill(code);
   await b.getByLabel("Your name").fill("alice");
-  await btn(b, "Join table").click();
-  await expect(b.getByRole("alert")).toContainText("already seated");
+  await btn(b, "Join session").click();
+  await expect(b.getByRole("alert")).toContainText("already in use");
   await expect(b.getByLabel("Your name")).toHaveValue("alice");
   await b.getByLabel("Your name").fill("Bob");
-  await btn(b, "Join table").click();
+  await btn(b, "Join session").click();
   await btn(a, "Vote 3").click();
   await btn(b, "Vote 8").click();
   await expect(host.getByText("2 / 2 voted")).toBeVisible({ timeout: 15000 });
@@ -144,12 +144,12 @@ test("freehand from shared link and manual entry through closure", async ({
 });
 test("host and controller in the same browser stay separate", async ({ page: host, context }) => {
   await host.goto("/");
-  await btn(host, "Create table").click();
+  await btn(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const hand = await context.newPage();
   await hand.goto(host.url().replace("/host?", "/join?"));
   await hand.getByLabel("Your name").fill("Facilitator");
-  await btn(hand, "Join table").click();
+  await btn(hand, "Join session").click();
   await btn(hand, "Vote 89").click();
   await expect(btn(host, "Reveal cards")).toBeEnabled();
   await host.reload();
@@ -166,16 +166,16 @@ test("guest retry, clipboard fallback and narrow keyboard entry", async ({
     Object.defineProperty(navigator, "clipboard", { value: undefined }),
   );
   await host.goto("/");
-  await btn(host, "Create table").click();
+  await btn(host, "Create session").click();
   await btn(host, "Copy join link").click();
   const link = await host.getByRole("textbox", { name: "Copy join link" }).inputValue();
   const hand = await browser.newPage({ viewport: { width: 320, height: 568 } });
   await hand.goto("/join");
-  await hand.getByLabel("Room code").fill("X");
+  await hand.getByLabel("Session code").fill("X");
   await hand.getByLabel("Your name").fill("M".repeat(40));
-  await btn(hand, "Join table").click();
+  await btn(hand, "Join session").click();
   await expect(hand.getByRole("alert")).toBeVisible();
-  await hand.getByLabel("Room code").fill(new URL(link).searchParams.get("room")!);
+  await hand.getByLabel("Session code").fill(new URL(link).searchParams.get("room")!);
   await hand.getByLabel("Your name").press("Enter");
   await expect(btn(hand, "Vote 3")).toBeEnabled();
   expect(await hand.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
@@ -188,7 +188,7 @@ test("shared tabs, offline host and a late player recover the authoritative resu
 }) => {
   test.setTimeout(100000);
   await host.goto("/");
-  await btn(host, "Create table").click();
+  await btn(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const url = host.url(),
     link = url.replace("/host?", "/join?");
@@ -199,7 +199,7 @@ test("shared tabs, offline host and a late player recover the authoritative resu
   const hand = await alice.newPage();
   await hand.goto(link);
   await hand.getByLabel("Your name").fill("Alice");
-  await btn(hand, "Join table").click();
+  await btn(hand, "Join session").click();
   await btn(hand, "Vote 3").click();
   await expect(btn(hand, "Withdraw 3")).toBeVisible();
   const other = await alice.newPage();
@@ -217,11 +217,11 @@ test("shared tabs, offline host and a late player recover the authoritative resu
   const bob = await browser.newPage();
   await bob.goto(link);
   await bob.getByLabel("Your name").fill("Bob");
-  await expect(btn(bob, "Join table")).toBeEnabled();
+  await expect(btn(bob, "Join session")).toBeEnabled();
   await btn(back, "Reveal cards").click();
   await expect(btn(back, "Revealing…")).toBeVisible();
   await back.close();
-  await btn(bob, "Join table").click();
+  await btn(bob, "Join session").click();
   await expect(bob.getByText("You can vote next round")).toBeVisible();
   await hand.close();
   await expect(bob.getByText("100%")).toBeVisible();
@@ -257,14 +257,14 @@ test("failed swap retains accepted card and a transport break restores it", asyn
     });
   });
   await host.goto("/");
-  await btn(host, "Create table").click();
+  await btn(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   await hand.goto(host.url().replace("/host?", "/join?"));
   await hand.getByLabel("Your name").fill("Alice");
-  await btn(hand, "Join table").click();
+  await btn(hand, "Join session").click();
   await btn(hand, "Vote 3").click();
   await btn(hand, "Vote 8").click();
-  await expect(hand.getByText("Check your room code and details.")).toBeVisible();
+  await expect(hand.getByText("Check your session code and details.")).toBeVisible();
   await expect(btn(hand, "Withdraw 3")).toHaveAttribute("aria-pressed", "true");
   drop();
   await expect

@@ -6,25 +6,26 @@ test("protected custom table validates before entry and resumes without password
   test.setTimeout(60000);
   await host.goto("/");
   await host.getByLabel("Session name").fill("Refinement");
-  await host.getByLabel("Voting deck").selectOption("Custom");
-  const input = host.getByLabel("Comma-separated cards");
+  await host.getByLabel("Estimation scale").selectOption("Custom");
+  const input = host.getByLabel("Custom values (comma-separated)");
   await input.fill("½, 0.5");
-  await expect(host.getByRole("button", { name: "Create table" })).toBeDisabled();
+  await expect(host.getByRole("button", { name: "Create session" })).toBeDisabled();
   await input.fill("L, M, S");
+  await host.getByText("More options").click();
   await host.getByLabel("Allow unsure votes").uncheck();
-  await host.getByLabel("Set password").fill("test-only");
-  await host.getByRole("button", { name: "Create table" }).click();
+  await host.getByLabel("Session password").fill("test-only");
+  await host.getByRole("button", { name: "Create session" }).click();
   await expect(host).toHaveURL(/host\?room=/);
   const link = host.url().replace("/host?", "/join?");
   const hand = await browser.newPage();
   await hand.goto(link);
   await expect(hand.getByText("Refinement")).toBeVisible();
   await hand.getByLabel("Your name").fill("Alex");
-  await hand.getByLabel("Room password").fill("incorrect");
-  await hand.getByRole("button", { name: "Join table" }).click();
+  await hand.getByLabel("Session password").fill("incorrect");
+  await hand.getByRole("button", { name: "Join session" }).click();
   await expect(hand.getByRole("alert")).toContainText("password");
-  await hand.getByLabel("Room password").fill("test-only");
-  await hand.getByRole("button", { name: "Join table" }).click();
+  await hand.getByLabel("Session password").fill("test-only");
+  await hand.getByRole("button", { name: "Join session" }).click();
   await expect(hand.getByRole("button", { name: "Vote ?" })).toHaveCount(0);
   await hand.getByRole("button", { name: "Vote M" }).click();
   await expect(hand.getByRole("button", { name: "Withdraw M" })).toBeVisible();
@@ -48,9 +49,10 @@ test("two voters, spectator and host see role changes on a new round", async ({
   browser,
 }) => {
   await host.goto("/");
-  await host.getByLabel("Automatically reveal").check();
-  await host.getByLabel("Allow players").check();
-  await host.getByRole("button", { name: "Create table" }).click();
+  await host.getByText("More options").click();
+  await host.getByLabel("Reveal votes automatically").check();
+  await host.getByLabel("Allow participants").check();
+  await host.getByRole("button", { name: "Create session" }).click();
   await expect(host).toHaveURL(/host\?room=/);
   const link = host.url().replace("/host?", "/join?");
   const [a, b, c] = await Promise.all(
@@ -58,8 +60,8 @@ test("two voters, spectator and host see role changes on a new round", async ({
       const page = await browser.newPage();
       await page.goto(link);
       await page.getByLabel("Your name").fill(name);
-      if (name === "C") await page.getByRole("button", { name: "Spectator", exact: true }).click();
-      await page.getByRole("button", { name: "Join table" }).click();
+      if (name === "C") await page.getByRole("button", { name: "Observer", exact: true }).click();
+      await page.getByRole("button", { name: "Join session" }).click();
       return page;
     }),
   );

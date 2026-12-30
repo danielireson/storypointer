@@ -31,7 +31,7 @@ test("a delayed receipt cannot contradict published totals at a full table", asy
     });
   });
   await page.goto("/");
-  await button("Create table").click();
+  await button("Create session").click();
   await expect(page).toHaveURL(/host\?room=/);
   const code = new URL(page.url()).searchParams.get("room")!;
   let instance: string | undefined;

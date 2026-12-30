@@ -7,11 +7,12 @@ test("protected release rehearsal from private import to size estimate and closu
   test.setTimeout(180000);
   await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await host.goto("/");
-  await host.getByLabel("Voting deck").selectOption("T-shirt sizes");
+  await host.getByLabel("Estimation scale").selectOption("T-shirt sizes");
   const password = "local-rehearsal";
-  await host.getByLabel("Set password").fill(password);
-  await host.getByLabel("Automatically reveal").check();
-  await btn(host, "Create table").click();
+  await host.getByText("More options").click();
+  await host.getByLabel("Session password").fill(password);
+  await host.getByLabel("Reveal votes automatically").check();
+  await btn(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const link = host.url().replace("/host?", "/join?");
   await btn(host, "Queue").click();
@@ -33,9 +34,9 @@ test("protected release rehearsal from private import to size estimate and closu
       await page.goto(link);
       const join = async () => {
         await page.getByLabel("Your name").fill(name);
-        await page.getByLabel("Room password").fill(password);
-        if (name === "Visitor") await btn(page, "Spectator").click();
-        await btn(page, "Join table").click();
+        await page.getByLabel("Session password").fill(password);
+        if (name === "Visitor") await btn(page, "Observer").click();
+        await btn(page, "Join session").click();
         await expect(page.getByRole("heading", { name: "Release" })).toBeVisible();
       };
       await join();

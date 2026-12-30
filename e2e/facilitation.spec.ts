@@ -4,7 +4,7 @@ test("timer and consensus cues remain independent from voting and host mute", as
   browser,
 }) => {
   await host.goto("/");
-  await host.getByRole("button", { name: "Create table" }).click();
+  await host.getByRole("button", { name: "Create session" }).click();
   await expect(host).toHaveURL(/host\?room=/);
   await host.getByRole("button", { name: "Mute", exact: true }).click();
   const [a, b] = await Promise.all(
@@ -12,7 +12,7 @@ test("timer and consensus cues remain independent from voting and host mute", as
       const page = await browser.newPage();
       await page.goto(host.url().replace("/host?", "/join?"));
       await page.getByLabel("Your name").fill(name);
-      await page.getByRole("button", { name: "Join table" }).click();
+      await page.getByRole("button", { name: "Join session" }).click();
       await page.getByRole("button", { name: "Vote 3", exact: true }).click();
       return page;
     }),

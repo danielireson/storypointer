@@ -70,7 +70,7 @@ async function measure(
 try {
   console.log({ chrome: browser.version(), interactive });
   await host.goto(base);
-  await button("Create table").click();
+  await button("Create session").click();
   await host.waitForURL(/host\?room=/);
   const url = host.url().replace("/host?", "/join?");
   assert(url.startsWith(base + "/join?room="));
@@ -102,7 +102,7 @@ try {
     const start = performance.now();
     await p.goto(url);
     await p.getByLabel("Your name").fill("Member " + i);
-    await p.getByRole("button", { name: "Join table" }).tap();
+    await p.getByRole("button", { name: "Join session" }).tap();
     const card = p.getByRole("button", { name: "Vote 5", exact: true });
     await card.waitFor();
     const joinMs = Math.round(performance.now() - start);

@@ -24,7 +24,7 @@ test("expiry warnings, accessible fallback and renewed seats share one room dead
   const b = await browser.newPage();
   try {
     await host.goto(base);
-    await host.getByRole("button", { name: "Create table" }).click();
+    await host.getByRole("button", { name: "Create session" }).click();
     await expect(host).toHaveURL(/host\?room=/);
     const code = new URL(host.url()).searchParams.get("room");
     async function check() {
@@ -35,8 +35,8 @@ test("expiry warnings, accessible fallback and renewed seats share one room dead
     for (const p of [a, b]) {
       await p.goto(host.url().replace("/host?", "/join?"));
       await p.getByLabel("Your name").fill(p === a ? "A" : "B");
-      if (p === b) await p.getByRole("button", { name: "Spectator" }).click();
-      await p.getByRole("button", { name: "Join table" }).click();
+      if (p === b) await p.getByRole("button", { name: "Observer" }).click();
+      await p.getByRole("button", { name: "Join session" }).click();
       await expect(p.getByRole("button", { name: "Leave session" })).toBeEnabled();
     }
     await a.getByRole("button", { name: "Vote 3", exact: true }).click();

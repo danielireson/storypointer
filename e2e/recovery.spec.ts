@@ -42,7 +42,7 @@ test("recovers an interrupted first reply, latest pick and missed reveal without
   const h = await interrupt(host);
   await host.goto("/");
   h.drop("create");
-  await button(host, "Create table").click();
+  await button(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   expect(h.sent).toEqual(["create", "recover"]);
   const hand = await browser.newPage();
@@ -50,7 +50,7 @@ test("recovers an interrupted first reply, latest pick and missed reveal without
   await hand.goto(host.url().replace("/host?", "/join?"));
   await hand.getByLabel("Your name").fill("Rin");
   p.drop("join");
-  await button(hand, "Join table").click();
+  await button(hand, "Join session").click();
   await expect.poll(() => p.sent.includes("recover")).toBe(true);
   await expect(button(hand, "Vote 5")).toBeEnabled();
   expect(p.sent.filter((x) => x === "join")).toHaveLength(1);
@@ -76,7 +76,7 @@ test("storage denial allows voting and stale credentials are cleared on return",
 }) => {
   await blockScene(host);
   await host.goto("/");
-  await button(host, "Create table").click();
+  await button(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const url = host.url().replace("/host?", "/join?");
   const p = await browser.newPage();
@@ -89,7 +89,7 @@ test("storage denial allows voting and stale credentials are cleared on return",
   );
   await p.goto(url);
   await p.getByLabel("Your name").fill("Sam");
-  await button(p, "Join table").click();
+  await button(p, "Join session").click();
   await expect(p.getByText(/Storage unavailable/)).toBeVisible();
   await button(p, "Vote 5").click();
   await expect(button(p, "Withdraw 5")).toBeVisible();
@@ -97,7 +97,7 @@ test("storage denial allows voting and stale credentials are cleared on return",
   const first = await other.newPage();
   await first.goto(url);
   await first.getByLabel("Your name").fill("Kim");
-  await button(first, "Join table").click();
+  await button(first, "Join session").click();
   await expect(button(first, "Vote 3")).toBeEnabled();
   expect(await first.evaluate(() => history.state)).toBeNull();
   await first.close();
@@ -118,7 +118,7 @@ test("host and mobile player see a centered status while restoring a table", asy
 }) => {
   await blockScene(host);
   await host.goto("/");
-  await button(host, "Create table").click();
+  await button(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const hand = await browser.newPage({
     viewport: { width: 320, height: 568 },
@@ -126,7 +126,7 @@ test("host and mobile player see a centered status while restoring a table", asy
   });
   await hand.goto(host.url().replace("/host?", "/join?"));
   await hand.getByLabel("Your name").fill("Rin");
-  await button(hand, "Join table").click();
+  await button(hand, "Join session").click();
   await expect(button(hand, "Vote 5")).toBeEnabled();
   for (const page of [host, hand]) {
     const gate = Promise.withResolvers<void>();

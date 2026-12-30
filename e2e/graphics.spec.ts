@@ -6,7 +6,7 @@ test("severe draw stalls preserve the seat and reveal in HTML", async ({ page, b
   test.setTimeout(150000);
   await page.goto("/");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
-  await button("Create table").click();
+  await button("Create session").click();
   await expect(page.locator('[data-scene="3d"]')).toBeVisible();
   const code = new URL(page.url()).searchParams.get("room")!;
   const player = io(baseURL, { transports: ["websocket"] });

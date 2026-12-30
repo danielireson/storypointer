@@ -18,9 +18,9 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   const hand = await browser.newPage({ viewport: { width: 320, height: 568 } });
   await host.goto("/");
   const deck = Array.from({ length: 64 }, (_, i) => String(i).padStart(32, "x"));
-  await host.getByLabel("Voting deck").selectOption("Custom");
-  await host.getByLabel("Comma-separated cards").fill(deck.join(","));
-  await button(host, "Create table").click();
+  await host.getByLabel("Estimation scale").selectOption("Custom");
+  await host.getByLabel("Custom values (comma-separated)").fill(deck.join(","));
+  await button(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   await button(host, "Queue").click();
   await expect(button(host, "Close queue")).toBeFocused();
@@ -46,7 +46,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await expect(button(host, "Queue")).toBeFocused();
   await hand.goto(host.url().replace("/host?", "/join?"));
   await hand.getByLabel("Your name").fill("W".repeat(40));
-  await button(hand, "Join table").click();
+  await button(hand, "Join session").click();
   await expect(hand.getByRole("heading", { name: title })).toBeVisible();
   await expect(hand.getByRole("region", { name: "Your cards" }).getByRole("button")).toHaveCount(
     65,
@@ -71,10 +71,10 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
 test("long estimates fit their own rows in a compact roster", async ({ page, baseURL }) => {
   await blockScene(page);
   await page.goto("/");
-  await page.getByLabel("Voting deck").selectOption("Custom");
+  await page.getByLabel("Estimation scale").selectOption("Custom");
   const label = "W".repeat(32);
-  await page.getByLabel("Comma-separated cards").fill("Small," + label);
-  await button(page, "Create table").click();
+  await page.getByLabel("Custom values (comma-separated)").fill("Small," + label);
+  await button(page, "Create session").click();
   await expect(page).toHaveURL(/host\?room=/);
   const code = new URL(page.url()).searchParams.get("room")!;
   const guests = Array.from({ length: 25 }, () => io(baseURL, { transports: ["websocket"] }));
@@ -130,7 +130,7 @@ test("small touch controllers preserve bottom insets and zoom while voting", asy
   test.skip(browserName !== "chromium", "The inset override uses Chrome DevTools.");
   await blockScene(host);
   await host.goto("/");
-  await button(host, "Create table").click();
+  await button(host, "Create session").click();
   await expect(host).toHaveURL(/host\?room=/);
   const hand = await browser.newPage({
     viewport: { width: 320, height: 568 },
@@ -149,7 +149,7 @@ test("small touch controllers preserve bottom insets and zoom while voting", asy
     await name.scrollIntoViewIfNeeded();
     await expect(name).toBeFocused();
     await expect(name).toBeInViewport({ ratio: 1 });
-    await button(hand, "Join table").tap();
+    await button(hand, "Join session").tap();
     await hand.setViewportSize({ width: 320, height: 568 });
     await button(hand, "Vote 3").tap();
     await expect(button(hand, "Withdraw 3")).toBeVisible();

@@ -17,8 +17,8 @@ test("departures preserve frozen seat positions and exact half points in the fal
   try {
     await blockScene(page);
     await page.goto(origin);
-    await page.getByLabel("Voting deck").selectOption("Modified Fibonacci");
-    await btn("Create table").click();
+    await page.getByLabel("Estimation scale").selectOption("Modified Fibonacci");
+    await btn("Create session").click();
     await expect(page).toHaveURL(/host\?room=/);
     const code = new URL(page.url()).searchParams.get("room")!;
     for (const name of ["First", "Second", "Third"]) {
@@ -70,7 +70,7 @@ test("a compact roster holds its slots across the 21-seat boundary", async ({ pa
   try {
     await blockScene(page);
     await page.goto(origin);
-    await btn("Create table").click();
+    await btn("Create session").click();
     await expect(page).toHaveURL(/host\?room=/);
     const code = new URL(page.url()).searchParams.get("room")!;
     let instance = "";

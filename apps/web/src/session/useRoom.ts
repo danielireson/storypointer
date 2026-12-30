@@ -12,14 +12,14 @@ import {
   type Failure,
 } from "@storypointer/contracts";
 const errors: Record<Failure, string> = {
-  password: "Enter the correct room password.",
-  taken: "That name is already seated. Try another.",
-  invalid: "Check your room code and details.",
+  password: "Enter the correct session password.",
+  taken: "That name is already in use. Try another.",
+  invalid: "Check your session code and details.",
   denied: "That action is unavailable.",
   stale: "The round changed. Try again.",
   limited: "Please wait before trying again.",
   offline: "Connection lost. Reconnecting…",
-  ended: "This table is unavailable. Check the room code.",
+  ended: "This session is unavailable. Check the session code.",
 };
 export const initialCode =
   new URLSearchParams(location.search).get("room")?.trim().toUpperCase() ?? "";
@@ -46,7 +46,10 @@ export function useRoom() {
   const current = useRef<View | null>(null);
   const [view, setView] = useState<View | null>(null);
   const [online, setOnline] = useState(false);
-  const [error, setError] = useState("");
+  const [error, updateError] = useState<{ message: string; code?: Failure }>({ message: "" });
+  function setError(message: string, code?: Failure) {
+    updateError({ message, code });
+  }
   const [ended, setEnded] = useState("");
   const [pending, setPending] = useState<Command | null>(null);
   const secret = useRef("");
@@ -101,7 +104,7 @@ export function useRoom() {
           return response;
         }
         if (command.type === "resume" && response.error === "ended") finish("ended");
-        else setError(errors[response.error]);
+        else setError(errors[response.error], response.error);
         return response;
       }
       if (response.credentials) {
@@ -192,7 +195,8 @@ export function useRoom() {
     clearError: () => setError(""),
     view,
     online,
-    error,
+    error: error.message,
+    errorCode: error.code,
     ended,
     pending,
     send,
