@@ -48,6 +48,10 @@ test("500 reveals stay expandable after summary recovery", async ({ page }) => {
     await page.locator("summary").click();
     await expect(page.getByText("Round 500", { exact: true })).toBeVisible();
     await expect(page.getByText("5 × 1", { exact: true })).toHaveCount(500);
+    const comparison = page.getByRole("table", { name: "Last two reveals" });
+    await expect(comparison.getByRole("columnheader", { name: /Round 499/ })).toBeVisible();
+    await expect(comparison.getByRole("columnheader", { name: /Round 500/ })).toBeVisible();
+    await expect(comparison.getByRole("cell", { name: "1" })).toHaveCount(2);
     console.log(
       JSON.stringify({
         activeBytes,

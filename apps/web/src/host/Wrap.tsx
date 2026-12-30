@@ -1,3 +1,4 @@
+import { Comparison } from "./Comparison.tsx";
 import { useState } from "react";
 import type { Live } from "../session/useRoom.ts";
 import { Brand, Copy, Status } from "../shared/ui.tsx";
@@ -88,6 +89,7 @@ export function Wrap({ s, children }: { s: Live; children: React.ReactNode }) {
               <strong>{item.title}</strong> · {item.attempts.length} reveals{" "}
               <span className="pill">{item.accepted ?? "Unresolved"}</span>
             </summary>
+            <Comparison deck={s.view.deck} item={item} />
             {item.attempts.map((a) => (
               <div className="row" key={a.round}>
                 <b>Round {a.round}</b>

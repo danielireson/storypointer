@@ -87,7 +87,7 @@ Acceptance discards unpublished choices. Leaving the round clears the discussion
 
 Add a title with an optional link and description, paste one title or URL per line, or import CSV with a required `title` column and optional `url` and `description`. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Keep its badge and accepted estimate through re-votes and revisits until a new estimate is accepted.
 
-Keep every reveal as an attempt, grouped by issue or freehand item. Show expandable distributions, agreed estimates and the number of reveals. Sum only the latest accepted estimate per item for numeric decks.
+Keep every reveal as an attempt, grouped by issue or freehand item. Show expandable distributions, agreed estimates and the number of reveals. For items with at least two reveals, compare the last two distributions side by side in deck order, using a common count scale. Include the submitted vote and abstention counts for each round. Do not infer individual changes from aggregate counts. Sum only the latest accepted estimate per item for numeric decks.
 
 First-flip consensus counts items whose first reveal had at least two submissions, all for the same ordinary card, divided by items with at least one reveal. Use recorded votes regardless of effects, mute or reduced motion. Re-voting never changes the first attempt. Omit unavailable metrics.
 
