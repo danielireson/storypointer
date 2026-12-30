@@ -7,7 +7,7 @@ import { blockScene } from "./fallback.ts";
 for (const mode of ["2d", "3d"])
   test(
     mode + " crowded results keep labels separate from votes with the drawer open",
-    async ({ page, baseURL }) => {
+    async ({ page, baseURL }, info) => {
       test.setTimeout(180000);
       const sockets: Socket[] = [];
       await page.setViewportSize({ width: 1280, height: 720 });
@@ -47,8 +47,23 @@ for (const mode of ["2d", "3d"])
           await expect(button("Re-vote")).toBeVisible();
           const scene = page.locator("[data-scene]");
           await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+          if (mode === "3d") {
+            await expect
+              .poll(() =>
+                scene
+                  .locator("[data-seat]")
+                  .evaluateAll(
+                    (nodes) =>
+                      nodes.filter(
+                        (node) => (node as HTMLElement).style.getPropertyValue("--print") === "1",
+                      ).length,
+                  ),
+              )
+              .toBe(size);
+            await page.waitForTimeout(1050);
+          }
           if (process.env.CAPTURE)
-            await page.screenshot({ path: "tmp/dense" + mode + "-" + size + ".png" });
+            await page.screenshot({ path: info.outputPath("dense" + mode + "-" + size + ".png") });
           const overlaps = await scene.evaluate((root) => {
             const list = Array.from(root.querySelectorAll("[data-seat] > span, [data-seat] small"));
             const rects = list.map((el) => el.getBoundingClientRect());

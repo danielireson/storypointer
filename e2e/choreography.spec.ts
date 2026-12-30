@@ -44,17 +44,19 @@ test("six seats deal, reveal a split and agree on the second attempt", async ({
       send(sockets[i]!, { type: "pick", round, value: round === 1 ? values[i]! : "5" });
     // Sample WebGL at a known instant, independent of screenshot and GPU latency.
     // The room and the countdown continue to use real server time.
-    const step = process.env.CAPTURE
-      ? await page.evaluateHandle(() => {
-          const start = performance.now();
-          let offset = 0;
-          performance.now = () => start + offset;
-          return (ms: number | null) => {
-            if (ms === null) Reflect.deleteProperty(performance, "now");
-            else offset = ms;
-          };
-        })
-      : null;
+    const freeze = async () =>
+      process.env.CAPTURE
+        ? await page.evaluateHandle(() => {
+            const start = performance.now();
+            let offset = 0;
+            performance.now = () => start + offset;
+            return (ms: number | null) => {
+              if (ms === null) Reflect.deleteProperty(performance, "now");
+              else offset = ms;
+            };
+          })
+        : null;
+    const step = await freeze();
     await pick(3);
     await expect(page.getByText("1 / 6 voted")).toBeVisible();
     if (step) {
@@ -86,9 +88,40 @@ test("six seats deal, reveal a split and agree on the second attempt", async ({
       return () => count;
     });
     await button("Reveal cards").click();
-    await capture("05-countdown", 2520);
+    const turn = await freeze();
+    await capture("05-countdown", 2450);
     await expect(button("Re-vote")).toBeVisible();
-    await capture("06-flip", 140);
+    if (turn) {
+      await expect
+        .poll(() =>
+          page
+            .locator("[data-seat]")
+            .evaluateAll(
+              (nodes) =>
+                nodes.filter((el) =>
+                  (el as HTMLElement).style.getPropertyValue("--plane").startsWith("matrix("),
+                ).length,
+            ),
+        )
+        .toBe(6);
+      for (const ms of [135, 210, 300, 480]) {
+        await turn.evaluate((advance, t) => advance(t), ms);
+        await capture("06-flip-" + ms, 120);
+        const top = await page
+          .locator("[data-seat] [title]")
+          .evaluateAll((labels) => Math.min(...labels.map((el) => el.getBoundingClientRect().top)));
+        const header = await page.locator("header").boundingBox();
+        expect(top).toBeGreaterThanOrEqual(header!.y + header!.height);
+        const printed = await page
+          .locator("[data-seat]")
+          .evaluateAll((nodes) =>
+            nodes.map((el) => (el as HTMLElement).style.getPropertyValue("--print")),
+          );
+        expect(printed).toEqual(Array(6).fill(ms > 210 ? "1" : "0"));
+      }
+      await turn.evaluate((advance) => advance(null));
+      await turn.dispose();
+    }
     const results = page.locator(".results");
     await expect(results.getByText("6.8", { exact: true })).toBeVisible();
     await expect(results.getByText("33%")).toBeVisible();

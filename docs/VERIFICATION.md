@@ -4,11 +4,11 @@
 
 The latest recorded public release is [5aa6469](#discussion-and-mobile-release). The following work is local. Recheck the serving revision before a release.
 
-| Local changes | Evidence and limits |
-| --- | --- |
+| Local changes               | Evidence and limits                                                                                                                                                                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `e45906d` through `a572735` | Development ports, link-only invitations, removal of reactions and the coffee card, entry and controller changes, host controls and sidebars, timer cues, quick votes and summaries. The consolidated tree passed formatting, lint, type checks, 64 unit and integration tests, a build and eight targeted browser cases. |
-| `d604875` | Single-line host panel, accessible issue details, no ad-hoc subtitle or accepted-value badge. Six targeted browser cases passed including a 240-character title from 320px to 1366px and synced host tabs. The later header column experiment was discarded. The wordmark remains on the left on desktop. |
-| `6f5103d` | The web build and formatting passed. Chrome at 1280px and 390px showed matching #2D2B28 text for Copy join link, View summary and Close session. Reveal cards retained white text. |
+| `d604875`                   | Single-line host panel, accessible issue details, no ad-hoc subtitle or accepted-value badge. Six targeted browser cases passed including a 240-character title from 320px to 1366px and synced host tabs. The later header column experiment was discarded. The wordmark remains on the left on desktop.                 |
+| `6f5103d`                   | The web build and formatting passed. Chrome at 1280px and 390px showed matching #2D2B28 text for Copy join link, View summary and Close session. Reveal cards retained white text.                                                                                                                                        |
 
 The local checks above do not establish a full cross-browser or container pass for this tree. Use [release preflight](DEPLOYMENT.md#preflight-for-every-release) before deploying.
 
@@ -20,13 +20,13 @@ Run `pnpm build`, then `node --conditions=development scripts/measure.ts`. The s
 
 **Before the 3D pass.** Built `eef7b59` on MacBookPro14,3, macOS 13.7.8, headless Chrome 159.0.8154.113 with SwiftShader and no screen sharing. The lazy scene bundle measured 934.05 kB, 246.80 kB gzip, with the existing size warning. The host resized from 1366 × 768 to 1280 × 720 and back. One run gave the following results.
 
-| Seats | Motion | Deal FPS | Resize FPS | Reveal FPS | Deal / reveal p95 gap (ms) | Worst gap across phases (ms) |
-| ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 5 | Normal | 51 | 49 | 47 | 41 / 35 | 231 |
-| 5 | Reduced | 57 | 50 | 55 | 17 / 17 | 192 |
-| 12 | Normal | 45 | 44 | 44 | 48 / 41 | 235 |
-| 12 | Reduced | 52 | 49 | 55 | 18 / 18 | 199 |
-| 50 | Compact HTML | 30 | 60 | 61 | 203 / 18 | 234 |
+| Seats | Motion       | Deal FPS | Resize FPS | Reveal FPS | Deal / reveal p95 gap (ms) | Worst gap across phases (ms) |
+| ----: | ------------ | -------: | ---------: | ---------: | -------------------------: | ---------------------------: |
+|     5 | Normal       |       51 |         49 |         47 |                    41 / 35 |                          231 |
+|     5 | Reduced      |       57 |         50 |         55 |                    17 / 17 |                          192 |
+|    12 | Normal       |       45 |         44 |         44 |                    48 / 41 |                          235 |
+|    12 | Reduced      |       52 |         49 |         55 |                    18 / 18 |                          199 |
+|    50 | Compact HTML |       30 |         60 |         61 |                   203 / 18 |                          234 |
 
 At 390 × 844, the three emulated controllers took 2,565, 2,085 and 1,709 ms from opening the link to a usable hand with automated name entry. Each recorded 12 resource entries totalling 517,838 transfer bytes excluding the initial document. None requested the scene chunk. Pending feedback took about 1.6 ms and confirmation 14.4–14.6 ms.
 
@@ -38,15 +38,15 @@ For an attended run use `MEASURE_HEADED=1 node --conditions=development scripts/
 
 Use `pnpm test` for game, transport and lifecycle rules. Run `pnpm build` before Playwright. The names below refer to files in `e2e/` unless a different directory is given. For example, run `pnpm test:e2e round.spec settings.spec` to check a quick vote, password recovery and role changes.
 
-| Priorities | Behaviour | Evidence |
-| --- | --- | --- |
-| P1–P3 | Direct routes, health, sockets, per-room membership, private picks, deadline precedence, agreement and ranked results | `shell.spec.ts`, `apps/server/test/rooms.test.ts`, `packages/game/test/game.test.ts` |
-| P4–P6 | Link and manual entry, duplicate names, retries, simultaneous tabs, countdown swaps, offline host, removal, restart and expiry | `round.spec.ts`, `latency.spec.ts`, `recovery.spec.ts`, `restart.spec.ts`, `expiry.spec.ts`, `process.spec.ts` |
-| P7–P8 | Projected labels, drawer and viewport changes, frozen seats, WebGL denial, failed import, context loss, HTML roster and commands | `table.spec.ts`, `positions.spec.ts`, `expiry.spec.ts`, `limits.spec.ts` |
-| P9–P10 | Deck settings, the unsure card, protected entry, half points, observers, auto-reveal, deferred roles and selective permissions | `settings.spec.ts`, `positions.spec.ts`, `protected.spec.ts`, `apps/server/test/settings.test.ts` and `rooms.test.ts` |
-| P11–P13 | Queue, literal user content, web links, CSV, navigation, confirmed estimates, consensus, unresolved items, summary, export and history recovery | `issues.spec.ts`, `limits.spec.ts`, `round.spec.ts`, `history.spec.ts`, `apps/server/test/history.test.ts` |
-| P14–P15 | Discussion expiry, mute, agreement cues and cleanup | `audio.spec.ts`, `facilitation.spec.ts`, `table.spec.ts`, `apps/server/test/rooms.test.ts` |
-| P16–P17 | Keyboard paths, accessibility checks, large groups, privacy, active counts, process replacement and cleanup | `accessibility.spec.ts`, `limits.spec.ts`, `process.spec.ts`, `apps/server/test/operator.test.ts`, `scripts/load.ts` and `scripts/measure.ts` |
+| Priorities | Behaviour                                                                                                                                       | Evidence                                                                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1–P3      | Direct routes, health, sockets, per-room membership, private picks, deadline precedence, agreement and ranked results                           | `shell.spec.ts`, `apps/server/test/rooms.test.ts`, `packages/game/test/game.test.ts`                                                          |
+| P4–P6      | Link and manual entry, duplicate names, retries, simultaneous tabs, countdown swaps, offline host, removal, restart and expiry                  | `round.spec.ts`, `latency.spec.ts`, `recovery.spec.ts`, `restart.spec.ts`, `expiry.spec.ts`, `process.spec.ts`                                |
+| P7–P8      | Projected labels, drawer and viewport changes, frozen seats, WebGL denial, failed import, context loss, HTML roster and commands                | `table.spec.ts`, `positions.spec.ts`, `expiry.spec.ts`, `limits.spec.ts`                                                                      |
+| P9–P10     | Deck settings, the unsure card, protected entry, half points, observers, auto-reveal, deferred roles and selective permissions                  | `settings.spec.ts`, `positions.spec.ts`, `protected.spec.ts`, `apps/server/test/settings.test.ts` and `rooms.test.ts`                         |
+| P11–P13    | Queue, literal user content, web links, CSV, navigation, confirmed estimates, consensus, unresolved items, summary, export and history recovery | `issues.spec.ts`, `limits.spec.ts`, `round.spec.ts`, `history.spec.ts`, `apps/server/test/history.test.ts`                                    |
+| P14–P15    | Discussion expiry, mute, agreement cues and cleanup                                                                                             | `audio.spec.ts`, `facilitation.spec.ts`, `table.spec.ts`, `apps/server/test/rooms.test.ts`                                                    |
+| P16–P17    | Keyboard paths, accessibility checks, large groups, privacy, active counts, process replacement and cleanup                                     | `accessibility.spec.ts`, `limits.spec.ts`, `process.spec.ts`, `apps/server/test/operator.test.ts`, `scripts/load.ts` and `scripts/measure.ts` |
 
 ### Visual review
 
@@ -124,3 +124,7 @@ The kickoff build retained the 934.05 kB scene chunk. Normal motion averaged 49/
 ### Seated figures and dealing
 
 The six-seat split and consensus completed on the new instanced figures in headless Chrome. Sampling the same 85ms instant showed the previous detached card and the new back under the throwing hand. The first pass crowded the hair with name labels, so the next pass increased clearance and adjusted framing. Pure tests use fixed IDs across 1, 2, 6, 12 and 20 seats to check that both hands and throw styles release continuously. They also check reversal, immediate resubmission, unchanged public votes, reduced motion and restoration.
+
+### Shared reveal
+
+The six-seat Chrome rehearsal sampled all six backs at 135 and 210ms, then all six printed values at 300 and 480ms. The first camera pass pushed a far name into the session title as results appeared. The revised framing passed the header clearance assertion. The first dense test found collisions at 10, 19 and 20 seats. Spreading names along the rail and sizing them with stage height passed the 5, 10, 12, 19 and 20-seat 3D check with the queue open. Eight motion tests cover the director, a late vote catching up, overdue and cancelled countdowns, interrupted sizing and shared turn timing. The sampled frames use a local animation clock. The server clock continues normally.

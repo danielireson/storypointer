@@ -199,6 +199,8 @@ export default function Host({ s }: { s: Live }) {
                   <Scene
                     instance={v.instance}
                     online={s.online}
+                    deadline={v.deadline}
+                    sync={s.sync}
                     seats={seats}
                     high={v.result?.high ?? null}
                     low={v.result?.low ?? null}

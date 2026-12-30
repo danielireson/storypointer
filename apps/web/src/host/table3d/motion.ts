@@ -24,7 +24,7 @@ export function anchor(seat: PublicSeat, round: number) {
   const startX = 5.34 * x,
     startZ = 3.78 * y;
   const dx = x * radius * (n > 12 ? 3.55 : 3.04) - startX;
-  const dz = y * radius * (n > 12 ? 2.45 : n > 10 ? 2.22 : 2.04) - startZ;
+  const dz = y * radius * (n > 12 ? 2.28 : n > 10 ? 2.06 : 1.79) - startZ;
   const yaw = Math.atan2(dx, dz);
   const scale = n > 10 ? 0.74 : 1;
   const cardScale = n > 15 ? 0.59 : n > 10 ? 0.72 : 1;
@@ -113,7 +113,10 @@ export function createDirector() {
       flip = -Infinity;
     }
     if (next.revealed) {
-      moves.clear();
+      // A last-moment pick keeps its current hand position, then catches
+      // up before the common edge-on frame. Drop departing backs.
+      for (const id of moves.keys())
+        if (!next.seats.some((s) => s.id === id && s.voted)) moves.delete(id);
       if (!oldFrame.revealed && oldFrame.round === next.round) flip = now;
     } else {
       const prior = new Map(oldFrame.seats.map((s) => [s.id, s]));
@@ -134,7 +137,9 @@ export function createDirector() {
   function elapsed(seat: PublicSeat, now: number) {
     const move = moves.get(seat.id);
     if (!move) return seat.voted ? duration : 0;
-    const t = sample(move, now);
+    const t = previous?.revealed
+      ? mix(sample(move, now), duration, smooth((now - flip) / 185))
+      : sample(move, now);
     if (t === (move.direction === 1 ? duration : 0)) moves.delete(seat.id);
     return t;
   }

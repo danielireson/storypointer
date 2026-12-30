@@ -32,7 +32,7 @@ it("holds the rear edge at the wrist and releases continuously from every seat",
       const radius = cardRadius(i, n);
       expect(a.startX + rest.z * Math.sin(a.yaw)).toBeCloseTo(x * radius * (n > 12 ? 3.55 : 3.04));
       expect(a.startZ + rest.z * Math.cos(a.yaw)).toBeCloseTo(
-        y * radius * (n > 12 ? 2.45 : n > 10 ? 2.22 : 2.04),
+        y * radius * (n > 12 ? 2.28 : n > 10 ? 2.06 : 1.79),
       );
       expect(rest.size).toBe(1);
       expect(rest.y).toBeCloseTo(0.042);
@@ -73,4 +73,16 @@ it("restores existing votes and immediately settles reduced motion and disconnec
   d.update(frame(a), 4, false);
   expect(d.active(4)).toBe(false);
   expect(d.elapsed(a, 4)).toBe(620);
+});
+it("keeps a late pick in hand on the result frame and catches up before halfway", () => {
+  const d = createDirector(),
+    empty = seat(0, 2),
+    pick = { ...empty, voted: true };
+  d.update(frame(empty), 0, false);
+  d.update(frame(pick), 2990, false);
+  d.update({ ...frame({ ...pick, value: "?" }), revealed: true }, 3000, false);
+  expect(d.elapsed(pick, 3000)).toBe(10);
+  expect(d.elapsed(pick, 3100)).toBeGreaterThan(110);
+  expect(d.elapsed(pick, 3185)).toBe(620);
+  expect(d.active(3421)).toBe(false);
 });

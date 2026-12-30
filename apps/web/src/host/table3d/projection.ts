@@ -1,0 +1,101 @@
+import { PerspectiveCamera, Vector3, type Group } from "three";
+import { tableSize, type PublicSeat } from "../layout.ts";
+import { type Anchor } from "./motion.ts";
+import { followSize, type revealPose } from "./reveal.ts";
+
+type Pose = ReturnType<typeof revealPose>;
+
+// The camera and HTML use the same frame, including while the footer changes
+// height. Avoid any synchronous DOM measurements inside the drawing loop.
+export function projection() {
+  const fit = followSize(0, 0);
+  const point = new Vector3();
+  const edge = new Vector3();
+  let nodes = new Map<string, HTMLElement>();
+  function bind(canvas: HTMLCanvasElement) {
+    const root = canvas.closest("[data-scene]");
+    nodes = new Map(
+      Array.from(root?.querySelectorAll<HTMLElement>("[data-seat]") ?? [], (node) => [
+        node.dataset.seat!,
+        node,
+      ]),
+    );
+  }
+  function frame(
+    camera: PerspectiveCamera,
+    width: number,
+    height: number,
+    pose: Pose,
+    now: number,
+    animate: boolean,
+  ) {
+    const size = fit(width, height, now, animate);
+    const distance = 26;
+    // A taller results footer can remove an entire row of vertical space.
+    // Never interpolate through a frame that crops the nearest chair.
+    const safeHeight = Math.min(size.height, height + 8);
+    const elevation = 19 + 0.32 * pose.lean;
+    camera.position.set(0, elevation, Math.sqrt(distance ** 2 - elevation ** 2));
+    camera.lookAt(0, 0, 0.35 - 0.1 * pose.lean);
+    camera.fov =
+      (2 * Math.atan(height / (2 * tableSize(width, safeHeight) * distance)) * 180) / Math.PI;
+    camera.zoom = pose.zoom;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    return size.moving;
+  }
+  function project(
+    camera: PerspectiveCamera,
+    seat: PublicSeat,
+    a: Anchor,
+    card: Group,
+    turn: number,
+    width: number,
+    height: number,
+  ) {
+    const style = nodes.get(seat.id)?.style;
+    if (!style) return;
+    const dense = seat.places > 10;
+    const top = dense ? 1.03 + (seat.slot % 2) * 0.15 : 1.62;
+    const front = a.startZ > 2.646;
+    point
+      .set(a.startX, top - (front ? (seat.places > 12 ? 0.4 : 0.2) : 0), a.startZ)
+      .project(camera);
+    // Spread pills along the rail, especially where perspective compresses
+    // the back row. Keep their outside edges within the shared stage.
+    const spread = dense ? 1.125 : 1.075;
+    const halfName = Math.min(dense ? 44 : 75, height * (dense ? 0.077 : 0.138));
+    const x = width * 0.5 * (1 + point.x * spread);
+    style.setProperty("--namex", Math.max(halfName, Math.min(width - halfName, x)) + "px");
+    style.setProperty("--name-width", 2 * halfName + "px");
+    style.setProperty("--namey", Math.max(dense ? 12 : 16, height * 0.5 * (1 - point.y)) + "px");
+    // Project the white side of the stock. The horizontal basis reverses as
+    // the card turns, so only print on its outward-facing half.
+    if (seat.value === null) {
+      style.setProperty("--print", "0");
+      return;
+    }
+    card.updateMatrix();
+    point.set(0, -0.03, 0).applyMatrix4(card.matrix).project(camera);
+    edge.set(-0.32, -0.03, 0).applyMatrix4(card.matrix).project(camera);
+    style.setProperty("--cardx", 50 * (1 + point.x) + "%");
+    style.setProperty("--cardy", 50 * (1 - point.y) + "%");
+    const dx = (edge.x - point.x) * width;
+    const dy = (point.y - edge.y) * height;
+    // Use both projected axes for shear as well as rotation. The width
+    // denominator stays positive as the stock crosses its edge-on pose.
+    const w = Math.max(
+      1,
+      (card.scale.x * 0.32 * camera.projectionMatrix.elements[0]! * width) /
+        -edge.copy(card.position).applyMatrix4(camera.matrixWorldInverse).z,
+    );
+    edge.set(0, -0.03, 0.5).applyMatrix4(card.matrix).project(camera);
+    const h = Math.max(1, (point.y - edge.y) * height);
+    const skew = ((edge.x - point.x) * width) / h;
+    style.setProperty("--print", turn > 0.5 ? "1" : "0");
+    style.setProperty("--plane", "matrix(" + [dx / w, dy / w, skew, 1, 0, 0].join(",") + ")");
+    style.setProperty("--stock-width", w + "px");
+    style.setProperty("--stock-height", h + "px");
+  }
+  return { bind, frame, project };
+}

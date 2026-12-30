@@ -10,13 +10,15 @@ import {
   MeshLambertMaterial,
   PerspectiveCamera,
   SRGBColorSpace,
-  Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { figures } from "./figures.ts";
 import { anchor, createDirector, deal, smooth, type PublicFrame } from "./motion.ts";
-import { position, tableSize } from "../layout.ts";
+import { projection } from "./projection.ts";
+import { revealPose } from "./reveal.ts";
 type Props = PublicFrame & {
+  deadline: number | null;
+  sync: { current: number };
   high: string | null;
   low: string | null;
   onFailure: () => void;
@@ -89,7 +91,15 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
   const director = useMemo(createDirector, []);
   const geometry = useMemo(cardResources, []);
   const hands = useRef(new Map<string, Group>());
-  const invalidate = useThree((s) => s.invalidate);
+  const { gl, size, camera, invalidate } = useThree();
+  const view = useMemo(projection, []);
+  useLayoutEffect(() => {
+    view.bind(gl.domElement);
+    gl.domElement
+      .closest("[data-scene]")
+      ?.setAttribute("data-framed", String(Math.round(size.width)));
+    invalidate();
+  }, [gl, view, size, frame.seats, invalidate]);
   const actors = useMemo(
     () => frame.seats.map((seat) => ({ seat, a: anchor(seat, frame.round) })),
     [frame.seats, frame.round],
@@ -113,29 +123,38 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
   }, [director, frame, reduced, invalidate]);
   useFrame(() => {
     const now = performance.now();
-    const flip = smooth(director.flipAge(now) / 420);
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const remaining =
+      frame.deadline === null ? null : frame.deadline + frame.sync.current - Date.now();
+    const pose = revealPose(remaining, director.flipAge(now), frame.revealed, reduced);
+    const resize = view.frame(camera, size.width, size.height, pose, now, !reduced);
+
     cast.begin();
     for (const { seat, a } of actors) {
       const t = director.elapsed(seat, now);
-      cast.draw(a, seat.id, t);
+      cast.draw(a, seat.id, t, pose.lean);
       const card = hands.current.get(seat.id)!;
       card.visible = t > 0;
-      if (!card.visible) continue;
+
       const path = deal(a, t);
-      const turn = seat.value === null ? 0 : flip;
+      const turn = seat.value === null ? 0 : pose.turn;
+      const lift = pose.lift * smooth(t / 620);
       const high = seat.value !== null && (seat.value === frame.high || seat.value === frame.low);
       const sin = Math.sin(a.yaw),
         cos = Math.cos(a.yaw);
       card.position.set(
         a.startX + cos * path.x + sin * path.z,
-        path.y + Math.sin(turn * Math.PI) * 0.62 + (high ? 0.12 * turn : 0),
+        path.y +
+          (frame.revealed ? pose.height * smooth(t / 620) : lift * 0.14) +
+          (high ? 0.12 * pose.emphasis : 0),
         a.startZ - sin * path.x + cos * path.z,
       );
-      card.rotation.set(0, path.yaw * (1 - turn), path.roll + turn * Math.PI, "YXZ");
+      card.rotation.set(0, path.yaw * (1 - turn) * (1 - lift), path.roll + turn * Math.PI, "YXZ");
       card.scale.setScalar(path.size * a.cardScale);
+      view.project(camera, seat, a, card, turn, size.width, size.height);
     }
     cast.finish();
-    if (director.active(now)) invalidate();
+    if (director.active(now) || pose.moving || resize) invalidate();
   });
   return (
     <>
@@ -167,8 +186,8 @@ function Ensemble({ frame, reduced }: { frame: Props; reduced: boolean }) {
   );
 }
 function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () => void }) {
-  const { gl, camera, size, invalidate } = useThree();
-  const { seats, revealed, onFailure, onReady } = props;
+  const { gl } = useThree();
+  const { seats, onFailure, onReady } = props;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Measure work inside a demand frame, excluding idle time between draws.
   // A busy WebGL driver can block the main thread and delay socket events.
@@ -205,40 +224,6 @@ function Stage(props: Props & { lite: boolean; slow: boolean; reduceQuality: () 
     onReady();
     return () => canvas.removeEventListener("webglcontextlost", onFailure);
   }, [gl, onReady, onFailure]);
-  useLayoutEffect(() => {
-    if (!(camera instanceof PerspectiveCamera)) return;
-    const { width, height } = size;
-    const distance = 26;
-    camera.position.set(0, 19, Math.sqrt(distance ** 2 - 19 ** 2));
-    camera.lookAt(0, 0, 0.35);
-    camera.fov =
-      (2 * Math.atan(height / (2 * tableSize(width, height) * distance)) * 180) / Math.PI;
-    camera.zoom = revealed && !reduced ? 1.025 : 1;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-    const root = gl.domElement.closest("[data-scene]");
-    root?.setAttribute("data-framed", String(Math.round(width)));
-    const point = new Vector3();
-    seats.forEach((s) => {
-      const node = root?.querySelector<HTMLElement>(`[data-seat="${s.id}"]`);
-      if (!node) return;
-      const { x, y } = position(s.slot, s.places);
-      function project(prefix: string, a: number, b: number, c: number) {
-        point.set(a, b, c).project(camera);
-        node?.style.setProperty("--" + prefix + "x", 50 * (1 + point.x) + "%");
-        node?.style.setProperty("--" + prefix + "y", 50 * (1 - point.y) + "%");
-      }
-      const height = s.places > 10 ? 1.03 + (s.slot % 2) * 0.15 : 1.62;
-      const front = y > 0.7;
-      project("name", 5.34 * x, front ? height - (s.places > 12 ? 0.4 : 0.2) : height, 3.78 * y);
-      const extreme = s.value && (s.value === props.high || s.value === props.low);
-      const a = anchor(s, props.round);
-      const left = a.startX + Math.sin(a.yaw) * a.distance,
-        depth = a.startZ + Math.cos(a.yaw) * a.distance;
-      project("card", left, extreme ? 0.2 : 0.075, depth);
-    });
-    invalidate();
-  }, [camera, size, gl, seats, revealed, reduced, props.high, props.low, invalidate]);
   return (
     <>
       <hemisphereLight intensity={1.75} color="#fffcf4" groundColor="#f7eee0" />
@@ -290,6 +275,7 @@ export default memo(
     a.instance === b.instance &&
     a.online === b.online &&
     a.round === b.round &&
+    a.deadline === b.deadline &&
     a.revealed === b.revealed &&
     a.high === b.high &&
     a.low === b.low &&

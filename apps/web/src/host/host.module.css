@@ -169,6 +169,7 @@
 }
 .space[data-scene="3d"] .name {
   padding: 4px 10px;
+  max-width: var(--name-width, 150px);
   left: var(--namex) !important;
   top: var(--namey) !important;
 }
@@ -186,16 +187,8 @@
   opacity: 0;
 }
 .space[data-scene="3d"] .face {
-  animation: show 0.42s ease-out;
-}
-@keyframes show {
-  0%,
-  45% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
+  opacity: var(--print, 0);
+  transform: translate(-50%, -50%) var(--plane, scale(1));
 }
 .space[data-scene="compact"] .roster {
   border-radius: 24px;
@@ -250,7 +243,10 @@
   max-width: min(88px, 17cqh);
   padding: 4px 6px;
 }
-.space:not([data-scene="compact"]) .roster:not([data-density="small"]) .face {
+.space[data-scene="3d"] .roster:is([data-density="medium"], [data-density="dense"]) .name {
+  max-width: var(--name-width, min(88px, 17cqh));
+}
+.space[data-scene="2d"] .roster:not([data-density="small"]) .face {
   background: white;
   width: clamp(34px, 7cqh, 46px);
   height: clamp(38px, 9cqh, 58px);
@@ -261,14 +257,27 @@
   outline-width: 2px;
   box-shadow: var(--shadow);
 }
-.space:not([data-scene="compact"]) .roster:not([data-density="small"]) .card small {
+.space[data-scene="2d"] .roster:not([data-density="small"]) .card small {
   position: static;
   font-size: 11px;
 }
 .space[data-scene="2d"] .oval:has([data-density="dense"]) {
   width: min(77cqw, 165cqh);
 }
-.space:not([data-scene="compact"]) .roster[data-density="dense"] .card {
+.space[data-scene="3d"] .face {
+  width: var(--stock-width, 34px);
+  height: var(--stock-height, 38px);
+  font-size: clamp(14px, calc(var(--stock-width, 34px) * 0.58), 32px);
+  align-content: center;
+  line-height: 1;
+  border-radius: 4px;
+  outline-width: 2px;
+}
+.space[data-scene="3d"] .face small {
+  position: static;
+  font-size: clamp(9px, calc(var(--stock-width, 34px) * 0.3), 13px);
+}
+.space[data-scene="2d"] .roster[data-density="dense"] .card {
   width: 34px;
   height: 36px;
   font-size: 15px;
