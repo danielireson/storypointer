@@ -1,4 +1,5 @@
 .host {
+  --queue-width: min(100vw, clamp(360px, 32vw, 480px));
   overflow-x: clip;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -137,10 +138,21 @@
   font: 650 13px "Inter Variable";
   color: var(--ink);
 }
+.host:has(.drawer) > footer {
+  /* Reserve matching space on the left to keep controls centered on the viewport. */
+  margin-inline: var(--queue-width);
+}
+/* Wide results can use the spare space to the left before wrapping onto more rows. */
+.host:has(.drawer) > footer:has(:global(.results)) {
+  margin-inline: 16px;
+  justify-self: center;
+  max-width: calc(100% - var(--queue-width) - 16px);
+  translate: min(0px, 50vw - 50% - var(--queue-width)) 0;
+}
 .drawer {
-  grid-area: 2 / 2;
+  grid-area: 2 / 2 / -1 / -1;
   padding: 20px;
-  width: min(100vw, clamp(360px, 32vw, 480px));
+  width: var(--queue-width);
   min-height: 0;
   background: white;
   overflow: auto;
@@ -396,6 +408,10 @@
   white-space: nowrap;
   text-decoration: none;
 }
+/* Leave room for the diagonal cards when the results panel wraps. */
+.space[data-scene="2d"] .oval:has([data-density="medium"]) .details {
+  width: min(36%, 360px);
+}
 .space[data-scene="2d"] .oval:has([data-density="dense"]) .details {
   width: 27%;
   height: max(48px, 17%);
@@ -535,7 +551,10 @@
 @media (max-width: 1040px) {
   .host:has(.drawer) {
     height: 100dvh;
-    grid-template-rows: auto minmax(200px, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .host:has(.drawer) > footer {
+    display: none;
   }
   .stage[inert],
   .drawer {

@@ -75,6 +75,15 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await expect(button(host, "98")).toBeInViewport();
   const drawer = host.getByRole("complementary");
   expect((await drawer.boundingBox())!.width).toBeGreaterThan(320);
+  for (const width of [1366, 1024]) {
+    await host.setViewportSize({ width, height: 768 });
+    await drawer.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const last = button(host, "98");
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await last.click({ trial: true });
+    const box = (await last.boundingBox())!;
+    expect(box.y + box.height).toBeGreaterThan(768 - 32);
+  }
   const longTitle = button(host, title).getByTitle(title);
   await expect(longTitle).toHaveCSS("white-space", "nowrap");
   await expect(longTitle).toHaveCSS("text-overflow", "ellipsis");

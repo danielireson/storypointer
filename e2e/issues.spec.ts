@@ -143,12 +143,15 @@ test("quick votes can be moved and removed on a phone", async ({ page }) => {
   await expect(page.locator("header .panel strong")).toHaveText("Planning");
   const active = page.locator("#issue-details strong");
   await expect(active).toHaveText("Quick vote 1");
+  const summary = button(page, "View summary");
+  await expect(summary.locator('svg[aria-hidden="true"]')).toBeVisible();
+  expect(await summary.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await button(page, "Queue").click();
   const cards = page.locator("aside ol li");
   await expect(cards).toHaveCount(1);
   const quick = button(page, "New quick vote");
   const add = button(page, "Add issue");
-  for (const action of [quick, add, button(page, "View summary")]) {
+  for (const action of [quick, add]) {
     await expect(action.locator('svg[aria-hidden="true"]')).toBeVisible();
     expect(await action.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   }

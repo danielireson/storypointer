@@ -58,6 +58,10 @@ for (const mode of ["2d", "3d"])
           await button("Queue").click();
           await button("Reveal cards").click();
           await expect(button("Re-vote")).toBeVisible();
+          const footer = (await page.locator("footer").boundingBox())!;
+          const queue = (await page.getByRole("complementary", { name: "Queue" }).boundingBox())!;
+          expect(footer.x + footer.width).toBeLessThanOrEqual(queue.x + 1);
+          expect(queue.y + queue.height).toBeCloseTo(720, 0);
           const scene = page.locator("[data-scene]");
           await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
           if (mode === "3d") {

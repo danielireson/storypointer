@@ -356,11 +356,15 @@ test("host footer stays centered when the queue opens", async ({ page }) => {
     await toggle.click();
     const sidebar = page.getByRole("complementary", { name });
     await expect(sidebar).toHaveCSS("border-left-width", "0px");
-    await centered();
     const side = (await sidebar.boundingBox())!;
-    expect(side.y + side.height).toBeLessThanOrEqual(
-      (await page.locator("footer").boundingBox())!.y + 1,
-    );
+    expect(side.y + side.height).toBeCloseTo(720, 0);
+    if (width > 1040) {
+      await centered();
+      const panel = (await page.locator("footer .panel").boundingBox())!;
+      expect(panel.x + panel.width).toBeLessThanOrEqual(side.x);
+    } else {
+      await expect(page.locator("footer")).toBeHidden();
+    }
     await toggle.click();
     await centered();
   }
