@@ -139,7 +139,7 @@
 .drawer {
   grid-area: 2 / 2;
   padding: 20px;
-  width: min(320px, 100vw);
+  width: min(100vw, clamp(360px, 32vw, 480px));
   min-height: 0;
   background: white;
   overflow: auto;
@@ -268,7 +268,7 @@
   font-size: 11px;
 }
 .space[data-scene="2d"] .oval:has([data-density="dense"]) {
-  width: min(77cqw, 165cqh);
+  width: min(86cqw, 165cqh);
 }
 .space[data-scene="3d"] .face {
   width: var(--stock-width, 34px);

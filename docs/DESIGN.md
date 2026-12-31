@@ -31,7 +31,7 @@ Keep the session name on one line with an ellipsis when necessary. Wrap the acti
 
 Keep the session panel and footer centered as the copy label changes or a sidebar opens. At intermediate widths the session panel can move to its own row. Share the join URL through the copy control. Restore its label after 2.5 seconds of success feedback and offer manual selection on clipboard failure. Keep session codes, QR codes and invitation prompts off the table.
 
-Show one 320px sidebar at a time between header and footer, without a left border, shadow or slide animation. Reframe the table in the remaining space on desktop. On smaller screens let the sidebar overlay the stage and keep both toggles reachable. Preserve drafts across switches.
+Size the issue queue to 32% of the viewport, bounded by 360px and 480px and capped at the viewport width. Keep each title on one line with an ellipsis and expose the full title on hover. Place the sidebar between header and footer, without a left border, shadow or slide animation. Reframe the table in the remaining space on desktop. On smaller screens let the sidebar overlay the stage and keep both toggles reachable. Preserve drafts across switches.
 
 Above the footer actions, use one space for **Waiting for participants** while there are no voting seats, **Waiting for a vote** once seated, **Reconnecting…** and **Discussion time is up**. Prioritise connection problems. Match the waiting text to the session name. Clear expiry feedback after three seconds or a view change and never replay it on reload.
 

@@ -212,7 +212,9 @@ export default function Queue({ s }: { s: Live }) {
               <span aria-hidden="true" className={css.number}>
                 #{i + 1}
               </span>
-              <span>{item.title}</span>
+              <span className={css.title} title={item.title}>
+                {item.title}
+              </span>
               {item.accepted && <span className="pill">{item.accepted}</span>}
             </button>
             {([-1, 1] as const).map((delta) => (

@@ -26,7 +26,17 @@
   justify-content: start;
   text-align: left;
   gap: 6px;
-  flex-wrap: wrap;
+  white-space: nowrap;
+}
+.title,
+.queue :global(.pill) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.queue :global(.pill) {
+  display: block;
+  max-width: 40%;
+  flex-shrink: 0;
 }
 .number {
   color: var(--pine);
