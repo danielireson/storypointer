@@ -1,6 +1,7 @@
 import {
   defaults,
   presets,
+  sessionCode,
   ordinaryCards,
   resolveDeck,
   type Failure,
@@ -108,6 +109,7 @@ function Preview() {
 export default function Entry({ s }: { s: Session }) {
   const joining = location.pathname === "/join";
   const [code, setCode] = useState(inviteCode);
+  const [invalidCode, setInvalidCode] = useState(false);
   const [name, setName] = useState("");
   const [password, setPassword] = useState<string>();
   const [lock, setLock] = useState("");
@@ -132,10 +134,12 @@ export default function Entry({ s }: { s: Session }) {
   };
   function changeCode(value: string) {
     s.clearError();
+    setInvalidCode(false);
     setPassword(undefined);
     setCode(value.trim().toUpperCase());
   }
   async function join() {
+    if (!sessionCode.safeParse(code).success) return setInvalidCode(true);
     const response = await s.send({ type: "join", code, name, password, spectator: observer });
     if (response?.error === "password" && password === undefined) {
       setPassword("");
@@ -143,7 +147,7 @@ export default function Entry({ s }: { s: Session }) {
     }
   }
   const message = s.errorCode ? formErrors[s.errorCode] : "Please try again";
-  const codeError = s.errorCode === "ended";
+  const codeError = invalidCode || s.errorCode === "ended";
   const nameError = s.errorCode === "taken";
   const passwordError = s.errorCode === "password";
   const disabled = !s.online || !!s.pending;
@@ -268,7 +272,6 @@ export default function Entry({ s }: { s: Session }) {
             <input
               required
               disabled={s.pending?.type === "join"}
-              pattern="[A-Z0-9]{6}"
               title="Enter a six-character session code"
               autoCapitalize="characters"
               autoComplete="off"
@@ -290,7 +293,11 @@ export default function Entry({ s }: { s: Session }) {
               }}
             />
           </label>
-          {codeError && <InlineAlert id="code-error">{message}</InlineAlert>}
+          {codeError && (
+            <InlineAlert id="code-error">
+              {invalidCode ? "Enter a six-character code" : message}
+            </InlineAlert>
+          )}
           <label>
             Your name
             <input

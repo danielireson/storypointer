@@ -188,7 +188,7 @@ test("guest retry, clipboard fallback and narrow keyboard entry", async ({
   await hand.getByLabel("Session code").fill("X");
   await hand.getByLabel("Your name").fill("M".repeat(40));
   await btn(hand, "Join session").click();
-  await expect(hand.getByRole("alert")).toBeVisible();
+  await expect(hand.getByRole("alert")).toHaveText("Enter a six-character code");
   await hand.getByLabel("Session code").fill(new URL(link).searchParams.get("session")!);
   await hand.getByLabel("Your name").press("Enter");
   await expect(btn(hand, "Vote 3")).toBeEnabled();
