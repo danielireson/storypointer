@@ -1,6 +1,6 @@
-# DEPLOYMENT.md
+# Deployment
 
-Deploy the `storypointer` app at [storypointer.apps.danireson.com](https://storypointer.apps.danireson.com/). The shared Dokku vhost supplies its hostname. Run local commands from the repository root. Use `ssh-dokku` from the interactive shell where the alias is defined.
+Run `pnpm build` and `pnpm start` from the repository root to serve the production build at <http://127.0.0.1:3000/>. The same application runs in Docker. The release instructions below assume a Dokku app named `storypointer` with a public HTTPS domain.
 
 ## Runtime
 
@@ -8,11 +8,13 @@ Serve the built frontend, health endpoint and WebSocket connections from one web
 
 Keep one owner for all in-memory rooms. A restart, replacement or rollback ends those rooms and loses their history. Deploy between sessions. Keep user data, ticket content and credentials out of logs and reports.
 
-Generate join links from the browser-facing origin for the environment under test. Connect Socket.IO on the same origin using WebSocket transport. In production use the public HTTPS hostname and WSS. Route `/socket.io/` upgrades through Vite during development and through CloudFront and Dokku nginx in production. See [local setup](../README.md#local-setup) for development ports. Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses.
+Generate join links from the browser-facing origin for the environment under test. Connect Socket.IO on the same origin using WebSocket transport. In production use the public HTTPS hostname and WSS. Route `/socket.io/` upgrades through Vite during development and through Dokku nginx and any upstream CDN in production. See [local development](VERIFICATION.md#local-development) for ports. Revalidate HTML, cache fingerprinted assets long-term and prevent caching of session responses.
+
+Incoming WebSocket messages are limited to 64 KiB. Each process allows 30 creation requests and 600 combined join, recovery and resume requests per minute per immediate peer address. Clients behind a shared proxy can share a limit. Each identity retains up to 256 command receipts for retries.
 
 ### Release identity and active rooms
 
-Embed the reviewed Git revision in the image and expose it as an `X-Storypointer-Revision` header on the uncached health response. Preserve the health JSON below. Verify the header locally and through CloudFront against the reviewed commit.
+Embed the reviewed Git revision in the image and expose it as an `X-Storypointer-Revision` header on the uncached health response. Preserve the health JSON below. Verify the header locally and through the public endpoint against the reviewed commit.
 
 Inspect the existing web container using its actual container name or ID. On a Docker host use `docker exec "$container" node /app/apps/server/dist/counts.js`. From the app's working directory on the same machine and user as a local Node process use `PORT=3000 node apps/server/dist/counts.js`, matching its port. The command reads a private Unix socket in the running server's temporary directory. It reports only open rooms and authenticated connections. A one-off container cannot see the live registry.
 
@@ -30,7 +32,7 @@ git log -1 --oneline
 git remote -v
 ```
 
-Run the [project checks](../README.md#local-setup). Build and exercise the production image locally.
+Run the [project checks](VERIFICATION.md#project-checks). Build and exercise the production image locally.
 
 ```sh
 docker build --build-arg GIT_REVISION="$(git rev-parse HEAD)" -t storypointer:preflight .
@@ -41,37 +43,37 @@ Run the [smoke test](#smoke-test) using the local browser instructions below. Be
 
 ## First deployment
 
-Keep GitHub `origin` separate. Add the deployment remote once if absent and verify the push target.
+Set `DOKKU_HOST` to the SSH hostname for Git pushes and `DOKKU_ADMIN` to an SSH destination that can run `sudo dokku`. These are shell variables for the operator. Keep GitHub `origin` separate. Add the deployment remote once if absent and verify the push target.
 
 ```sh
-git remote add dokku dokku@apps-origin.danireson.com:storypointer
+git remote add dokku "dokku@${DOKKU_HOST}:storypointer"
 git remote get-url --push dokku
 ```
 
 After preflight and authorization, create the app if absent. Configure Dokku to pass the pushed revision to the app before the first push. Confirm the deploy branch is `master`.
 
 ```sh
-ssh-dokku 'sudo dokku apps:create storypointer' # Only if absent
-ssh-dokku 'sudo dokku git:set storypointer rev-env-var GIT_REVISION'
-ssh-dokku 'sudo dokku git:report storypointer'
+ssh "$DOKKU_ADMIN" 'sudo dokku apps:create storypointer' # Only if absent
+ssh "$DOKKU_ADMIN" 'sudo dokku git:set storypointer rev-env-var GIT_REVISION'
+ssh "$DOKKU_ADMIN" 'sudo dokku git:report storypointer'
 git push dokku HEAD:master
 ```
 
 Check the port map. On the first deployment Dokku detected `http:3000:3000`, leaving port 80 unavailable for the hostname. Apply the following correction only for that initial map, since `ports:set` replaces existing mappings.
 
 ```sh
-ssh-dokku 'sudo dokku ports:report storypointer'
-ssh-dokku 'sudo dokku ports:set storypointer http:80:3000'
+ssh "$DOKKU_ADMIN" 'sudo dokku ports:report storypointer'
+ssh "$DOKKU_ADMIN" 'sudo dokku ports:set storypointer http:80:3000'
 ```
 
-Confirm HTTP health and revision at the origin using the public Host header. Enable HTTPS and verify the certificate, renewal status and both mappings (`http:80:3000 https:443:3000`).
+Check that the Dokku domain matches the intended hostname and DNS routes to the deployment. Confirm HTTP health and revision at the origin using the public Host header. Enable HTTPS and verify the certificate, renewal status and both mappings (`http:80:3000 https:443:3000`).
 
 ```sh
-ssh-dokku 'sudo dokku letsencrypt:enable storypointer'
-ssh-dokku 'sudo dokku letsencrypt:report storypointer'
+ssh "$DOKKU_ADMIN" 'sudo dokku letsencrypt:enable storypointer'
+ssh "$DOKKU_ADMIN" 'sudo dokku letsencrypt:report storypointer'
 ```
 
-The public hostname routes through CloudFront. Check both the Dokku certificate and public HTTPS. If issuance fails, inspect `ssh-dokku 'sudo dokku domains:report storypointer'` and HTTP challenge routing before retrying. Run the public smoke test.
+If the public hostname routes through CloudFront, check both the Dokku certificate and public HTTPS. If issuance fails, inspect `ssh "$DOKKU_ADMIN" 'sudo dokku domains:report storypointer'` and HTTP challenge routing before retrying. Run the public smoke test.
 
 ## Verification environments
 
