@@ -55,9 +55,9 @@ export function Wrap({ s }: { s: Live }) {
         <Brand />
       </header>
       <Status s={s} />
-      <div className="row">
-        <h1>{title || "Your session"} · Summary</h1>
-        <div className="row">
+      <div className="stack">
+        <h1>{title || "Your session"}</h1>
+        <div className={"row " + css.actions}>
           <button disabled={!s.online || !!s.pending} onClick={() => navigate(s, "resume")}>
             Resume session
           </button>

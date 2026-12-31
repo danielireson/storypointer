@@ -66,6 +66,13 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   await button(host, "View summary").click();
   await expect(host.getByText("Round history")).toBeVisible();
   await expect(host).toHaveTitle("Session summary – Storypointer");
+  const title = (await host.locator("h1").boundingBox())!;
+  const resume = (await button(host, "Resume session").boundingBox())!;
+  expect(resume.y).toBeGreaterThan(title.y + title.height);
+  expect(resume.x).toBeCloseTo(title.x);
+  for (const label of ["Close session", "Copy summary"]) {
+    expect((await button(host, label).boundingBox())!.y).toBeCloseTo(resume.y);
+  }
   await host.reload();
   await expect(host.getByText(/Improve search/)).toBeVisible();
   await host.locator("summary").filter({ hasText: "Improve search" }).click();

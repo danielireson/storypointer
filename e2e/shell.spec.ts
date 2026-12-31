@@ -83,8 +83,9 @@ test("host toolbar keeps branding on the left and link sharing on the right", as
   expect((await copy.boundingBox())!.x).toBeGreaterThan(panel!.x + panel!.width);
   await expect(page.getByRole("button", { name: /QR code|Invite participants/ })).toHaveCount(0);
   await expect(page.locator("dialog")).toHaveCount(0);
+  const sessionName = await page.locator("header .panel strong").innerText();
   await page.getByRole("button", { name: "View summary" }).click();
-  await expect(page.getByRole("heading", { name: /Summary/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(sessionName);
   await expect(page.locator("header .pill")).toHaveCount(0);
   await expect(brand).toHaveCSS("text-align", "center");
   await checkLogo("above");
