@@ -302,10 +302,6 @@
   line-height: 1.4;
   color: var(--pine);
 }
-.details p {
-  white-space: pre-wrap;
-  margin-block: 4px;
-}
 .details a {
   display: block;
   color: inherit;

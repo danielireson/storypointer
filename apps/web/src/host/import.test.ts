@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { preview } from "./import.ts";
-it("keeps titles, quoted descriptions and line order intact", () => {
+it("preserves quoted titles and line order while ignoring extra columns", () => {
   const result = preview(
     '\uFEFFtitle,url,description\r\n"Add, edit",https://example.com,"First\r\n""second"""\r\nμ,,',
     true,
@@ -9,7 +9,6 @@ it("keeps titles, quoted descriptions and line order intact", () => {
   expect(result.rows[0]).toEqual({
     title: "Add, edit",
     url: "https://example.com",
-    description: 'First\r\n"second"',
   });
   expect(preview("  A  \nA\n\nhttps://example.com", false).rows.map((r) => r.title)).toEqual([
     "  A  ",
@@ -35,13 +34,10 @@ it("rejects bad headers, sizes and unsafe links before mutation", () => {
 it("checks the exact source byte budget and fields", () => {
   const title = "t".repeat(240);
   const url = "https://example.org/".padEnd(2048, "x");
-  const description = "z".repeat(2000);
-  const csv = (a: string, b: string, c: string) =>
-    preview(["title,url,description", [a, b, c].join(",")].join("\n"), true);
-  expect(csv(title, url, description).errors).toEqual([]);
-  expect(csv(title + "x", url, description).errors.length).toBeGreaterThan(0);
-  expect(csv(title, url + "x", description).errors.length).toBeGreaterThan(0);
-  expect(csv(title, url, description + "x").errors.length).toBeGreaterThan(0);
+  const csv = (a: string, b: string) => preview(["title,url", [a, b].join(",")].join("\n"), true);
+  expect(csv(title, url).errors).toEqual([]);
+  expect(csv(title + "x", url).errors.length).toBeGreaterThan(0);
+  expect(csv(title, url + "x").errors.length).toBeGreaterThan(0);
   expect(preview("hello".padStart(60000, "\n"), false).errors).toEqual([]);
   expect(preview("hello".padStart(60001, "\n"), false).errors.length).toBeGreaterThan(0);
 });

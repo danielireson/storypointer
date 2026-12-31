@@ -77,7 +77,7 @@ Acceptance discards unpublished choices. Leaving the round clears the discussion
 
 ## Issues and summary
 
-Add a title with an optional link and description, paste one title or URL per line, or import CSV with a required `title` column and optional `url` and `description`. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Retain the last accepted estimate in the queue and summary through re-votes and revisits until a new estimate is accepted. Only mark the current attempt accepted after the host confirms it.
+Add a title with an optional link, paste one title or URL per line, or import CSV with a required `title` column and optional `url`. Ignore extra columns. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Retain the last accepted estimate in the queue and summary through re-votes and revisits until a new estimate is accepted. Only mark the current attempt accepted after the host confirms it.
 
 Start the queue with **Quick vote 1**. Append each new quick vote and select it immediately. Use the current queue position for the number displayed with each card and in the host header. Quick vote names stay fixed when their position changes.
 

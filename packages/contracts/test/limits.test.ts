@@ -41,11 +41,10 @@ it("validates timer durations before dispatch", () => {
 it("admits maximum-length issues, treats web links as data and rejects credential URLs", () => {
   const row = {
     title: "T".repeat(240),
-    description: "D".repeat(2000),
     url: "https://example.org/".padEnd(2048, "p"),
   };
   expect(issueInput.parse(row)).toEqual(row);
-  for (const key of ["title", "description", "url"] as const)
+  for (const key of ["title", "url"] as const)
     expect(issueInput.safeParse({ ...row, [key]: row[key] + "x" }).success).toBe(false);
   for (const url of [
     "file:///x",
@@ -56,9 +55,9 @@ it("admits maximum-length issues, treats web links as data and rejects credentia
   ]) {
     expect(issueInput.safeParse({ ...row, url }).success).toBe(false);
   }
-  const batch = Array.from({ length: 100 }, () => ({ title: "x", url: "", description: "" }));
+  const batch = Array.from({ length: 100 }, () => ({ title: "x", url: "" }));
   expect(issuesBatch.safeParse(batch).success).toBe(true);
   expect(issuesBatch.safeParse([...batch, batch[0]]).success).toBe(false);
-  const large = { ...row, description: "🥝".repeat(1000) };
-  expect(issuesBatch.safeParse(Array(10).fill(large)).success).toBe(false);
+  expect(issueInput.safeParse({ ...row, description: "unsupported" }).success).toBe(false);
+  expect(issuesBatch.safeParse(Array(30).fill(row)).success).toBe(false);
 });

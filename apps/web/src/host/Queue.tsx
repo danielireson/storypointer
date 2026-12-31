@@ -94,10 +94,6 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
             Link (optional)
             <input type="url" maxLength={2048} name="url" placeholder="https://" />
           </label>
-          <label>
-            Description (optional)
-            <textarea name="description" rows={3} maxLength={2000} />
-          </label>
           <button className="primary" disabled={saving || !s.online}>
             Save issue
           </button>
@@ -106,7 +102,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
         <>
           {mode === "CSV" && (
             <label>
-              CSV file · title, url, description
+              CSV file · title, url
               <input
                 type="file"
                 accept=".csv,text/csv"
@@ -159,9 +155,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
               {rows.map((r, i) => (
                 <div key={i}>
                   {i + 1}. {r.title}
-                  <small>
-                    {r.url} {r.description}
-                  </small>
+                  <small>{r.url}</small>
                 </div>
               ))}
             </section>

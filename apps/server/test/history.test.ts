@@ -6,7 +6,7 @@ function room() {
   for (const name of ["Alice", "Bob"])
     r.seats.set(name, { id: name, name, online: true, pick: null });
   const host = (command: Command) => act(r, "host", command, 0);
-  const rows = ["A", "B", "C"].map((title) => ({ title, url: "", description: "" }));
+  const rows = ["A", "B", "C"].map((title) => ({ title, url: "" }));
   expect(host({ type: "add", rows, queueVersion: 0 })).toBeUndefined();
   const go = (target: number | "summary" | "resume" | "freehand", confirmed = false) =>
     host({ type: "navigate", round: r.round, revision: r.revision, target, confirmed });

@@ -28,9 +28,7 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   await host.getByLabel("CSV file").setInputFiles({
     name: "issues.csv",
     mimeType: "text/csv",
-    buffer: Buffer.from(
-      'title,url,description\nImprove search,https://example.org,"Keep, commas"\nUnvoted,,',
-    ),
+    buffer: Buffer.from("title,url\nImprove search,https://example.org\nUnvoted,"),
   });
   await button(host, "Add 2 issues").click();
   await button(host, "Move Improve search down").click();
@@ -44,7 +42,10 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   await button(host, "Queue").click();
   const details = host.locator("#issue-details");
   await expect(details.locator("strong")).toHaveText("#3 Improve search");
-  await expect(details.locator("p")).toHaveText("Keep, commas");
+  await expect(p.getByRole("link", { name: "Open link" })).toHaveAttribute(
+    "href",
+    "https://example.org",
+  );
   await expect(details.getByRole("link")).toHaveAttribute("href", "https://example.org");
   await button(p, "Vote 5").click();
   await button(host, "Reveal cards").click();
@@ -90,6 +91,7 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
   await button(mirror, "Queue").click();
   await button(page, "Queue").click();
   await button(page, "Add issue").click();
+  await expect(page.getByLabel("Description")).toHaveCount(0);
   await page.getByLabel("Title").fill("Do not save");
   await button(page, "Cancel").click();
   await expect(mirror.getByText("Do not save")).toHaveCount(0);

@@ -21,7 +21,9 @@ test("protected release rehearsal from private import to size estimate and closu
   await btn(host, "CSV").click();
   await host
     .getByLabel("CSV contents")
-    .fill("title,description\nRelease,<b>literal</b>\nDeferred,secret backlog");
+    .fill(
+      "title,url\nRelease,https://example.org/release\nDeferred,https://example.org/secret-backlog",
+    );
   await btn(host, "Add 2 issues").click();
   await btn(host, "Release").click();
   await expect(btn(host, "Release")).toHaveAttribute("aria-current", "true");
@@ -52,8 +54,10 @@ test("protected release rehearsal from private import to size estimate and closu
   await expect(btn(a!, "Switch to participant")).toBeEnabled();
   await btn(a!, "Switch to participant").click();
   await expect(btn(a!, "Vote S")).toBeEnabled();
-  await spectator!.locator("summary").click();
-  await expect(spectator!.getByText("<b>literal</b>")).toBeVisible();
+  await expect(spectator!.getByRole("link", { name: "Open link" })).toHaveAttribute(
+    "href",
+    "https://example.org/release",
+  );
   await spectator!.reload();
   await expect(spectator!.getByText("Observing")).toBeVisible();
   await host.locator('[data-seat] > [title="Nia"]').hover();
@@ -86,9 +90,9 @@ test("protected release rehearsal from private import to size estimate and closu
     "Release — M\nDeferred — Unresolved",
   );
   for (const { page, messages } of people) {
-    expect(messages.join("")).not.toMatch(/local-rehearsal|secret backlog/);
+    expect(messages.join("")).not.toMatch(/local-rehearsal|secret-backlog/);
     expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(
-      /local-rehearsal|literal|Release/,
+      /local-rehearsal|example.org|Release/,
     );
   }
   host.once("dialog", (dlg) => dlg.accept());

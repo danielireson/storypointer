@@ -23,12 +23,6 @@ export default function Hand({ s }: { s: Live }) {
             Open link
           </a>
         )}
-        {v.active.description && (
-          <details>
-            <summary>Details</summary>
-            {v.active.description}
-          </details>
-        )}
         {v.active.accepted && <span className="pill">Accepted · {v.active.accepted}</span>}
       </section>
       <Status s={s} />

@@ -53,10 +53,10 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   const title = "T".repeat(240);
   const field = host.getByLabel("CSV contents");
   const batch =
-    "title,description\n" +
+    "title,url\n" +
     [
-      title + "," + "D".repeat(2000),
-      ...Array.from({ length: 99 }, (_, i) => i + "," + "a".repeat(500)),
+      title + "," + "https://example.org/".padEnd(2048, "x"),
+      ...Array.from({ length: 99 }, (_, i) => i + "," + "https://example.org/".padEnd(500, "a")),
     ].join("\n");
   await field.fill(batch + "\nExtra,row");
   await expect(host.getByRole("alert")).toBeVisible();
@@ -95,7 +95,10 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
     await checkWidth(host);
   }
   await expect(panel.getByRole("button")).toHaveCount(0);
-  await expect(host.locator("#issue-details")).toContainText("D".repeat(2000));
+  await expect(host.locator("#issue-details a")).toHaveAttribute(
+    "href",
+    "https://example.org/".padEnd(2048, "x"),
+  );
   await hand.goto(await invite(host));
   await hand.getByLabel("Your name").fill("W".repeat(40));
   await button(hand, "Join session").click();

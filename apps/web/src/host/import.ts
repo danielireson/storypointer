@@ -34,10 +34,7 @@ export function preview(input: string, csv: boolean) {
           return;
         }
         const get = (key: string) => row[header.indexOf(key)] ?? "";
-        add(
-          { title: get("title"), url: get("url").trim(), description: get("description") },
-          i + 2,
-        );
+        add({ title: get("title"), url: get("url").trim() }, i + 2);
       });
   } else {
     const lines = input.split(/\r\n?|\n/);
@@ -45,10 +42,7 @@ export function preview(input: string, csv: boolean) {
       return { rows, errors: ["Use up to 100 issues at once."] };
     lines.forEach((title, i) => {
       if (!title.trim()) return;
-      add(
-        { title, url: /^https?:\/\//i.test(title.trim()) ? title.trim() : "", description: "" },
-        i + 1,
-      );
+      add({ title, url: /^https?:\/\//i.test(title.trim()) ? title.trim() : "" }, i + 1);
     });
   }
   if (!errors.length && !issuesBatch.safeParse(rows).success)

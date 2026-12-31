@@ -63,7 +63,7 @@ Hosts can choose a preset or enter up to 64 comma-separated ordinary cards of up
 
 ## Issues and results
 
-Open **Queue** to add an issue, paste one title or web link per line, or preview CSV with a required `title` column and optional `url` and `description`. Keep titles within 240 characters, links within 2,048 and descriptions within 2,000. Imports accept up to 100 rows, with a 60,000-byte limit on both the source and the encoded batch. Review the preview before adding. Links are never fetched automatically.
+Open **Queue** to add an issue, paste one title or web link per line, or preview CSV with a required `title` column and optional `url`. Keep titles within 240 characters and links within 2,048. Imports accept up to 100 rows, with a 60,000-byte limit on both the source and the encoded batch. Review the preview before adding. Links are never fetched automatically.
 
 Select an issue to start a round. **Re-vote** keeps its history, and **Accept estimate** records the agreed card. Open **View summary** and use **Copy summary** before closing. A re-vote only replaces the previous estimate once you accept the new one.
 

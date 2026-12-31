@@ -21,7 +21,6 @@ function freehand(id: number, n: number): Item {
     accepted: null,
     acceptedRound: null,
     url: "",
-    description: "",
   };
 }
 type History = ReturnType<typeof initialHistory>;

@@ -89,8 +89,7 @@ async function room(count: number, spectators: number) {
     queueVersion: 0,
     rows: Array.from({ length: 100 }, (_, i) => ({
       title: "Issue " + i,
-      url: "",
-      description: "a".repeat(200),
+      url: "https://example.org/".padEnd(200, "a"),
     })),
   });
   const votes = players.slice(0, count - spectators);

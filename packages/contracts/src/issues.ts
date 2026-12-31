@@ -16,7 +16,6 @@ export const issueInput = z.strictObject({
         return false;
       }
     }, "Use a web link without credentials"),
-  description: z.string().max(2000),
 });
 export type IssueInput = z.infer<typeof issueInput>;
 export const item = issueInput.extend({

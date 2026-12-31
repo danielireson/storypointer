@@ -399,14 +399,13 @@ it("accepts the exact issue byte budget without erasing history on oversized ret
   await host.send({ type: "accept", round: 1, value: "5" });
   const rows = Array.from({ length: 100 }, (_, i) => ({
     title: "Work " + i,
-    url: "",
-    description: "x".repeat(550),
+    url: "https://example.org/".padEnd(565, "x"),
   }));
-  rows[0]!.description += "x".repeat(60000 - Buffer.byteLength(JSON.stringify(rows)));
+  rows[0]!.url += "x".repeat(60000 - Buffer.byteLength(JSON.stringify(rows)));
   expect((await host.send({ type: "add", rows, queueVersion: 0 })).error).toBeUndefined();
   const revision = host.current.revision;
   time = 3100;
-  rows[0]!.description += "x";
+  rows[0]!.url += "x";
   expect((await host.send({ type: "add", rows, queueVersion: 1 })).error).toBe("invalid");
   await host.send({ type: "navigate", target: "summary", confirmed: false, round: 1, revision });
   expect(host.current.summary?.items).toHaveLength(101);
@@ -450,7 +449,7 @@ it("keeps facilitator commands private and denies forged role and room changes",
     { type: "remove", seat: a.current.self },
     { type: "revote", round: 1 },
     { type: "timer", action: "start" },
-    { type: "add", queueVersion: 0, rows: [{ title: "Title", url: "", description: "" }] },
+    { type: "add", queueVersion: 0, rows: [{ title: "Title", url: "" }] },
     { type: "removeIssue", target: 1, round: 1, revision: a.current.revision, queueVersion: 0 },
     { type: "move", queueVersion: 0, target: 2, delta: 1 },
     {
