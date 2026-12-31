@@ -2,7 +2,7 @@
 
 Real-time planning poker for remote teams.
 
-![Eight participants around the Storypointer table with their cards face down](apps/web/src/entry/face-down.webp)
+![Eight participants around the poker table](apps/web/src/entry/face-down.webp)
 
 ## Motivation
 
@@ -44,7 +44,3 @@ pnpm start
 Fastify serves the built app and live sessions on port 3000. A [Dockerfile](Dockerfile) is also included for [deployment](docs/DEPLOYMENT.md).
 
 Sessions are held in memory. Copy the summary before closing the session, restarting the server or leaving it idle for 30 minutes.
-
-## Project guides
-
-[Product](docs/PRODUCT.md) · [Design](docs/DESIGN.md) · [Architecture](AGENTS.md#stack-and-boundaries) · [Delivered work](docs/TASKS.md)
