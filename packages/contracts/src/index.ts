@@ -126,7 +126,6 @@ export const command = z.discriminatedUnion("type", [
     settings: settings.optional(),
     password: z.string().max(128).optional(),
   }),
-  z.strictObject({ type: z.literal("lookup"), code: roomCode }),
   z.strictObject({
     type: z.literal("join"),
     spectator: z.boolean().optional(),
@@ -159,6 +158,5 @@ export const reply = z.strictObject({
   id: id.nullable(),
   error: errorCode.optional(),
   credentials: credentials.optional(),
-  room: metadata.optional(),
 });
 export type Reply = z.infer<typeof reply>;

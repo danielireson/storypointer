@@ -3,10 +3,9 @@ import {
   presets,
   ordinaryCards,
   resolveDeck,
-  type Reply,
   type Failure,
 } from "@storypointer/contracts";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowRight, Users, Presentation } from "lucide-react";
 import { initialCode, type Session } from "../session/useRoom.ts";
 import { Brand, InlineAlert } from "../shared/ui.tsx";
@@ -110,8 +109,7 @@ export default function Entry({ s }: { s: Session }) {
   const joining = location.pathname === "/join";
   const [code, setCode] = useState(initialCode);
   const [name, setName] = useState("");
-  const [info, setInfo] = useState<Reply["room"]>();
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState<string>();
   const [lock, setLock] = useState("");
   const defaultTitle = new Date().toLocaleDateString("en-GB", { dateStyle: "medium" });
   const [title, setTitle] = useState(defaultTitle);
@@ -132,33 +130,18 @@ export default function Entry({ s }: { s: Session }) {
     cards: parsed.data ?? [],
     utilities,
   };
-  const deck = info?.deck ?? [];
-  // The session serialises commands. If a session code changes mid-lookup, wait
-  // for that request to finish before looking up the replacement code.
-  const requested = useRef("");
   function changeCode(value: string) {
-    requested.current = "";
     s.clearError();
-    setInfo(undefined);
-    setPassword("");
+    setPassword(undefined);
     setCode(value.trim().toUpperCase());
   }
-  useEffect(() => {
-    if (!s.online) requested.current = "";
-    if (
-      !s.online ||
-      s.pending ||
-      s.restoring ||
-      requested.current === code ||
-      !/^[A-Z0-9]{6}$/.test(code)
-    )
-      return;
-    requested.current = code;
-    void s.send({ type: "lookup", code }).then((r) => {
-      if (requested.current === code) setInfo(r?.room);
-      else if (r?.error) s.clearError();
-    });
-  }, [s.online, s.pending, s.restoring, code]);
+  async function join() {
+    const response = await s.send({ type: "join", code, name, password, spectator: observer });
+    if (response?.error === "password" && password === undefined) {
+      setPassword("");
+      s.clearError();
+    }
+  }
   const message = s.errorCode ? formErrors[s.errorCode] : "Please try again";
   const codeError = s.errorCode === "ended";
   const nameError = s.errorCode === "taken";
@@ -274,18 +257,19 @@ export default function Entry({ s }: { s: Session }) {
           className="panel stack"
           onSubmit={(e) => {
             e.preventDefault();
-            void s.send({ type: "join", code, name, password, spectator: observer });
+            void join();
           }}
         >
           <h2>
             <Users /> Join a session
           </h2>
-          {info?.title && <strong>{info.title}</strong>}
-          {deck.length > 0 && <div className="pill">{deck.join(" · ")}</div>}
           <label>
             Session code
             <input
               required
+              disabled={s.pending?.type === "join"}
+              pattern="[A-Z0-9]{6}"
+              title="Enter a six-character session code"
               autoCapitalize="characters"
               autoComplete="off"
               maxLength={6}
@@ -323,7 +307,7 @@ export default function Entry({ s }: { s: Session }) {
             />
           </label>
           {nameError && <InlineAlert id="name-error">{message}</InlineAlert>}
-          {(info?.protected || passwordError || password) && (
+          {password !== undefined && (
             <>
               <label>
                 Session password
@@ -331,6 +315,7 @@ export default function Entry({ s }: { s: Session }) {
                   required
                   type="password"
                   autoComplete="off"
+                  autoFocus
                   aria-invalid={passwordError}
                   aria-describedby={passwordError ? "password-error" : undefined}
                   value={password}

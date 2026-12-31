@@ -81,7 +81,7 @@ test("a slow create, join and private swap do not admit duplicate actions", asyn
   await p.close();
 });
 
-test("changing a code while a lookup is pending loads the latest table", async ({
+test("only submitting the join form checks the session and asks for a password", async ({
   page: host,
   browser,
 }) => {
@@ -97,15 +97,20 @@ test("changing a code while a lookup is pending loads the latest table", async (
   const entry = gate(hand);
   await entry.register;
   await hand.goto("/join");
-  entry.hold("lookup");
+
   const input = hand.getByLabel("Session code");
   await input.fill(code === "ABCD23" ? "ABCD24" : "ABCD23");
-  await expect.poll(() => entry.seen.includes("lookup")).toBe(true);
   await input.fill(code);
-  await entry.resume();
-  await expect(hand.getByText("Replacement table")).toBeVisible();
-  await expect(hand.getByLabel("Session password")).toBeVisible();
+  await hand.getByLabel("Your name").fill("Dana");
+  await expect(btn(hand, "Join session")).toBeEnabled();
+  expect(entry.seen).toEqual([]);
+  await expect(hand.getByLabel("Session password")).toHaveCount(0);
+  await btn(hand, "Join session").click();
+  await expect(hand.getByLabel("Session password")).toBeFocused();
   await expect(hand.getByRole("alert")).toHaveCount(0);
-  expect(entry.seen.filter((t) => t === "lookup")).toHaveLength(2);
+  expect(entry.seen).toEqual(["join"]);
+  await hand.getByLabel("Session password").fill("synthetic");
+  await input.fill("ABC");
+  await expect(hand.getByLabel("Session password")).toHaveCount(0);
   await hand.close();
 });

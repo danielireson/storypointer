@@ -149,12 +149,12 @@ it("allows shared-network bursts and resets its limit", async () => {
   const { code } = await table();
   const guest = client();
   for (let i = 0; i < 598; i++) {
-    const response = await guest.send({ type: "lookup", code });
-    expect(response.room?.code).toBe(code);
+    const response = await guest.send({ type: "join", code, name: "Alice" });
+    expect(response.error).toBe("taken");
   }
-  expect((await guest.send({ type: "lookup", code })).error).toBe("limited");
+  expect((await guest.send({ type: "join", code, name: "Alice" })).error).toBe("limited");
   time += 60000;
-  expect((await guest.send({ type: "lookup", code })).room?.code).toBe(code);
+  expect((await guest.send({ type: "join", code, name: "Alice" })).error).toBe("taken");
 });
 it("releases all tabs on departure and defends the frozen roster", async () => {
   const { host, a, b, credentials, code } = await table();
@@ -189,7 +189,11 @@ it("accepts the transport boundary and drops oversized packets without reflectin
   // Socket.IO event prefix 42, acknowledgement number, then the JSON event array.
   for (const bytes of [65535, 65536, 65537]) {
     const { socket } = client();
-    const message = { id: randomUUID(), command: { type: "lookup", code: "ABC234" }, extra: "" };
+    const message = {
+      id: randomUUID(),
+      command: { type: "join", code: "ABC234", name: "Example" },
+      extra: "",
+    };
     const base = Buffer.byteLength("420" + JSON.stringify(["command", message]));
     message.extra = "x".repeat(bytes - base);
     const result = await new Promise<unknown>((resolve) => {

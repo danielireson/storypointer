@@ -57,7 +57,7 @@ Use the [quick vote smoke test](docs/DEPLOYMENT.md#quick-vote-smoke-test) for a 
 
 ## Room limits
 
-A display name accepts 1–40 trimmed characters. Commands accept up to 64 KiB per WebSocket message. Each source address can create 30 rooms and make 600 entry requests (lookup, join, recovery or resume) per minute. These process-local limits use the immediate peer address. Recheck shared proxy behaviour when routing changes. Each identity retains the latest 256 command receipts for retry handling. If a connection drops during creation or joining, the same tab can recover the first reply using a temporary server-issued secret held in memory. The server forgets it on acknowledgement, normal resume, removal or room closure.
+A display name accepts 1–40 trimmed characters. Commands accept up to 64 KiB per WebSocket message. Each source address can create 30 rooms and make 600 entry requests (join, recovery or resume) per minute. These process-local limits use the immediate peer address. Recheck shared proxy behaviour when routing changes. Each identity retains the latest 256 command receipts for retry handling. If a connection drops during creation or joining, the same tab can recover the first reply using a temporary server-issued secret held in memory. The server forgets it on acknowledgement, normal resume, removal or room closure.
 
 Hosts can choose a preset or enter up to 64 comma-separated ordinary cards of up to 32 characters each. The optional ? card is appended for unsure votes. Session names accept 80 characters and session passwords 128. Room access and all settings expire with the running server.
 

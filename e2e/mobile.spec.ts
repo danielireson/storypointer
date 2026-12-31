@@ -167,6 +167,7 @@ test("a pasted code, password retry and reconnect preserve a private phone vote"
       }, pasted);
     await expect(field).toHaveValue(code);
     await hand.getByLabel("Your name").fill("River");
+    await action(hand, "Join session").tap();
     const secret = hand.getByLabel("Session password");
     await secret.tap();
     await hand.setViewportSize({ width: 320, height: 272 });

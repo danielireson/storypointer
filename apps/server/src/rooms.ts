@@ -185,13 +185,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       if (m.receipts.size > 256) m.receipts.delete(m.receipts.keys().next().value!);
       return response;
     }
-    if (
-      c.type !== "create" &&
-      c.type !== "join" &&
-      c.type !== "resume" &&
-      c.type !== "recover" &&
-      c.type !== "lookup"
-    )
+    if (c.type !== "create" && c.type !== "join" && c.type !== "resume" && c.type !== "recover")
       return { id, error: "denied" };
     const creating = c.type === "create";
     if (
@@ -230,8 +224,6 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
       if (!found || !tick(found, time)) return { id, error: "ended" };
       live = found;
       const r = live.state;
-      if (c.type === "lookup")
-        return { id, room: { code: r.code, deck: r.deck, title: r.title, protected: r.locked } };
       if (c.type === "resume") {
         const member = [...live.members.values()].find((m) => m.token === c.credentials.token);
         if (r.id !== c.credentials.instance || !member) return { id, error: "ended" };

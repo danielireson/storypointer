@@ -42,14 +42,11 @@ it("guards custom and preset decks, removed participants and password recovery",
       });
       const code = credentials!.code;
       const join = { type: "join", code, name: "Anna", password } as const;
-      expect((await a.send({ type: "lookup", code })).room).toEqual({
-        code,
-        title: "Refinement",
-        deck: cards,
-        protected: true,
-      });
+      expect((await a.send({ type: "join", code, name: "Anna" })).error).toBe("password");
+      expect(a.messages).toEqual([]);
       expect((await a.send({ ...join, password: "invalid" })).error).toBe("password");
       const saved = (await a.send(join)).credentials!;
+      expect(a.view).toMatchObject({ code, title: "Refinement", deck: cards, protected: true });
       expect((await b.send({ type: "resume", credentials: saved })).error).toBeUndefined();
       expect(b.view.self).toEqual(a.view.self);
       expect((await b.send({ type: "pick", value: "?", round: 1 })).error).toBe("invalid");

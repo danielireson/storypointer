@@ -34,6 +34,7 @@ test("protected release rehearsal from private import to size estimate and closu
       await page.goto(link);
       const join = async () => {
         await page.getByLabel("Your name").fill(name);
+        await btn(page, "Join session").click();
         await page.getByLabel("Session password").fill(password);
         if (name === "Visitor") await btn(page, "Observer").click();
         await btn(page, "Join session").click();

@@ -21,8 +21,9 @@ test("protected custom table validates before entry and resumes without password
   const link = host.url().replace("/host?", "/join?");
   const hand = await browser.newPage();
   await hand.goto(link);
-  await expect(hand.getByText("Refinement")).toBeVisible();
+  await expect(hand.getByLabel("Session password")).toHaveCount(0);
   await hand.getByLabel("Your name").fill("Alex");
+  await hand.getByRole("button", { name: "Join session" }).click();
   await hand.getByLabel("Session password").fill("incorrect");
   await hand.getByRole("button", { name: "Join session" }).click();
   await expect(hand.getByRole("alert")).toContainText("password");

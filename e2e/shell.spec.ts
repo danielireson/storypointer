@@ -217,6 +217,9 @@ test("unavailable sessions show an inline error beside the code until edited", a
     const code = page.getByLabel("Session code");
     await code.fill("ABC234");
     const alert = page.getByRole("alert");
+    await expect(alert).toHaveCount(0);
+    await page.getByLabel("Your name").fill("Dana");
+    await page.getByRole("button", { name: "Join session" }).click();
     await expect(alert).toHaveText("Session unavailable");
     expect(
       await alert

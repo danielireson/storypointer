@@ -149,6 +149,8 @@ test("quick vote from shared link and manual entry through closure", async ({
     ).toEqual([]);
   }
   await a.goto(link);
+  await a.getByLabel("Your name").fill("Alice");
+  await btn(a, "Join session").click();
   await expect(a.getByRole("alert")).toContainText("unavailable");
   await a.close();
   await b.close();

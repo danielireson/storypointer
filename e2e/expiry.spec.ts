@@ -28,9 +28,10 @@ test("expiry warnings, accessible fallback and renewed seats share one room dead
     await expect(host).toHaveURL(/host\?room=/);
     const code = new URL(host.url()).searchParams.get("room");
     async function check() {
-      await observer
-        .timeout(5000)
-        .emitWithAck("command", { id: crypto.randomUUID(), command: { type: "lookup", code } });
+      await observer.timeout(5000).emitWithAck("command", {
+        id: crypto.randomUUID(),
+        command: { type: "join", code, name: "A" },
+      });
     }
     for (const p of [a, b]) {
       await p.goto(host.url().replace("/host?", "/join?"));
