@@ -15,10 +15,12 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   await host.goto("/");
   await button(host, "Create session").click();
   await expect(host).toHaveURL(/\/host$/);
+  await expect(host).toHaveTitle("Host session – Storypointer");
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await p.goto(await invite(host));
   await p.getByLabel("Your name").fill("Private voter");
   await button(p, "Join session").click();
+  await expect(p).toHaveTitle("Voting – Storypointer");
   await button(p, "Vote 3").click();
   await button(host, "Queue").click();
   await button(host, "Add issue").click();
@@ -63,6 +65,7 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   await expect(host.getByText("Accepted · 8")).toBeVisible();
   await button(host, "View summary").click();
   await expect(host.getByText("Round history")).toBeVisible();
+  await expect(host).toHaveTitle("Session summary – Storypointer");
   await host.reload();
   await expect(host.getByText(/Improve search/)).toBeVisible();
   await host.locator("summary").filter({ hasText: "Improve search" }).click();
@@ -74,12 +77,14 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
     "Improve search — 8\nUnvoted — Unresolved",
   );
   await button(host, "Resume session").click();
+  await expect(host).toHaveTitle("Host session – Storypointer");
   await expect(button(p, "Vote 3")).toBeEnabled();
   expect(outbound).toEqual([]);
   await button(host, "View summary").click();
   host.once("dialog", (d) => d.accept());
   await button(host, "Close session").click();
   await expect(p.getByText("Session has ended")).toBeVisible();
+  await expect(p).toHaveTitle("Session has ended – Storypointer");
   await p.close();
 });
 test("queue edits stay in sync between tabs and active votes stay attached to their item", async ({

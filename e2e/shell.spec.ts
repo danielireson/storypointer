@@ -1,10 +1,21 @@
 import { hostCode } from "./session.ts";
 import { expect, test } from "@playwright/test";
 test("serves direct browser routes and WebSocket upgrades", async ({ page, request }) => {
-  for (const path of ["/", "/join", "/host"]) {
+  for (const [path, title] of Object.entries({
+    "/": "Storypointer – Real-time planning poker for remote teams",
+    "/join": "Join session – Storypointer",
+    "/host": "Host session – Storypointer",
+  })) {
     await page.goto(path);
     await page.reload();
-    await expect(page).toHaveTitle("Storypointer");
+    await expect(page).toHaveTitle(title);
+    const icon = page.locator('link[rel="icon"]');
+    await expect(icon).toHaveAttribute("type", "image/svg+xml");
+    await icon.evaluate(async (link: HTMLLinkElement) => {
+      const image = new Image();
+      image.src = link.href;
+      await image.decode();
+    });
     if (path === "/join") {
       const name = page.getByLabel("Your name");
       await expect(name).toHaveValue("");

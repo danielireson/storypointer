@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { Brand } from "./shared/ui.tsx";
-import { lazy, Suspense, type ReactNode } from "react";
-import { useSession } from "./session/useSession.ts";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { useSession, type Session } from "./session/useSession.ts";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/inter";
 import "@fontsource/ibm-plex-mono/500.css";
@@ -29,18 +29,31 @@ function Loading({ message = "Loading session…" }: { message?: string }) {
   );
 }
 
+const homeTitle = document.title;
+function pageTitle({ view, ended }: Session) {
+  if (ended)
+    return ended === "left"
+      ? "You left the session"
+      : ended === "removed"
+        ? "You were removed"
+        : "Session has ended";
+  if (view?.role === "host") return view.summary ? "Session summary" : "Host session";
+  if (view) return view.role === "spectator" ? "Observer" : "Voting";
+  if (location.pathname === "/host") return "Host session";
+  if (location.pathname === "/join") return "Join session";
+  return "";
+}
+
 function App() {
   const s = useSession();
+  const title = pageTitle(s);
+  useEffect(() => {
+    document.title = title ? title + " – Storypointer" : homeTitle;
+  }, [title]);
   if (s.ended)
     return (
       <TableScreen>
-        <h1>
-          {s.ended === "left"
-            ? "You left the session"
-            : s.ended === "removed"
-              ? "You were removed"
-              : "Session has ended"}
-        </h1>
+        <h1>{title}</h1>
         <p>
           {s.ended === "removed" ? (
             "The host removed you from this session. You can join another session or create your own."

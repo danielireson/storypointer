@@ -78,6 +78,7 @@ test("two voters, spectator and host see role changes on a new round", async ({
   await expect(a!.getByRole("button", { name: "Reveal cards" })).toBeEnabled();
   await expect(c!.getByRole("button", { name: "Reveal cards" })).toHaveCount(0);
   await c!.reload();
+  await expect(c!).toHaveTitle("Observer – Storypointer");
   await expect(c!.getByText("Observing")).toBeVisible();
   await b!.getByRole("button", { name: "Vote 8", exact: true }).click();
   await c!.getByRole("button", { name: "Switch to participant" }).click();
@@ -85,6 +86,7 @@ test("two voters, spectator and host see role changes on a new round", async ({
   await expect(c!.getByText("5.5")).toBeVisible();
   await host.getByRole("button", { name: "Re-vote" }).click();
   await expect(c!.getByRole("button", { name: "Vote 5", exact: true })).toBeEnabled();
+  await expect(c!).toHaveTitle("Voting – Storypointer");
   await expect(host.getByText("0 / 3 voted")).toBeVisible();
   await Promise.all([a!, b!, c!].map((p) => p.close()));
 });
