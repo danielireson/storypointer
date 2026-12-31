@@ -249,15 +249,6 @@ textarea[aria-invalid="true"] {
 .table-screen .brand img {
   width: 64px;
 }
-.table-screen[data-loading="true"] .brand img,
-[data-scene="loading"] [role="status"] img {
-  animation: deal-card 1.4s ease-in-out infinite;
-}
-@keyframes deal-card {
-  30% {
-    translate: 0 -8px;
-  }
-}
 .results {
   justify-content: center;
   gap: 20px;

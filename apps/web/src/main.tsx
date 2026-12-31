@@ -10,9 +10,9 @@ const Entry = lazy(() => import("./entry/Entry.tsx"));
 const Host = lazy(() => import("./host/Host.tsx"));
 const Hand = lazy(() => import("./controller/Hand.tsx"));
 
-function TableScreen({ children, loading = false }: { children: ReactNode; loading?: boolean }) {
+function TableScreen({ children }: { children: ReactNode }) {
   return (
-    <main className="table-screen" data-loading={loading}>
+    <main className="table-screen">
       <div className="stack">
         <Brand />
         {children}
@@ -23,7 +23,7 @@ function TableScreen({ children, loading = false }: { children: ReactNode; loadi
 
 function Loading({ message = "Loading session…" }: { message?: string }) {
   return (
-    <TableScreen loading>
+    <TableScreen>
       <p role="status">{message}</p>
     </TableScreen>
   );
