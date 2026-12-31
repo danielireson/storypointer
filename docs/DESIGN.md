@@ -19,6 +19,8 @@ The six optional, gitignored exports illustrate composition and hierarchy. Follo
 
 ## Branding and invitations
 
+Center page content vertically when it fits and allow longer pages to scroll from the top. Keep the live table centered between the host toolbar and footer.
+
 Use the shared [three-card logo](../apps/web/src/shared/logo.svg) with **Storypointer** and **Planning poker** beneath the name. Link the entire brand to the homepage without closing the session. Put the logo to the left of the text on desktop hosts and private controllers. Stack it above the text wherever the brand is centered, including entry, join, loading, full-screen notices, summary and mobile hosts. On desktop the host header has three columns.
 
 | Position | Contents |

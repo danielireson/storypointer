@@ -39,3 +39,41 @@ test("host tabs keep independent sessions without exposing codes in the URL", as
   await expect(other).toHaveURL("/");
   await expect(second.getByRole("button", { name: "View summary" })).toBeEnabled();
 });
+
+test("short pages center vertically and overflowing forms start at the top", async ({
+  page,
+  context,
+}) => {
+  async function centered(view: typeof page) {
+    await view.evaluate(() => document.fonts.ready);
+    const box = (await view.locator("main").boundingBox())!;
+    expect(box.y).toBeGreaterThan(0);
+    expect(box.y * 2 + box.height).toBeCloseTo(view.viewportSize()!.height, 0);
+  }
+  await blockScene(page);
+  await page.setViewportSize({ width: 1280, height: 1440 });
+  await page.goto("/");
+  const create = page.getByRole("button", { name: "Create session" });
+  await expect(create).toBeEnabled();
+  await centered(page);
+  await page.getByText("More options").click();
+  await page.setViewportSize({ width: 375, height: 568 });
+  await expect(page.locator("header .brand")).toBeInViewport({ ratio: 1 });
+  await create.scrollIntoViewIfNeeded();
+  await expect(create).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  await create.click();
+  const code = await hostCode(page);
+  const hand = await context.newPage();
+  await hand.setViewportSize({ width: 390, height: 900 });
+  await hand.goto("/join?session=" + code);
+  await expect(hand.getByLabel("Session code")).toHaveValue(code);
+  await centered(hand);
+  await hand.getByLabel("Your name").fill("Alex");
+  await hand.getByRole("button", { name: "Join session" }).click();
+  await expect(hand.getByRole("button", { name: "Vote 5", exact: true })).toBeVisible();
+  await centered(hand);
+  await page.getByRole("button", { name: "View summary" }).click();
+  await expect(page.getByRole("button", { name: "Resume session" })).toBeVisible();
+  await centered(page);
+});

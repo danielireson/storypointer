@@ -214,6 +214,15 @@ textarea[aria-invalid="true"] {
   border-color: #b64b35;
   outline-color: #b64b35;
 }
+#root {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+#root > main {
+  width: 100%;
+}
 .table-screen {
   min-height: 100vh;
   min-height: 100dvh;

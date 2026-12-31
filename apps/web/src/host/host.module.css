@@ -6,6 +6,7 @@
   height: 100dvh;
 }
 .stage {
+  justify-content: center;
   min-height: 0;
   min-width: 0;
   display: flex;
