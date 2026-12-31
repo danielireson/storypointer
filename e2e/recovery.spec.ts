@@ -140,11 +140,16 @@ test("host and mobile player see a centered status while restoring a table", asy
     await page.reload();
     const status = page.getByRole("status").filter({ hasText: "Returning to the session" });
     await expect(status).toBeInViewport();
-    await expect(page.locator(".brand img")).toHaveCSS("animation-name", "none");
+    await expect(status.locator("img")).toHaveCSS(
+      "animation-name",
+      page === host ? "deal-card" : "none",
+    );
+    await expect(status.locator("span")).toHaveClass("visually-hidden");
+    await expect(page.locator(".brand")).toHaveCount(0);
     const box = await status.boundingBox();
     const viewport = page.viewportSize()!;
     expect(Math.abs(box!.x + box!.width / 2 - viewport.width / 2)).toBeLessThan(2);
-    expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThan(110);
+    expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThan(2);
     gate.resolve();
     await expect(status).toBeHidden();
   }

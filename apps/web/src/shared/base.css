@@ -239,9 +239,14 @@ textarea[aria-invalid="true"] {
 .table-screen button {
   margin-top: 12px;
 }
-.table-screen [role="status"] {
-  font: 650 20px/1.25 var(--display);
-  color: var(--pine);
+.loading-mark {
+  display: block;
+  animation: deal-card 1.4s ease-in-out infinite;
+}
+@keyframes deal-card {
+  30% {
+    translate: 0 -8px;
+  }
 }
 .table-screen .brand {
   margin-bottom: 20px;

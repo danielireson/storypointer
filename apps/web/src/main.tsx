@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { Brand } from "./shared/ui.tsx";
+import { Brand, InlineAlert, LoadingMark } from "./shared/ui.tsx";
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { useSession, type Session } from "./session/useSession.ts";
 import "@fontsource-variable/bricolage-grotesque";
@@ -13,18 +13,16 @@ const Hand = lazy(() => import("./controller/Hand.tsx"));
 function TableScreen({ children }: { children: ReactNode }) {
   return (
     <main className="table-screen">
-      <div className="stack">
-        <Brand />
-        {children}
-      </div>
+      <div className="stack">{children}</div>
     </main>
   );
 }
 
-function Loading({ message = "Loading session…" }: { message?: string }) {
+function Loading({ message = "Loading session…", error }: { message?: string; error?: string }) {
   return (
     <TableScreen>
-      <p role="status">{message}</p>
+      <LoadingMark home message={message} />
+      {error && <InlineAlert>{error}</InlineAlert>}
     </TableScreen>
   );
 }
@@ -53,6 +51,7 @@ function App() {
   if (s.ended)
     return (
       <TableScreen>
+        <Brand />
         <h1>{title}</h1>
         <p>
           {s.ended === "removed" ? (
@@ -72,7 +71,7 @@ function App() {
         </button>
       </TableScreen>
     );
-  if (s.restoring) return <Loading message={s.error || "Returning to the session…"} />;
+  if (s.restoring) return <Loading message="Returning to the session…" error={s.error} />;
   if (!s.view) return <Entry s={s} />;
   const live = { ...s, view: s.view };
   return s.view.role === "host" ? <Host s={live} /> : <Hand s={live} />;

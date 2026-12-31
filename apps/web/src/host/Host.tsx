@@ -14,10 +14,9 @@ import {
   type ReactNode,
 } from "react";
 import { ChartColumn, List, RotateCcw, Eye, WifiOff } from "lucide-react";
-import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
+import { Brand, Copy, LoadingMark, Progress, Results, Status } from "../shared/ui.tsx";
 import { joinPath, type Live } from "../session/useSession.ts";
 import { graphemes, issueTitle } from "../shared/text.ts";
-import logo from "../shared/logo.svg";
 import css from "./host.module.css";
 
 import { cardRadius, position } from "./layout.ts";
@@ -177,9 +176,8 @@ export default function Host({ s }: { s: Live }) {
             </div>
           )}
           {showLoader && (
-            <div className={css.loading} role="status">
-              <img src={logo} alt="" width="56" height="48" />
-              Setting up the table…
+            <div className={css.loading}>
+              <LoadingMark message="Setting up the table…" />
             </div>
           )}
           <div className={css.oval} hidden={showLoader}>

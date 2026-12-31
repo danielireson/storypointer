@@ -12,6 +12,22 @@ export function InlineAlert({ children, id }: { children: ReactNode; id?: string
   );
 }
 
+export function LoadingMark({ message, home = false }: { message: string; home?: boolean }) {
+  const mark = <img className="loading-mark" src={logo} alt="" width="64" height="55" />;
+  return (
+    <div role="status">
+      {home ? (
+        <a href="/" aria-label="Back to home">
+          {mark}
+        </a>
+      ) : (
+        mark
+      )}
+      <span className="visually-hidden">{message}</span>
+    </div>
+  );
+}
+
 export function Brand() {
   return (
     <a className="brand" href="/" title="Back to home">

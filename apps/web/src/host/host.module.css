@@ -169,11 +169,6 @@
   pointer-events: none;
 }
 .loading {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  font: 650 20px/1.25 var(--display);
-  color: var(--pine);
   animation: appear 160ms 150ms backwards;
 }
 .space[data-scene="loading"] .canvas {
