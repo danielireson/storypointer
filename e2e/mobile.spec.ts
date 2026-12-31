@@ -43,8 +43,12 @@ test("a touch host and private hand can finish a round at phone widths", async (
   try {
     await host.goto("/");
     await inspect(host, "home");
-    await expect(action(host, "Create session")).toBeInViewport({ ratio: 1 });
+    await expect(
+      host.getByText("Create a session, invite your team", { exact: false }),
+    ).toBeInViewport({ ratio: 1 });
     await expect(action(host, "Join session")).toBeInViewport({ ratio: 1 });
+    await action(host, "Create session").scrollIntoViewIfNeeded();
+    await expect(action(host, "Create session")).toBeInViewport({ ratio: 1 });
     await action(host, "Create session").tap();
     await expect(host).toHaveURL(/\/host$/);
     await expect(action(host, "Copy join link")).toBeInViewport({ ratio: 1 });

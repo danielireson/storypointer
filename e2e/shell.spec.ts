@@ -182,6 +182,12 @@ test("the landing recording plays inline once and respects reduced motion", asyn
   expect(requests.some((url) => /\/(Scene-|Host-|table3d\/)/.test(url))).toBe(false);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(video).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.getByText(
+      "Create a session, invite your team and estimate stories together. Vote privately, reveal simultaneously and agree on an estimate.",
+      { exact: true },
+    ),
+  ).toBeInViewport({ ratio: 1 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(still).toBeVisible();
   await expect(video).toHaveCount(0);

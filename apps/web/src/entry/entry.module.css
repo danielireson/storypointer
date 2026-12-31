@@ -141,8 +141,16 @@
     padding: 16px;
     gap: 12px;
   }
+  .hero {
+    gap: 16px;
+  }
   .hero p {
-    display: none;
+    margin: 8px auto 0;
+    font-size: 14px;
+    text-wrap: pretty;
+  }
+  .preview {
+    max-width: 38svh;
   }
   .hero h1 {
     font-size: 24px;
@@ -161,9 +169,6 @@
   }
 }
 @media (max-width: 720px) and (max-height: 680px) {
-  .hero {
-    display: none;
-  }
   .entry,
   .join {
     gap: 8px;
