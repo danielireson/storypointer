@@ -2,7 +2,7 @@
 
 ## Local development
 
-Follow the [README](../README.md#run-locally) from the workspace root. Vite listens on `127.0.0.1:5187` and proxies `/api` and `/socket.io/` to Fastify on `127.0.0.1:3187`. To change both ports, run `WEB_PORT=5190 PORT=3100 pnpm dev`.
+Follow the [README](../README.md#development) from the workspace root. Vite listens on `127.0.0.1:5187` and proxies `/api` and `/socket.io/` to Fastify on `127.0.0.1:3187`. To change both ports, run `WEB_PORT=5190 PORT=3100 pnpm dev`.
 
 - Check `/api/health` on the web origin for `{"ok":true}`. If the app loads but cannot connect, check WebSocket upgrades through the proxy.
 - For a local round, share only the host window. Use the link in another tab for the host’s private hand and separate browser profiles for independent participants. Tabs with the same controller credentials share a seat.
