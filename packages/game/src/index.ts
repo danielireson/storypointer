@@ -1,4 +1,3 @@
-import { discuss, discussionView, respond, forgetResponse, type Discussion } from "./discussion.ts";
 import { newTimer, control, expire } from "./timer.ts";
 import { initialHistory, addFreehand, append, summarise } from "./history.ts";
 import {
@@ -44,7 +43,6 @@ export function start(
     deadline: null as number | null,
     roster: new Set<string>(),
     result: null as Result | null,
-    discussion: null as Discussion,
     queueVersion: 0,
     ...initialHistory(),
     expires: now + idle,
@@ -147,12 +145,10 @@ export function advance(room: Room, now: number) {
 export function depart(room: Room, id: string) {
   room.seats.delete(id);
   room.roster.delete(id);
-  forgetResponse(room, id);
   if (room.deadline !== null && ![...room.seats.values()].some((s) => s.pick !== null))
     room.deadline = null;
 }
 function fresh(room: Room) {
-  room.discussion = null;
   for (const s of room.seats.values()) {
     s.pick = null;
     s.spectator = s.pending ?? s.spectator;
@@ -167,10 +163,6 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
   const seat = room.seats.get(actor);
   if (room.summaryOpen && c.type !== "navigate" && c.type !== "keep") return "denied";
   switch (c.type) {
-    case "discussion":
-      return discuss(room, actor, c.action);
-    case "reason":
-      return respond(room, actor, c.value);
     case "timer":
       if (actor !== room.host) return "denied";
       return control(room.timer, c.action, now, c.seconds);
@@ -215,7 +207,6 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
       const item = room.items.get(room.active)!;
       if (item.acceptedRound === room.round) return "stale";
       if (!ordinary(c.value) || !room.deck.includes(c.value)) return "invalid";
-      if (room.discussion?.state === "collecting") room.discussion = null;
       item.accepted = c.value;
       item.acceptedRound = room.round;
       return;
@@ -229,7 +220,6 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
         : [...room.seats.values()].some((p) => p.pick !== null);
       if (!room.summaryOpen && undecided && !c.confirmed) return "denied";
       if (c.target === "summary") {
-        room.discussion = null;
         room.summaryOpen = true;
         room.result = null;
         for (const s of room.seats.values()) s.pick = null;
@@ -331,7 +321,6 @@ export function project(r: Room, actor: string, serverTime: number): View {
         voted: s.pick !== null,
         eligible: eligible(r, s),
       })),
-    discussion: discussionView(r, actor),
     result: r.result,
   };
 }

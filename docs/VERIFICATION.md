@@ -90,7 +90,7 @@ Both public Chrome checks passed through CloudFront. They covered route reloads,
 
 ## Discussion and comparison
 
-Local development after the first deployment. The initial game test failed when the discussion command was missing. The completed checks cover the following cases.
+These checks describe the release after the first deployment. The in-app discussion feature and its dedicated tests have since been retired. Current round comparison coverage lives in `e2e/comparison.spec.ts`.
 
 - `packages/game/test/discussion.test.ts` verifies that a five-player split yields three Scope and two Dependencies responses. Publication replaces individual choices with totals. It leaves the original result, suggestion and number of attempts intact. A separate test covers losing the minimum roster.
 - `apps/server/test/rooms.test.ts` exercises actual Socket.IO views and receipts across host tabs, shared controller tabs, spectators, late arrivals and reconnects. It covers replacement, clearing, publication races, denied requests, stale rounds, removal, host absence, timer expiry, idle expiry and code reuse.

@@ -1,5 +1,4 @@
 import { useMedia } from "../shared/useMedia.ts";
-import { Discussion } from "../shared/Discussion.tsx";
 import { Confetti, Timer, useCues } from "./Cues.tsx";
 import Queue, { navigate, NewQuickVote } from "./Queue.tsx";
 import { Estimate, Wrap } from "./Wrap.tsx";
@@ -254,7 +253,6 @@ export default function Host({ s }: { s: Live }) {
       </div>
       <footer className="stack">
         <Results s={s} />
-        {v.discussion.state !== "ready" && <Discussion s={s} />}
         <Status s={s} waiting={!v.result && !v.canReveal && !v.deadline} />
         <div className="panel row">
           {v.result ? (
@@ -280,7 +278,6 @@ export default function Host({ s }: { s: Live }) {
               {v.deadline ? "Revealing…" : "Reveal cards"}
             </button>
           )}
-          {v.discussion.state === "ready" && <Discussion s={s} />}
           <Estimate key={v.round + v.phase} s={s} />
           <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "summary")}>
             <ChartColumn aria-hidden="true" /> View summary

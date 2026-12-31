@@ -47,7 +47,6 @@ test("protected custom table validates before entry and resumes without password
   await host.getByRole("button", { name: "Reveal cards" }).click();
   await expect(hand.getByText("100%")).toBeVisible({ timeout: 10000 });
   await expect(hand.getByText("Average")).toHaveCount(0);
-  await expect(host.locator("footer")).not.toContainText("Ask the team");
   await hand.close();
 });
 test("two voters, spectator and host see role changes on a new round", async ({

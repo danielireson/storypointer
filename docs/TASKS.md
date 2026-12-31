@@ -27,7 +27,7 @@ The 30 December 2026 session started at 17:31:52 UTC on `0686ab0` with a clean t
 - [x] Build one articulated shoulder, elbow and wrist chain in seat-local coordinates. Aim it along the vector from the seated figure to its actual landing slot. Use the same attachment point for the held card and the start of its flight. Check the handoff frame by frame for a jump, mirrored wrist, backwards throw or penetration through the tabletop.
 - [x] Extract only the scene pieces needed for the change under `host/table3d/`. Drive motion from elapsed time and public snapshot differences. Track identity by room instance, round and seat ID. Keep per-frame updates in refs or instance matrices. Start from the current pose when interrupted and stop requesting frames once settled.
 - [x] On a live transition from unvoted to voted, lean in, extend the arm, release an emerald back, let the card glide and return the hand to rest. Aim for 500–700ms overall with the final slide taking roughly the current deal duration. Use an arc, small independent yaw, brief edge contact and friction. Keep the back facing viewers throughout. Shorten travel for dense tables.
-- [x] Give each seat stable clothing color, hood shape and handedness from its opaque ID. Vary at least a slide and a flick. Seed each landing separately. Preserve appearance across refreshes and sidebar changes. Keep trajectories independent of name, estimate, vote changes and discussion answers.
+- [x] Give each seat stable clothing color, hood shape and handedness from its opaque ID. Vary at least a slide and a flick. Seed each landing separately. Preserve appearance across refreshes and sidebar changes. Keep trajectories independent of name, estimate and vote changes.
 - [x] Test a single deal, concurrent votes, withdrawal, immediate resubmission and a private swap. Withdraw towards the same hand. A private swap leaves the visible card, pose and sound unchanged. No duplicate cards or lingering shadows. An initial snapshot with votes already present renders settled backs.
 
 ## P26 · Make the simultaneous reveal the signature shot
@@ -56,7 +56,7 @@ The 30 December 2026 session started at 17:31:52 UTC on `0686ab0` with a clean t
 ## P29 · Verify and hand off
 
 - [x] Add deterministic tests for hand release continuity, seat-local endpoints, shared flip midpoint, privacy on swaps, cancelled or interrupted transitions, snap-to-rest recovery and reduced motion. Sample early, midpoint and final frames. Verify no animation invalidates the canvas indefinitely.
-- [x] Repeat the P24 sequence with real sockets. Inspect pre-reveal host traffic and the DOM. Check the host with two isolated controllers and a separate controller tab in the host browser. Verify the question mark, accepted zero, tied extremes, re-vote, discussion and summary. Compare names, values, counts and results with the controllers.
+- [x] Repeat the P24 sequence with real sockets. Inspect pre-reveal host traffic and the DOM. Check the host with two isolated controllers and a separate controller tab in the host browser. Verify the question mark, accepted zero, tied extremes, re-vote, timer and summary. Compare names, values, counts and results with the controllers.
 - [x] Run the [visual matrix](DESIGN.md#visual-acceptance), including the 20→21 seat boundary, long labels, both sidebars, reduced motion, WebGL denial and context loss during reveal. Check the HTML fallback and compact phone host. Switch reduced motion on mid-deal and verify all cards reach the correct pose without camera movement or confetti. Confirm no scene assets on join or controller routes.
 - [x] Run the checks below from the root. Rebuild after source changes. Run the full built browser suite if time permits. If a slow case fails, rerun it alone and record both outcomes. Keep missing evidence explicit.
 - [x] Repeat the [benchmark](VERIFICATION.md#browser-performance) under comparable conditions. Compare phase timings, worst gaps, draw calls where available and lazy bundle size. Inspect resource counts over repeated rounds. Reduce materials, shadows, geometry and density before sacrificing legibility. Preserve automatic fallback and rendering on demand.
@@ -69,7 +69,7 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm test:e2e table.spec positions.spec graphics.spec round.spec audio.spec
-pnpm test:e2e dense.spec limits.spec accessibility.spec mobile.spec recovery.spec discussion.spec settings.spec shell.spec
+pnpm test:e2e dense.spec limits.spec accessibility.spec mobile.spec recovery.spec comparison.spec settings.spec shell.spec
 node --conditions=development scripts/measure.ts
 ```
 
@@ -98,4 +98,4 @@ These require devices, hardware or authorised participants. Keep them open indep
 
 ## Delivered work
 
-P1–P18 cover the original application and release. P19–P22 added private discussion, comparison and release checks. P23 delivered automated mobile improvements. See [coverage](VERIFICATION.md#product-checks-by-priority), [mobile evidence](VERIFICATION.md#mobile-verification) and the [last recorded deployment](VERIFICATION.md#discussion-and-mobile-release). The [subsequent local changes](VERIFICATION.md#local-host-baseline) have separate evidence. Earlier checklists and unrelated feature proposals remain available via `git show 6f5103d:docs/TASKS.md`.
+P1–P18 cover the original application and release. P19–P22 added round comparisons and release checks. The private response feature from those priorities has since been removed. P23 delivered automated mobile improvements. See [coverage](VERIFICATION.md#product-checks-by-priority), [mobile evidence](VERIFICATION.md#mobile-verification) and the [last recorded deployment](VERIFICATION.md#discussion-and-mobile-release). The [subsequent local changes](VERIFICATION.md#local-host-baseline) have separate evidence. Earlier checklists and unrelated feature proposals remain available via `git show 6f5103d:docs/TASKS.md`.

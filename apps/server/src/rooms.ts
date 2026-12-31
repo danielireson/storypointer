@@ -180,7 +180,7 @@ export function installRooms(io: Server, { now = Date.now, code = newCode }: Opt
         if (error) response.error = error;
       }
       if (!response.error)
-        publish(l, time, true, ["pick", "withdraw", "reason"].includes(c.type) ? m : undefined);
+        publish(l, time, true, c.type === "pick" || c.type === "withdraw" ? m : undefined);
       m.receipts.set(key, response);
       if (m.receipts.size > 256) m.receipts.delete(m.receipts.keys().next().value!);
       return response;

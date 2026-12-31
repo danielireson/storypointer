@@ -121,17 +121,11 @@ Use warm, direct sentence case. Use **Create session**, **Join session**, **Copy
 - **Quick votes.** Start with **Quick vote 1**. After reveal, place **New quick vote** beside **Re-vote**. Keep the same card for a re-vote. Append and select a new card for each new quick vote.
 - **Voting.** Match the issue and progress across devices. Raise the selected private card and distinguish sending from accepted. Keep the accepted pick visible during a failed swap. Show only the emerald back on the table. Allow tapping the accepted card to withdraw during voting and explain that action in its accessible label.
 - **Observing.** Replace the hand with the issue, progress and public results. Show the Observer role and a role switch, with no vote or reveal controls. Explain when a pending switch will apply. Distinguish **Leave session** from simply closing a tab and warn that leaving releases the seat across tabs.
-- **Countdown and results.** Show the same remaining time on both screens. Allow swaps but disable tap-to-withdraw. Show excluded arrivals the countdown and “You can vote next round” in place of a picker. After reveal, replace the private picker with results and announce the outcome. Distinguish a suggested estimate from an accepted one.
+- **Countdown and results.** Show the same remaining time on both screens. Allow swaps but disable tap-to-withdraw. Show excluded arrivals the countdown and “You can vote next round” in place of a picker. After reveal, replace the private picker with results and announce the outcome. Keep results visible for discussion on the call. Show **Re-vote** and the estimate controls immediately. Distinguish a suggested estimate from an accepted one.
 - **Recovery.** Indicate connection loss, disable unavailable actions and restore the current phase on reconnect. When the host is absent, show “Waiting for the host to return”, keep voting available during voting and disable new reveals. Continue any active countdown under the [roster rules](PRODUCT.md#reveal-precedence).
 - **Expiry.** Show a five-minute warning with the remaining time and **Keep session open** on host and controllers. Dismiss it when activity resumes.
 - **Full-screen notices.** Center loading and recovery notices. Use a single primary action, **Back to home**, after leaving, removal, closure, expiry or restart. Explain the reason when known. Use **Session has ended** for closure, expiry or restart. Explain that history is unavailable. Only attribute closure to the host when confirmed.
 - **Summary.** Open with **View summary**. Keep **Copy summary** and **Resume session** available before closure. Place **Close session** only beside **Resume session** in the summary. Confirm closing and explain that the history will disappear.
-
-### Discussion after reveal
-
-- Place **Ask the team** near the decision controls. Hide the control when fewer than three participants are eligible. Keep the original result visible while collecting. Display a single response count, the threshold and the consequences of moving on. Never mark individual seats.
-- On phones, put the question above two columns of touch controls, with the fifth choice spanning both columns. Pair the selected fill with a check, pressed state and text. Keep the last confirmed selection visible during a swap. Give observers and late arrivals a waiting message.
-- Publish an accessible row of white cards with exact counts and one question per topic. Wrap on small screens. Keep categories in a consistent order, including minority responses. Animate cards in place once on reveal and use static cards with reduced motion. Never associate a reason with a seat.
 
 ## Visual acceptance
 

@@ -1,5 +1,4 @@
 import { Eye, LogOut, Undo2, UserRound } from "lucide-react";
-import { Discussion } from "../shared/Discussion.tsx";
 import type { Live } from "../session/useSession.ts";
 import { Brand, Progress, Results, Status } from "../shared/ui.tsx";
 import { issueTitle } from "../shared/text.ts";
@@ -31,7 +30,6 @@ export default function Hand({ s }: { s: Live }) {
         {v.active.accepted && <span className="pill">Accepted · {v.active.accepted}</span>}
       </section>
       <Status s={s} />
-      <Discussion s={s} />
       {v.phase === "summary" ? (
         <p>The host is reviewing the session summary.</p>
       ) : v.result ? (

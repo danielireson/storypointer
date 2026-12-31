@@ -67,13 +67,7 @@ Changing the target or opening the summary during voting requires confirmation t
 
 For example, Fibonacci votes `3, 5, 5, 8, ?` give a mean of 5.25, agreement of 40%, highlights on 3 and 8, and a suggested estimate of 5. With `S, M, M, L`, agreement is 50% and the host chooses the size.
 
-## Reveal the reasons
-
-After an estimate reveal and before accepting it, the host may ask the team once what to clarify. This requires at least three remaining seats from that reveal, including abstainers. The wider reveal option applies only to estimates. Participants in that roster may privately select, replace or clear one of Scope, Dependencies, Technical risk, Testing or Missing context. Participation is optional. Observers and late arrivals can watch.
-
-While collecting, show the response count and each participant’s own choice. The host can cancel at any point. Publishing requires at least three responses. Show only category totals and erase individual choices. People may infer answers in small groups. Never promise anonymity. A disconnect retains the choice. Departure or removal deletes it and cancels collection if fewer than three eligible seats remain. Once published, totals stay fixed for this reveal.
-
-Acceptance discards unpublished choices. Leaving the round clears the discussion. Never store reasons in history or export them. Asking the team does not change estimates, trigger a countdown or add an attempt. The timer and host controls remain independent.
+After reveal, the host leads discussion on the team’s call while the results stay visible. The host can use the optional timer, start a re-vote or accept an estimate. Storypointer does not collect explanations for votes.
 
 ## Issues and summary
 

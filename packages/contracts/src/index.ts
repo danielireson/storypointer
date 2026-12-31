@@ -34,24 +34,6 @@ const metadata = z.strictObject({
   title: z.string(),
   protected: z.boolean(),
 });
-export const reasons = ["scope", "dependencies", "risk", "testing", "context"] as const;
-export const minimumResponses = 3;
-const reason = z.enum(reasons);
-export type Reason = z.infer<typeof reason>;
-const discussion = z.discriminatedUnion("state", [
-  z.strictObject({ state: z.literal("unavailable") }),
-  z.strictObject({ state: z.literal("ready"), eligibleCount: z.int().nonnegative() }),
-  z.strictObject({
-    state: z.literal("collecting"),
-    count: z.int().nonnegative(),
-    eligible: z.boolean(),
-    choice: reason.nullable(),
-  }),
-  z.strictObject({
-    state: z.literal("published"),
-    totals: z.array(z.strictObject({ reason, count: z.int().positive() })),
-  }),
-]);
 export const snapshot = metadata.extend({
   instance: id,
   revision: z.int(),
@@ -90,17 +72,10 @@ export const snapshot = metadata.extend({
       eligible: z.boolean(),
     }),
   ),
-  discussion,
   result: result.nullable(),
 });
 export type View = z.infer<typeof snapshot>;
 export const command = z.discriminatedUnion("type", [
-  z.strictObject({
-    type: z.literal("discussion"),
-    round: z.int(),
-    action: z.enum(["open", "publish", "cancel"]),
-  }),
-  z.strictObject({ type: z.literal("reason"), round: z.int(), value: reason.nullable() }),
   z.strictObject({
     type: z.literal("timer"),
     action: z.enum(["start", "pause", "reset"]),

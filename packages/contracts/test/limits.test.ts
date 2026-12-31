@@ -61,3 +61,9 @@ it("admits maximum-length issues, treats web links as data and rejects credentia
   expect(issueInput.safeParse({ ...row, description: "unsupported" }).success).toBe(false);
   expect(issuesBatch.safeParse(Array(30).fill(row)).success).toBe(false);
 });
+
+it("rejects retired discussion commands", () => {
+  for (const action of ["open", "publish", "cancel"])
+    expect(command.safeParse({ type: "discussion", action, round: 1 }).success).toBe(false);
+  expect(command.safeParse({ type: "reason", value: "scope", round: 1 }).success).toBe(false);
+});
