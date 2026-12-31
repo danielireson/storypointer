@@ -1,6 +1,6 @@
-# PRODUCT.md
+# Product
 
-Storypointer is a free-forever browser game for teams estimating work together over Zoom, Meet or another call. Hearing the first estimate can anchor everyone else. Give each person a private hand and let the whole team see where opinions differ at the same moment. The shared screen should feel like a real card table, even through a compressed video call.
+Storypointer lets teams play planning poker in a browser while talking over Zoom, Meet or another call. It’s free forever. Hearing the first estimate can anchor everyone else. Give each person a private hand and let the whole team see where opinions differ at the same moment. The shared screen should feel like a real card table, even through a compressed video call.
 
 ## The first complete round
 
@@ -16,15 +16,15 @@ The shared table is the defining experience. Protect privacy, legibility and uni
 
 - **Host view.** The desktop window shows only shareable information and host controls. The session code remains available in the join link. Keep the copyable participant link, active issue, queue, voting progress and results available on the host screen. Hosting alone never adds a vote.
 - **Host.** Creates the room, manages issues, controls the timer, records estimates and closes the room. Only the host can reveal by default. The optional wider permission lets any connected participant reveal from a controller. It grants no other controls.
-- **Participant.** Join via a shared link or manual code. A link opens `/join?session=…` and prefills an editable session code. Enter a display name unique in the room after trimming and ignoring case. Check the session on submission and prompt for a password only if required. Keep the private hand lightweight and entirely 2D. Show the active issue, progress, own pick and role.
+- **Participant.** Join via a shared link or manual code. A link opens `/join?session=…` and prefills an editable session code. Enter a display name of 1–40 characters, unique in the room after trimming and ignoring case. Check the session on submission and prompt for a password only if required. Keep the private hand lightweight and entirely 2D. Show the active issue, progress, own pick and role.
 - **Observer.** May join directly or switch roles. Show the issue, progress and public results. Exclude observers from seating, voting, reveal controls and calculations.
-- **Defaults.** Prefill the session name with the host’s local date and use that date if the field is cleared. Start with no password, Fibonacci, the unsure card enabled and manual reveal. Allow configuration before creation. Keep the deck fixed for the room.
+- **Defaults.** Prefill the session name with the host’s local date and use that date if the field is cleared. Start with no password, Fibonacci, the unsure card enabled and manual reveal. Allow configuration before creation. Session names allow up to 80 characters and passwords up to 128. Keep the deck fixed for the room.
 
 ### Presence and departure
 
 Support one participant through to large groups. A host who wants to vote joins separately as a participant. Use a clean `/host` URL. A new host tab opens the most recently hosted session in that profile. Refreshing an existing tab preserves its own session. Only `/join` reads the `session` query parameter. Each host tab authenticated with the same credential shares control. The host is present while any such tab is connected. Controller tabs using the same credential share one seat and accepted pick. Apply commands in server receipt order and synchronise all tabs for that identity.
 
-Disconnecting the last tab for a seat reserves its name and preserves its accepted vote. **Leave session** deliberately gives up the seat across all tabs. Leaving or being removed releases the name, invalidates the credential and withdraws any unrevealed vote. A former participant can join again under the normal entry rules with a fresh identity. Previously revealed attempts stay intact.
+Disconnecting the last tab for a seat reserves its name and preserves its accepted vote. **Leave session** deliberately gives up the seat across all tabs. The server also supports removal, though the host interface has no removal control. Leaving or being removed releases the name, invalidates the credential and withdraws any unrevealed vote. A former participant can join again under the normal entry rules with a fresh identity. Previously revealed attempts stay intact.
 
 ## Decks
 
@@ -35,7 +35,7 @@ Disconnecting the last tab for a seat reserves its name and preserves its accept
 | Powers of two | 1, 2, 4, 8, 16, 32, 64 |
 | T-shirt sizes | XS, S, M, L, XL |
 
-Custom decks use comma-separated labels in host order. Trim whitespace and reject empty or duplicate values. Reserve `?` for the optional unsure card on any deck. Treat ½ as 0.5. A deck is numeric when every ordinary card represents a finite decimal number or ½. Reject equivalent numeric duplicates. Rank numeric cards by value and other decks by listed order.
+Custom decks accept 1–64 comma-separated labels of up to 32 characters each in host order. Trim whitespace and reject empty or duplicate values. Reject labels containing ☕. Reserve `?` for the optional unsure card on any deck. Treat ½ as 0.5. A deck is numeric when every ordinary card represents a finite decimal number or ½. Reject equivalent numeric duplicates. Rank numeric cards by value and other decks by listed order.
 
 ## Round lifecycle
 
@@ -47,7 +47,7 @@ The server decides every transition. Use the same rules for quick votes and queu
 | Countdown | Require at least one accepted vote. Freeze the eligible roster for three seconds. Only that roster can vote or swap before the server deadline. Withdrawal by tapping the selected card is disabled. New arrivals wait for the next round. Defer role changes until then. |
 | Revealed | Publish the last accepted pick per voter together. Mark missing votes as abstentions. Reject further votes and stale actions. Keep the result visible during discussion. |
 | Next round | Every new round clears picks, applies pending roles and admits waiting participants. Re-vote starts a new round on the same item. A new quick vote has its own history. |
-| Summary | Review the room history, copy results, resume with a fresh round or close the room. Closing is final. |
+| Summary | The host opens **View summary** to review history, copy available results, resume with a fresh round or close the session. Closing is final. |
 
 ### Reveal precedence
 
@@ -71,7 +71,9 @@ After reveal, the host leads discussion on the team’s call while the results s
 
 ## Issues and summary
 
-Add a title with an optional link, paste one title or URL per line, or import CSV with a required `title` column and optional `url`. Ignore extra columns. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Retain the last accepted estimate in the queue and summary through re-votes and revisits until a new estimate is accepted. Only mark the current attempt accepted after the host confirms it.
+Add a title of up to 500 characters with an optional HTTP or HTTPS link of up to 2,048 characters. Links cannot contain credentials. Long titles are [shortened for display](DESIGN.md#branding-and-invitations) and retained in full for the summary.
+
+Paste one title or URL per line, or import CSV with distinct headers, a required `title` column and optional `url`. Ignore extra columns. Each import accepts up to 100 issues. The source and the encoded batch each have a 60,000-byte limit. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Retain the last accepted estimate in the queue and summary through re-votes and revisits until a new estimate is accepted. Only mark the current attempt accepted after the host confirms it.
 
 Start the queue with **Quick vote 1**. Append each new quick vote and select it immediately. Show titles without queue position prefixes. Quick vote names stay fixed when their position changes.
 
@@ -87,13 +89,13 @@ Include never-revealed named issues still in the queue in the summary and export
 
 Make each submitted vote visibly belong to its seat. Reveal all submitted values together and preserve a stable view for discussion. Derive character motion and celebration from public state alone. A private swap must look and sound identical to leaving the card alone. Follow [motion and audio guidance](DESIGN.md#motion--micro-interaction).
 
-The host can start, pause and reset a discussion timer. Expiry shows a three-second notice to the group and plays one short chime on the active host when sound is enabled. It never triggers a reveal.
+The host can start, pause and reset a discussion timer. It defaults to two minutes and accepts 1–3,600 whole seconds. The server keeps the deadline across reloads and disconnections. Expiry shows a three-second notice to the group and plays one short chime on the active host after interaction enables Web Audio. Timer expiry never triggers a reveal. Use the browser’s tab or site controls to mute host sounds.
 
 ## Privacy, recovery and expiry
 
 - Before reveal, exclude other people's values from every message, including host and reconnect snapshots. Never send host credentials in a join link or shared view. Check membership and permissions on every action.
 - Keep opaque room credentials in the respective browser's local storage, separating host and controller identities. Restore the same seat, accepted pick or host controls on refresh. A reused session code confers no previous rights. Invalidate credentials on removal, closure or expiry and clear stale local entries on return.
-- On connection changes follow [presence and departure](#presence-and-departure) and [reveal precedence](#reveal-precedence).
+- If the connection drops during creation or joining, the same tab can recover the first reply using a temporary secret held in memory. On connection changes follow [presence and departure](#presence-and-departure) and [reveal precedence](#reveal-precedence).
 - Expire rooms after 30 minutes without deliberate user activity. Start the clock at creation. Reset it on accepted joins, voluntary departures, role changes, voting actions, host actions and **Keep session open**. Heartbeats, automatic reconnects, passive viewing, rendering, scheduled events and duplicate retries do not count. Warn connected users after 25 idle minutes and let any connected member keep the room open. Clear the warning when activity resumes. After expiry or restart, explain that the room ended and offer a fresh start.
 - Hold rooms, issues, votes and history in one server process in memory. Keep ticket content, names, votes, passwords and credentials out of persistent application storage and logs. Browser credentials and an explicit user copy of the summary are the intended exceptions.
 
@@ -102,7 +104,7 @@ The host can start, pause and reset a discussion timer. Expiry shows a three-sec
 Validate these initial targets on named hardware and record actual results. Check the [visual acceptance criteria](DESIGN.md#visual-acceptance) alongside them.
 
 - Aim for joining within 15 seconds of opening an unprotected join link. Give immediate local tap feedback and distinguish pending from accepted votes.
-- Optimise for 5–12 participants and support 50 participants per room. Beyond 50, use a compact layout and treat performance as unverified. Avoid an arbitrary product cap.
+- Optimise for 5–12 participants. Use a compact roster above 20 seats. Test up to 50 participants per room and treat performance beyond that as unverified. Avoid an arbitrary product cap.
 - Target 60 FPS on a typical screen-sharing laptop and 30 FPS with reduced effects on lower-powered hardware. Keep the controller free of continuous rendering and 3D dependencies.
 - Serve the browser app and live WebSocket sessions from the [single Dokku instance](DEPLOYMENT.md).
 
@@ -112,7 +114,3 @@ Validate these initial targets on named hardware and record actual results. Chec
 - Accounts, sign-up and identity providers. Session passwords and temporary session credentials are supported.
 - Database persistence, history across rooms, velocity tracking and asynchronous voting.
 - Jira, Linear, Slack and native meeting integrations, built-in voice or video chat and native mobile apps.
-
-## Open decisions
-
-Select reference hardware and browsers for performance checks. Validate the large-room layout and the 30-minute idle window with teams. Use the defaults above until the product rules are revised.

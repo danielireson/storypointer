@@ -1,21 +1,8 @@
-# DESIGN.md
+# Design
 
 ## Overview
 
 Design for a host sharing one window over a compressed call. Frame an oval oak and sage table on a bright white studio floor. Keep the surrounding controls quiet so attention follows the people and their cards. Optimise hosting for desktop and the private 2D hand for phones and browser tabs.
-
-## High-fidelity references
-
-The six optional, gitignored exports illustrate composition and hierarchy. Follow this guide for current controls, copy and motion, and [Product](PRODUCT.md) for live data and behaviour. Keep private references out of commits and builds. Record comparison as pending when the exports are unavailable.
-
-| Screen | HTML | What to carry forward |
-| --- | --- | --- |
-| [Desktop entry](../tmp/references/design/room_creation_join_entry/screen.png) | [Source](../tmp/references/design/room_creation_join_entry/code.html) | Lead with a preview of the populated table. Place deck setup and joining side by side below it. |
-| [Mobile entry](../tmp/references/design/mobile_join_entry/screen.png) | [Source](../tmp/references/design/mobile_join_entry/code.html) | Show the room and deck first, then name, optional password and a Participant or Observer choice. |
-| [Host table](../tmp/references/design/host_table_planning_poker/screen.png) | [Source](../tmp/references/design/host_table_planning_poker/code.html) | Arrange seated figures and name tags around the oval. Keep the issue on the felt, the vote count above the table and the flip controls below it. |
-| [Private hand](../tmp/references/design/mobile_controller_2d_card_hand/screen.png) | [Source](../tmp/references/design/mobile_controller_2d_card_hand/code.html) | Show the selected card large on sage, with voting cards within thumb reach. |
-| [Reveal](../tmp/references/design/vote_reveal_flip_consensus/screen.png) | [Source](../tmp/references/design/vote_reveal_flip_consensus/code.html) | Keep participants in place as cards turn face-up. Ring the high and low votes and group the distribution with the final estimate control. |
-| [Session wrap-up](../tmp/references/design/session_summary_history/screen.png) | [Source](../tmp/references/design/session_summary_history/code.html) | Lead with session totals and a copy action, then list expandable rounds with their agreed estimates. |
 
 ## Branding and invitations
 
@@ -47,7 +34,7 @@ On host viewports up to 720 CSS pixels wide or 450 pixels tall use the compact r
 
 Keep the header and footer usable while the host prepares the table. Leave the stage white without a second loading indicator and fade in the first rendered frame. On slow devices, keep live votes and issue links available during preparation. Reserve the flat table for rendering failures. Compact layouts open directly.
 
-Use an elevated three-quarter view with gentle perspective. Frame the entire oval and name tags, keeping the nearest seats clear of the controls. Use the pale sage and oak tokens below even where the screenshots appear grey. Keep the white stage bright, with a warm pool of light, soft contact shadows and subtle grain. Keep names and values in focus.
+Use an elevated three-quarter view with gentle perspective. Frame the entire oval and name tags, keeping the nearest seats clear of the controls. Use the pale sage and oak tokens below. Keep the white stage bright, with a warm pool of light, soft contact shadows and subtle grain. Keep names and values in focus.
 
 Keep seats stable through reveal and discussion. Anchor readable name labels to seats. Use thin white cards with beveled edges. Keep the emerald backs simple with a single ivory four-point star and rounded print corners. Deal inward from each seat and keep revealed values upright to viewers. Ring and lift tied extremes with visible High and Low labels.
 
@@ -55,7 +42,7 @@ Keep seats stable through reveal and discussion. Anchor readable name labels to 
 
 Aim for a handcrafted miniature set that reads clearly even with sound off. Keep randomly assigned figures abstract and gender-neutral. Use rounded hoods, ivory faces with two dot eyes, small mitten hands, articulated sleeves and curved chairs. Vary hood color and shape by seat. Use matte painted surfaces, directional grain on the rim, fine felt texture and soft contact shadows under hands and cards. Antialias the 3D scene and keep HTML labels and card values sharp. Limit tiny detail that shimmers under compression.
 
-Make each deal a single continuous gesture from hand to felt. Let the characters anticipate the shared flip, then return to a quiet pose. Keep the camera steady during discussion. Match movement to public events and give every estimate the same treatment before reveal. The [roadmap](TASKS.md) tracks implementation and acceptance.
+Make each deal a single continuous gesture from hand to felt. Let the characters anticipate the shared flip, then return to a quiet pose. Keep the camera steady during discussion. Match movement to public events and give every estimate the same treatment before reveal.
 
 | Participants | Layout to verify |
 | --- | --- |
@@ -63,8 +50,8 @@ Make each deal a single continuous gesture from hand to felt. Let the characters
 | 1 | Frame one seat with space for its face-up card and name. |
 | 2 | Place seats across the table and frame the pair closely. |
 | 3–4 | Space seats evenly around the oval, with opposite pairs for four. Keep the closest labels above the controls. |
-| 5–10 | Space figures around the rim as in the host reference. |
-| 11–20 | Reduce figure detail and stagger labels. Keep card ownership clear. |
+| 5–10 | Space figures around the rim. |
+| 11–20 | Scale down the figures and stagger card positions above 12 seats. Keep card ownership clear. |
 | 21+ | Use a compact scrollable HTML roster. Keep status, values, totals and extremes visible. |
 
 Also use the compact roster on small hosts and for revealed labels longer than three characters. Reduce shadows, effects and pixel density before sacrificing readable text. If 3D is unavailable, use a flat felt oval with HTML cards and labels at the same seat positions. Preserve face-down backs, status, high and low text cues, controls and results. Use the same compact roster at larger sizes. Switch without losing the current session or replaying a reveal.
@@ -112,11 +99,10 @@ Use warm, direct sentence case. Use **Create session**, **Join session**, **Copy
 
 ## Interaction states
 
-- **Landing.** Set “Real-time planning poker” above “for remote teams” as one sentence. Balance space around the borderless, shadow-free preview. Play a silent, inline recording of the actual 3D host table once. Show fictional participants voting in staggered order. Stop with all eight cards face down before the camera moves in for the reveal. Use the final frame for reduced motion or video errors. Skip the preview on short phones. Keep WebGL off the landing page.
+- **Landing.** Set “Real-time planning poker” above “for remote teams” as one sentence. Balance space around the borderless, shadow-free preview. Play a silent, inline recording of the actual 3D host table once. Show fictional participants voting in staggered order. Stop with all eight cards face down before the camera moves in for the reveal. Use the [final frame](../apps/web/src/entry/face-down.webp) for reduced motion or video errors. Skip the preview on short phones. Keep WebGL off the landing page.
 - **Create.** Align the bottoms of the actions in the equal-height **Host a session** and **Join a session** panels. Keep the editable date, estimation scale, custom values and scale preview visible. Put the unsure card, password and reveal settings under **More options**. Enable creation with valid defaults.
 - **Join.** Keep the session code editable and select a prefilled value on focus. Leave the name field blank. Validate the session only on **Join session**. Prompt for a password only when the server requires one and clear it when the code changes. Left-align **Participant** and **Observer** under **Role**. Show the participant name in a white pill on the controller and append the observer role when applicable.
 - **Validation.** Place accessible inline alerts below invalid fields with an icon and left-aligned text on pale red. Keep entry messages to one short line without a final period. Clear on correction and retain the name on retry. Use the same alert treatment for import errors and for errors and connection notices on the controller and summary screens.
-
 - **Waiting.** Use **Queue** to open and close the sidebar. Place **New quick vote** and **Add issue** side by side in equal columns at the top of the issue queue. Scroll the queue to the bottom after adding an issue, importing a batch or starting a new quick vote. Highlight the active card and offer move and remove controls on each row. Group **Issue**, **Paste** and **CSV** together at the left of the editor. Explain invalid import rows before submission.
 - **Quick votes.** Start with **Quick vote 1**. After reveal, place **New quick vote** beside **Re-vote**. Keep the same card for a re-vote. Append and select a new card for each new quick vote.
 - **Voting.** Match the issue and progress across devices. Raise the selected private card and distinguish sending from accepted. Keep the accepted pick visible during a failed swap. Show only the emerald back on the table. Allow tapping the accepted card to withdraw during voting and explain that action in its accessible label.
@@ -125,7 +111,7 @@ Use warm, direct sentence case. Use **Create session**, **Join session**, **Copy
 - **Recovery.** Indicate connection loss, disable unavailable actions and restore the current phase on reconnect. When the host is absent, show “Waiting for the host to return”, keep voting available during voting and disable new reveals. Continue any active countdown under the [roster rules](PRODUCT.md#reveal-precedence).
 - **Expiry.** Show a five-minute warning with the remaining time and **Keep session open** on host and controllers. Dismiss it when activity resumes.
 - **Full-screen notices.** Show only the centered bouncing logomark while loading. Keep it still for reduced motion, announce progress to screen readers and show recovery errors as inline alerts. Use a single primary action, **Back to home**, after leaving, removal, closure, expiry or restart. Explain the reason when known. Use **Session has ended** for closure, expiry or restart. Explain that history is unavailable. Only attribute closure to the host when confirmed.
-- **Summary.** Open with **View summary**. Keep **Copy summary** and **Resume session** available before closure. Place **Close session** only beside **Resume session** in the summary. Confirm closing and explain that the history will disappear.
+- **Summary.** Open with **View summary**. Place the actions below the session title. Show **Copy summary** when there are items to copy. Place **Close session** only beside **Resume session** in the summary. Confirm closing and explain that the history will disappear.
 
 ## Visual acceptance
 
