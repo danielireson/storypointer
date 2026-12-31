@@ -174,10 +174,7 @@ test("the host reconnecting notice replaces the waiting message above the contro
   const notice = page.locator("footer > [role=status]");
   await expect(notice).toHaveText("Waiting for participants");
   await expect(page.locator("header .panel strong")).toHaveText("Planning");
-  const issue = page.locator("#issue-details strong");
-  const panel = await page.locator("header .panel").boundingBox();
-  expect((await issue.boundingBox())!.y).toBeGreaterThan(panel!.y + panel!.height);
-  await expect(issue).toHaveCSS("font", await notice.evaluate((el) => getComputedStyle(el).font));
+  await expect(page.locator("[data-scene] #issue-details strong")).toHaveText("#1 Quick vote 1");
   (await disconnect.promise)();
   await expect(notice).toHaveText("Reconnecting…");
   await expect(page.getByText("Waiting for participants")).toHaveCount(0);

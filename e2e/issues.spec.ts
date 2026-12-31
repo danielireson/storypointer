@@ -40,13 +40,15 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   await button(host, "Improve search").click();
   await expect(p.getByRole("heading", { name: "Improve search" })).toBeVisible();
   await button(host, "Queue").click();
-  const details = host.locator("#issue-details");
+  await expect(host.locator("header")).not.toContainText("Improve search");
+  const details = host.locator("[data-scene] #issue-details");
   await expect(details.locator("strong")).toHaveText("#3 Improve search");
   await expect(p.getByRole("link", { name: "Open link" })).toHaveAttribute(
     "href",
     "https://example.org",
   );
   await expect(details.getByRole("link")).toHaveAttribute("href", "https://example.org");
+  await details.getByRole("link").click({ trial: true });
   await button(p, "Vote 5").click();
   await button(host, "Reveal cards").click();
   await expect(host.getByLabel("Final estimate")).toHaveValue("5");

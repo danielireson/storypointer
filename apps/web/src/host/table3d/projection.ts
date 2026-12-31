@@ -11,9 +11,11 @@ export function projection() {
   const fit = followSize(0, 0);
   const point = new Vector3();
   const edge = new Vector3();
+  let issue: HTMLElement | null = null;
   let nodes = new Map<string, HTMLElement>();
   function bind(canvas: HTMLCanvasElement) {
     const root = canvas.closest("[data-scene]");
+    issue = root?.querySelector<HTMLElement>("#issue-details") ?? null;
     nodes = new Map(
       Array.from(root?.querySelectorAll<HTMLElement>("[data-seat]") ?? [], (node) => [
         node.dataset.seat!,
@@ -28,6 +30,7 @@ export function projection() {
     pose: Pose,
     now: number,
     animate: boolean,
+    stamp = 0,
   ) {
     const targetHeight = Math.max(280, height - pose.reserve);
     const size = fit(width, targetHeight, now, animate && !pose.reserve);
@@ -45,6 +48,16 @@ export function projection() {
     // the real footer replaces the allowance the same points stay put.
     camera.setViewOffset(width, height, 0, (height - safeHeight) / 2, width, height);
     camera.updateMatrixWorld();
+    // Follow the center of the felt as the camera makes room for the results.
+    if (issue) {
+      point.set(0, 0, 0).project(camera);
+      const unit = tableSize(width, safeHeight);
+      const dense = nodes.size > 12;
+      issue.style.setProperty("--felt-center", height * 0.5 * (1 - point.y) + "px");
+      issue.style.setProperty("--felt-width", unit * (dense ? 2.9 : 3.8) + "px");
+      issue.style.setProperty("--felt-height", unit * (dense ? 1.14 : 1.48) + "px");
+      issue.style.setProperty("--issue-opacity", String(1 - stamp));
+    }
     return size.moving;
   }
   function project(

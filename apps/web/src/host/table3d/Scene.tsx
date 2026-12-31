@@ -103,7 +103,8 @@ function Ensemble({ frame, reduced, lite }: { frame: Props; reduced: boolean; li
     ring.visible = agreement.light > 0;
     ring.scale.set(4.45 * agreement.radius, 3.04 * agreement.radius, 1);
     ring.material.opacity = agreement.light;
-    const resize = view.frame(camera, size.width, size.height, pose, now, !reduced);
+    const mark = impression(director.stampAge(now));
+    const resize = view.frame(camera, size.width, size.height, pose, now, !reduced, mark.opacity);
 
     const paper = stocks.current!,
       print = backs.current!;
@@ -157,7 +158,6 @@ function Ensemble({ frame, reduced, lite }: { frame: Props; reduced: boolean; li
       }
       view.project(camera, seat, home, card, turn, pose.emphasis, size.width, size.height);
     }
-    const mark = impression(director.stampAge(now));
     if (stamp.current) {
       stamp.current.visible = mark.opacity > 0;
       stamp.current.scale.setScalar(mark.scale);

@@ -42,16 +42,16 @@ test("quick vote from shared link and manual entry through closure", async ({
   const link = baseURL + "/join?session=" + code;
   if (browserName === "chromium") {
     await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-    const issue = host.locator("header .panel");
-    await issue.waitFor();
+    const session = host.locator("header .panel");
+    await session.waitFor();
     await host.locator("header").evaluate(async (header) => {
       await Promise.all(header.getAnimations().map((animation) => animation.finished));
     });
-    const before = await issue.boundingBox();
+    const before = await session.boundingBox();
     expect(Math.abs(before!.x + before!.width / 2 - 1366 / 2)).toBeLessThan(1);
     await btn(host, "Copy join link").click();
     await expect(btn(host, "Copied")).toBeVisible();
-    expect(await issue.boundingBox()).toEqual(before);
+    expect(await session.boundingBox()).toEqual(before);
     expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(link);
     await expect(btn(host, "Copy join link")).toBeVisible({ timeout: 6000 });
   }
@@ -300,7 +300,9 @@ test("new quick votes keep separate history while re-votes stay on the same item
   await btn(host, "Create session").click();
   await expect(host).toHaveURL(/\/host$/);
   const header = host.locator("header");
-  await expect(header.getByText("Quick vote 1")).toBeVisible();
+  await expect(header).not.toContainText("Quick vote 1");
+  const active = host.locator("[data-scene] #issue-details");
+  await expect(active).toHaveText("#1 Quick vote 1");
   await expect(header.getByText("Voting ad-hoc")).toHaveCount(0);
   const hand = await browser.newPage();
   try {
@@ -338,7 +340,7 @@ test("new quick votes keep separate history while re-votes stay on the same item
     await expect(cards.first()).toContainText("Quick vote 1");
     await expect(cards.last()).toContainText("Quick vote 2");
     await queue.getByRole("button", { name: "New quick vote" }).click();
-    await expect(header.getByText("#3 Quick vote 3")).toBeVisible();
+    await expect(active).toHaveText("#3 Quick vote 3");
     await expect(cards).toHaveCount(3);
     await btn(host, "Queue").click();
     await btn(host, "View summary").click();

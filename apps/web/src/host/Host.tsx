@@ -124,22 +124,12 @@ export default function Host({ s }: { s: Live }) {
       {cues.celebrating && <Confetti />}
       <header className={css.bar}>
         <Brand />
-        <div className={css.issue}>
+        <div className={css.session}>
           <div className="panel row">
             <strong className={css.title} title={v.title}>
               {v.title || "Session"}
             </strong>
             <Progress s={s} />
-          </div>
-          <div key={v.active.id} id="issue-details" className={css.details}>
-            <strong>
-              #{v.queue.findIndex((item) => item.id === v.active.id) + 1} {v.active.title}
-            </strong>
-            {v.active.url && (
-              <a href={v.active.url} rel="noreferrer" target="_blank">
-                {v.active.url}
-              </a>
-            )}
           </div>
         </div>
         <div className={css.tools}>
@@ -185,6 +175,16 @@ export default function Host({ s }: { s: Live }) {
             </div>
           )}
           <div className={css.oval}>
+            <div id="issue-details" className={css.details}>
+              <strong key={v.active.id} title={v.active.title}>
+                #{v.queue.findIndex((item) => item.id === v.active.id) + 1} {v.active.title}
+              </strong>
+              {v.active.url && (
+                <a title={v.active.url} href={v.active.url} rel="noreferrer" target="_blank">
+                  {v.active.url}
+                </a>
+              )}
+            </div>
             <ol
               aria-label="Table roster"
               data-wide={wide}

@@ -21,7 +21,17 @@ for (const mode of ["2d", "3d"])
       else await expect(page.locator('[data-scene="2d"]')).toBeVisible();
       const code = await hostCode(page);
       try {
-        let round = 0;
+        await button("Queue").click();
+        await button("Add issue").click();
+        await page.getByLabel("Title", { exact: true }).fill("Improve search results");
+        await page.getByLabel("Link (optional)").fill("https://example.org/issue/123");
+        await button("Save issue").click();
+        await button("Improve search results").click();
+        await expect(page.locator("[data-scene] #issue-details strong")).toHaveText(
+          "#2 Improve search results",
+        );
+        await button("Queue").click();
+        let round = 1;
         let instance = "";
         for (const size of process.env.PORTRAITS ? [2, 6, 12] : [5, 10, 12, 19, 20]) {
           round++;
@@ -68,7 +78,9 @@ for (const mode of ["2d", "3d"])
           if (process.env.CAPTURE)
             await page.screenshot({ path: info.outputPath("dense" + mode + "-" + size + ".png") });
           const overlaps = await scene.evaluate((root) => {
-            const list = Array.from(root.querySelectorAll("[data-seat] > span, [data-seat] small"));
+            const list = Array.from(
+              root.querySelectorAll("[data-seat] > span, [data-seat] small, #issue-details"),
+            );
             const rects = list.map((el) => el.getBoundingClientRect());
             const hits: string[] = [];
             for (const [i, a] of rects.entries()) {

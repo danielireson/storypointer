@@ -150,6 +150,16 @@ test("long estimates fit their own rows in a compact roster", async ({ page, bas
     await expect(page.getByText("25 / 25 voted")).toBeVisible();
     await button(page, "Reveal cards").click();
     await expect(button(page, "Re-vote")).toBeVisible();
+    await page.setViewportSize({ width: 375, height: 740 });
+    const roster = page.getByRole("list", { name: "Table roster" });
+    const issue = page.locator("[data-scene] #issue-details");
+    const bounds = (await roster.boundingBox())!;
+    const details = (await issue.boundingBox())!;
+    expect(details.y + details.height).toBeLessThanOrEqual(bounds.y + 1);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(
+      (await page.locator("footer").boundingBox())!.y,
+    );
+    expect(await roster.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     await button(page, "Queue").click();
     for (const width of [1280, 1366, 1920]) {
       await page.setViewportSize({ width, height: 720 });

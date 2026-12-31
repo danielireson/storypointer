@@ -12,7 +12,7 @@ The six optional, gitignored exports illustrate composition and hierarchy. Follo
 | --- | --- | --- |
 | [Desktop entry](../tmp/references/design/room_creation_join_entry/screen.png) | [Source](../tmp/references/design/room_creation_join_entry/code.html) | Lead with a preview of the populated table. Place deck setup and joining side by side below it. |
 | [Mobile entry](../tmp/references/design/mobile_join_entry/screen.png) | [Source](../tmp/references/design/mobile_join_entry/code.html) | Show the room and deck first, then name, optional password and a Participant or Observer choice. |
-| [Host table](../tmp/references/design/host_table_planning_poker/screen.png) | [Source](../tmp/references/design/host_table_planning_poker/code.html) | Arrange seated figures and name tags around the oval. Keep the issue and vote count above the table and the flip controls below it. |
+| [Host table](../tmp/references/design/host_table_planning_poker/screen.png) | [Source](../tmp/references/design/host_table_planning_poker/code.html) | Arrange seated figures and name tags around the oval. Keep the issue on the felt, the vote count above the table and the flip controls below it. |
 | [Private hand](../tmp/references/design/mobile_controller_2d_card_hand/screen.png) | [Source](../tmp/references/design/mobile_controller_2d_card_hand/code.html) | Show the selected card large on sage, with voting cards within thumb reach. |
 | [Reveal](../tmp/references/design/vote_reveal_flip_consensus/screen.png) | [Source](../tmp/references/design/vote_reveal_flip_consensus/code.html) | Keep participants in place as cards turn face-up. Ring the high and low votes and group the distribution with the final estimate control. |
 | [Session wrap-up](../tmp/references/design/session_summary_history/screen.png) | [Source](../tmp/references/design/session_summary_history/code.html) | Lead with session totals and a copy action, then list expandable rounds with their agreed estimates. |
@@ -24,16 +24,16 @@ Use the shared [three-card logo](../apps/web/src/shared/logo.svg) with **Storypo
 | Position | Contents |
 | --- | --- |
 | Left | Wordmark |
-| Viewport center | A single line with the session name, voting status and vote count. Center the numbered issue underneath. |
+| Viewport center | A single line with the session name, voting status and vote count. |
 | Right | **Copy join link**, timer and **Queue** without an enclosing panel |
 
-Keep the session name on one line with an ellipsis when necessary. Wrap the active issue title and linked URL below the panel. Preserve line breaks and allow long details to scroll in place so the table remains usable. Show the current accepted estimate with the results.
+Keep the session name on one line with an ellipsis when necessary. Center the numbered title and optional clickable URL on the felt, clear of the cards. Keep long titles scrollable and truncate long link text. On compact tables put them above the roster within the felt. Show the current accepted estimate with the results.
 
 Keep the session panel and footer centered as the copy label changes or a sidebar opens. At intermediate widths the session panel can move to its own row. Share the join URL through the copy control. Restore its label after 2.5 seconds of success feedback and offer manual selection on clipboard failure. Keep session codes, QR codes and invitation prompts off the table.
 
 Size the issue queue to 32% of the viewport, bounded by 360px and 480px and capped at the viewport width. Keep each title on one line with an ellipsis and expose the full title on hover. Place the sidebar between header and footer, without a left border, shadow or slide animation. Reframe the table in the remaining space on desktop. On smaller screens let the sidebar overlay the stage and keep the queue toggle reachable.
 
-Above the footer actions, use one space for **Waiting for participants** while there are no voting seats, **Waiting for a vote** once seated, **Reconnecting…** and **Discussion time is up**. Prioritise connection problems. Match the waiting text to the session name. Clear expiry feedback after three seconds or a view change and never replay it on reload.
+Above the footer actions, use one space for **Waiting for participants** while there are no voting seats, **Waiting for a vote** once seated, **Reconnecting…** and **Discussion time is up**. Prioritise connection problems. Clear expiry feedback after three seconds or a view change and never replay it on reload.
 
 ## Phone layouts
 
