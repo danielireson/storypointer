@@ -60,10 +60,12 @@ export default function Hand({ s }: { s: Live }) {
               ))}
             </section>
           ) : (
-            <section className={css.pick}>
+            <section className={css.pick + " " + css.picker} aria-label="Your secret pick">
               <b>Your secret pick</b>
               {v.pick !== null ? (
-                <strong data-long={v.pick.length > 3}>{v.pick}</strong>
+                <strong data-long={v.pick.length > 3} data-wide={v.pick.length > 12}>
+                  {v.pick}
+                </strong>
               ) : (
                 <h2>{v.canVote ? "Pick a card" : "You can vote next round"}</h2>
               )}

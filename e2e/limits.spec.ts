@@ -121,8 +121,12 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   );
   await checkWidth(hand);
   const label = deck.at(-1)!;
+  const preview = hand.getByRole("region", { name: "Your secret pick" });
+  const height = (await preview.boundingBox())!.height;
   await button(hand, "Vote " + label).click();
   await expect(button(hand, "Withdraw " + label)).toBeVisible();
+  expect((await preview.boundingBox())!.height).toBe(height);
+  expect(await preview.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
   await button(host, "Reveal cards").click();
   await expect(host.locator("[data-seat]")).toContainText(label);
   await checkWidth(hand);
@@ -243,5 +247,50 @@ test("small touch controllers preserve bottom insets and zoom while voting", asy
     await checkWidth(hand);
   } finally {
     await hand.close();
+  }
+});
+
+test("the private pick and deck stay in place when selecting, swapping and withdrawing", async ({
+  page: host,
+  context,
+}) => {
+  await blockScene(host);
+  await host.goto("/");
+  await button(host, "Create session").click();
+  const hand = await context.newPage();
+  await hand.goto(await invite(host));
+  await hand.getByLabel("Your name").fill("Robin");
+  await button(hand, "Join session").click();
+  const pick = hand.getByRole("region", { name: "Your secret pick" });
+  const deck = hand.getByRole("region", { name: "Your cards" });
+  await expect(deck).toBeVisible();
+  await hand.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [667, 320],
+    [1280, 1024],
+  ] as const) {
+    await hand.setViewportSize({ width, height });
+    const layout = async () =>
+      Promise.all(
+        [pick, deck].map((el) =>
+          el.evaluate((node) => {
+            const rect = node.getBoundingClientRect();
+            return [rect.y + scrollY, rect.height];
+          }),
+        ),
+      );
+    const before = await layout();
+    for (const [name, next] of [
+      ["Vote 3", "Withdraw 3"],
+      ["Vote 8", "Withdraw 8"],
+      ["Withdraw 8", "Vote 8"],
+    ] as const) {
+      await button(hand, name).click();
+      await expect(button(hand, next)).toBeEnabled();
+      expect(await layout(), width + "px: " + name).toEqual(before);
+      expect(await pick.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+    }
   }
 });

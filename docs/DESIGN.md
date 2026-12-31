@@ -39,7 +39,7 @@ Above the footer actions, use one space for **Waiting for participants** while t
 
 ## Phone layouts
 
-Place joining ahead of creating a table on narrow screens. On short phones keep both actions in the first viewport with the default entry form. Keep the issue, confirmed pick and deck together. Use at least 44 CSS pixels per card in both dimensions, including on short screens. Keep bottom controls clear of the device inset.
+Place joining ahead of creating a table on narrow screens. On short phones keep both actions in the first viewport with the default entry form. Keep the issue, confirmed pick and deck together. Reserve a fixed height for the private pick at each breakpoint so voting, swapping and withdrawing never move the deck. Use at least 44 CSS pixels per card in both dimensions, including on short screens. Keep bottom controls clear of the device inset.
 
 On host viewports up to 720 CSS pixels wide or 450 pixels tall use the compact roster for every seat count. At widths up to 720px center the wordmark above one row of sharing, timer and queue controls. Below 360px, show the copy icon with its accessible label. Place the manual copy field below the controls. Put the vote beside the name. Keep host actions available and the queue scrollable. Use the larger tabletop layouts below when space permits.
 
