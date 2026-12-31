@@ -32,7 +32,7 @@ it("rejects bad headers, sizes and unsafe links before mutation", () => {
   expect(preview(Array(101).fill("a").join("\n"), false).errors).toHaveLength(1);
 });
 it("checks the exact source byte budget and fields", () => {
-  const title = "t".repeat(240);
+  const title = "t".repeat(500);
   const url = "https://example.org/".padEnd(2048, "x");
   const csv = (a: string, b: string) => preview(["title,url", [a, b].join(",")].join("\n"), true);
   expect(csv(title, url).errors).toEqual([]);

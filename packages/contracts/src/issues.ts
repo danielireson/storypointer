@@ -1,8 +1,9 @@
 import { z } from "zod";
+export const issueTitleLimit = 500;
 export const issueInput = z.strictObject({
   title: z
     .string()
-    .max(240)
+    .max(issueTitleLimit)
     .refine((s) => s.trim().length > 0, "Enter a title"),
   url: z
     .string()

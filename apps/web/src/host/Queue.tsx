@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { ArrowUp, ArrowDown, Plus, Trash2, Zap } from "lucide-react";
-import { issueInput, type IssueInput } from "@storypointer/contracts";
+import { issueInput, issueTitleLimit, type IssueInput } from "@storypointer/contracts";
 import { preview, fileLimit } from "./import.ts";
 import type { Live } from "../session/useSession.ts";
 import { InlineAlert } from "../shared/ui.tsx";
@@ -88,7 +88,7 @@ function Editor({ s, close }: { s: Live; close: () => void }) {
         >
           <label>
             Title
-            <input ref={inputRef} name="title" required maxLength={240} />
+            <input ref={inputRef} name="title" required maxLength={issueTitleLimit} />
           </label>
           <label>
             Link (optional)

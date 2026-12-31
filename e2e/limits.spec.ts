@@ -52,8 +52,11 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
     expect(box.y).toBeCloseTo(modeRow.y);
     left = box.x + box.width + 8;
   }
+  const title = "T".repeat(500);
+  const input = host.getByLabel("Title", { exact: true });
+  await input.fill(title + "x");
+  await expect(input).toHaveValue(title);
   await button(host, "CSV").click();
-  const title = "T".repeat(240);
   const field = host.getByLabel("CSV contents");
   const batch =
     "title,url\n" +

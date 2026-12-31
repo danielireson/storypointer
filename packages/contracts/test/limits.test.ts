@@ -40,7 +40,7 @@ it("validates timer durations before dispatch", () => {
 
 it("admits maximum-length issues, treats web links as data and rejects credential URLs", () => {
   const row = {
-    title: "T".repeat(240),
+    title: "T".repeat(500),
     url: "https://example.org/".padEnd(2048, "p"),
   };
   expect(issueInput.parse(row)).toEqual(row);
