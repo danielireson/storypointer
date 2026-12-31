@@ -89,7 +89,7 @@ export function Status({ s, waiting = false }: { s: Live; waiting?: boolean }) {
   const notice = !s.online
     ? "Reconnecting…"
     : s.error || (!v.hostPresent ? "Waiting for the host to return" : "");
-  const inline = notice && v.role !== "host";
+  const inline = notice && (v.role !== "host" || v.phase === "summary");
   const message =
     notice ||
     (expired

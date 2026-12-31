@@ -152,9 +152,7 @@ test("host and mobile player see a centered status while restoring a table", asy
   await hand.close();
 });
 
-test("the host reconnecting notice replaces the waiting message above the controls", async ({
-  page,
-}) => {
+async function controlConnection(page: Page) {
   await blockScene(page);
   const disconnect = Promise.withResolvers<() => void>();
   const reconnect = Promise.withResolvers<void>();
@@ -168,6 +166,13 @@ test("the host reconnecting notice replaces the waiting message above the contro
       void ws.close();
     });
   });
+  return { disconnect, reconnect };
+}
+
+test("the host reconnecting notice replaces the waiting message above the controls", async ({
+  page,
+}) => {
+  const { disconnect, reconnect } = await controlConnection(page);
   await page.goto("/");
   await page.getByLabel("Session name").fill("Planning");
   await button(page, "Create session").click();
@@ -183,4 +188,28 @@ test("the host reconnecting notice replaces the waiting message above the contro
   await button(page, "View summary").click();
   page.once("dialog", (d) => d.accept());
   await button(page, "Close session").click();
+});
+
+test("summary actions have icons and reconnecting shows an inline alert until recovery", async ({
+  page,
+}) => {
+  const { disconnect, reconnect } = await controlConnection(page);
+  await page.goto("/");
+  await button(page, "Create session").click();
+  await button(page, "View summary").click();
+  const resume = button(page, "Resume session");
+  const close = button(page, "Close session");
+  for (const action of [resume, close])
+    await expect(action.locator('svg[aria-hidden="true"]')).toBeVisible();
+  (await disconnect.promise)();
+  const alert = page.getByRole("alert");
+  await expect(alert).toHaveClass("inline-alert");
+  await expect(alert).toHaveText("Reconnecting…");
+  await expect(alert.locator("svg")).toBeVisible();
+  await expect(resume).toBeDisabled();
+  await expect(close).toBeDisabled();
+  reconnect.resolve();
+  await expect(alert).toHaveCount(0);
+  await expect(resume).toBeEnabled();
+  await expect(close).toBeEnabled();
 });

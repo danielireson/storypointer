@@ -1,5 +1,6 @@
 import { Comparison } from "./Comparison.tsx";
 import { useState } from "react";
+import { CircleX, Play } from "lucide-react";
 import type { Live } from "../session/useSession.ts";
 import { Brand, Copy, Status } from "../shared/ui.tsx";
 import { navigate } from "./Queue.tsx";
@@ -40,7 +41,7 @@ function CloseSession({ s }: { s: Live }) {
         confirm("Close session? All history will disappear.") && s.send({ type: "close" })
       }
     >
-      Close session
+      <CircleX aria-hidden="true" /> Close session
     </button>
   );
 }
@@ -59,7 +60,7 @@ export function Wrap({ s }: { s: Live }) {
         <h1>{title || "Your session"}</h1>
         <div className={"row " + css.actions}>
           <button disabled={!s.online || !!s.pending} onClick={() => navigate(s, "resume")}>
-            Resume session
+            <Play aria-hidden="true" /> Resume session
           </button>
           <CloseSession s={s} />
           {text && <Copy text={text} label="Copy summary" />}
