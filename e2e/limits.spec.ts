@@ -71,8 +71,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await field.fill(batch);
   await button(host, "Add 100 issues").click();
   await expect(host.locator("aside ol > li")).toHaveCount(101);
-  await button(host, "98").scrollIntoViewIfNeeded();
-  await expect(button(host, "98")).toBeInViewport();
+  await expect(button(host, "98")).toBeInViewport({ ratio: 1 });
   const drawer = host.getByRole("complementary");
   expect((await drawer.boundingBox())!.width).toBeGreaterThan(320);
   for (const width of [1366, 1024]) {

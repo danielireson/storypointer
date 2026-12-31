@@ -180,3 +180,35 @@ test("quick votes can be moved and removed on a phone", async ({ page }) => {
   await page.reload();
   await expect(active).toHaveText("Quick vote 3");
 });
+
+test("adding issues scrolls the queue to the newest card without changing the active issue", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await button(page, "Create session").click();
+  await button(page, "Queue").click();
+  const queue = page.getByRole("complementary", { name: "Queue" });
+  async function expectLast(title: string) {
+    await expect(button(page, title)).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() => queue.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
+      .toBeLessThan(1);
+  }
+  await button(page, "Add issue").click();
+  await button(page, "Paste").click();
+  await page
+    .getByLabel("One title or URL per line")
+    .fill(Array.from({ length: 30 }, (_, i) => "Task " + (i + 1)).join("\n"));
+  await button(page, "Add 30 issues").click();
+  await expectLast("Task 30");
+  await button(page, "Add issue").click();
+  await page.getByLabel("Title", { exact: true }).fill("Last issue");
+  await button(page, "Save issue").click();
+  await expectLast("Last issue");
+  await expect(button(page, "Quick vote 1")).toHaveAttribute("aria-current", "true");
+  await button(page, "New quick vote").click();
+  await expectLast("Quick vote 2");
+  await button(page, "Task 1").click();
+  await expect(button(page, "Task 1")).toHaveAttribute("aria-current", "true");
+  await expect(button(page, "Task 1")).toBeInViewport({ ratio: 1 });
+});

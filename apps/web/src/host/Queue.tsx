@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { ArrowUp, ArrowDown, Plus, Trash2, Zap } from "lucide-react";
 import { issueInput, issueTitleLimit, type IssueInput } from "@storypointer/contracts";
 import { preview, fileLimit } from "./import.ts";
@@ -178,9 +178,16 @@ export default function Queue({ s }: { s: Live }) {
   const [open, show] = useState(false);
   const v = s.view;
   const selected = useRef<HTMLLIElement>(null);
-  useEffect(() => {
-    selected.current?.scrollIntoView({ block: "nearest" });
-  }, [v.active.id, v.queueVersion]);
+  const previousLength = useRef(v.queue.length);
+  useLayoutEffect(() => {
+    // The queue update can arrive before the editor closes and restores focus.
+    if (open) return;
+    const appended = v.queue.length > previousLength.current;
+    previousLength.current = v.queue.length;
+    const drawer = selected.current?.closest("aside");
+    if (appended && drawer) drawer.scrollTop = drawer.scrollHeight;
+    else selected.current?.scrollIntoView({ block: "nearest" });
+  }, [open, v.active.id, v.queueVersion, v.queue.length]);
   const disabled = !!s.pending || !s.online;
   return (
     <>
