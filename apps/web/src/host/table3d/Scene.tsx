@@ -281,7 +281,7 @@ function Scene(props: Props) {
       frameloop="demand"
       shadows={lite ? false : "percentage"}
       dpr={quality !== "full" ? 1 : lite ? 1.25 : 1.5}
-      gl={{ alpha: true, antialias: false }}
+      gl={{ alpha: true, antialias: true }}
     >
       <Stage {...props} start={start} lite={lite} quality={quality} setQuality={setQuality} />
     </Canvas>
