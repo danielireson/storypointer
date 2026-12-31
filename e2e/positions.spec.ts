@@ -35,17 +35,13 @@ test("departures preserve frozen seat positions and exact half points in the fal
     await expect(btn("Revealing…")).toBeVisible();
     const positions = () => anchor.evaluate((el: HTMLElement) => [el.style.left, el.style.top]);
     const before = await positions();
-    await btn("Participants").click();
-    page.once("dialog", (d) => d.accept());
-    await btn("Remove First").click();
-    await expect(btn("Remove Second")).toBeFocused();
+    await send(clients[0]!, { type: "leave" }, instance);
     await expect(page.getByText("2 / 2 voted")).toBeVisible();
     const late = io(origin, { transports: ["websocket"] });
     clients.push(late);
     await send(late, { type: "join", name: "First", code });
     await expect(page.locator("[data-seat]")).toHaveCount(2);
     expect(await positions()).toEqual(before);
-    await btn("Participants").click();
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.setViewportSize({ width: 1024, height: 768 });
     time = 3000;

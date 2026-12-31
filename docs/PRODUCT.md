@@ -15,7 +15,7 @@ The shared table is the defining experience. Protect privacy, legibility and uni
 ## Rooms and roles
 
 - **Host view.** The desktop window shows only shareable information and host controls. The session code remains available in the join link. Keep the copyable participant link, active issue, queue, voting progress and results available on the host screen. Hosting alone never adds a vote.
-- **Host.** Creates the room, manages issues, removes participants, controls the timer, records estimates and closes the room. Only the host can reveal by default. The optional wider permission lets any connected participant reveal from a controller. It grants no other controls.
+- **Host.** Creates the room, manages issues, controls the timer, records estimates and closes the room. Only the host can reveal by default. The optional wider permission lets any connected participant reveal from a controller. It grants no other controls.
 - **Participant.** Join via a shared link or manual code. A link opens `/join?session=…` and prefills an editable session code. Enter a display name unique in the room after trimming and ignoring case. Check the session on submission and prompt for a password only if required. Keep the private hand lightweight and entirely 2D. Show the active issue, progress, own pick and role.
 - **Observer.** May join directly or switch roles. Show the issue, progress and public results. Exclude observers from seating, voting, reveal controls and calculations.
 - **Defaults.** Prefill the session name with the host’s local date and use that date if the field is cleared. Start with no password, Fibonacci, the unsure card enabled and manual reveal. Allow configuration before creation. Keep the deck fixed for the room.

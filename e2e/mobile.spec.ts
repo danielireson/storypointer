@@ -56,6 +56,7 @@ test("a touch host and private hand can finish a round at phone widths", async (
     await expect(action(hand, "Join session")).toBeEnabled();
     await inspect(hand, "join");
     await action(hand, "Join session").tap();
+    await expect(host.locator("[data-seat] button")).toHaveCount(0);
     await action(hand, "Vote 3").tap();
     await expect(hand.locator("header .brand")).toHaveCSS("flex-direction", "row");
     await expect(action(hand, "Withdraw 3")).toBeVisible();
@@ -240,7 +241,7 @@ test("mobile host centers the brand and keeps every toolbar action on one line",
         return { x, y, width, height, right };
       }),
     );
-    expect(controls).toHaveLength(6);
+    expect(controls).toHaveLength(5);
     for (const control of controls) {
       expect(control.x).toBeGreaterThanOrEqual(0);
       expect(control.right).toBeLessThanOrEqual(width);

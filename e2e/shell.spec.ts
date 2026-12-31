@@ -312,9 +312,7 @@ test("custom scale alerts fit on one line on a narrow phone", async ({ page }) =
   }
 });
 
-test("host switches between queue and participants without losing an issue draft", async ({
-  page,
-}) => {
+test("host has a single queue sidebar and returns focus on escape", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/");
   await page.getByRole("button", { name: "Create session" }).click();
@@ -329,22 +327,13 @@ test("host switches between queue and participants without losing an issue draft
   await page.getByRole("button", { name: "Add issue" }).click();
   const field = page.getByLabel("Title", { exact: true });
   await field.fill("Unfinished issue");
-  await people.click();
-  await expect(panel).toHaveAccessibleName("Participants");
-  await expect(panel.getByText("No participants yet")).toBeVisible();
-  await expect(field).toBeHidden();
-  await expect(queue).toHaveAttribute("aria-expanded", "false");
-  await expect(people).toHaveAttribute("aria-expanded", "true");
-  await queue.click();
-  await expect(field).toBeVisible();
-  await expect(field).toHaveValue("Unfinished issue");
-  await people.click();
+  await expect(people).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
-  await expect(people).toBeFocused();
+  await expect(queue).toBeFocused();
 });
 
-test("host footer stays centered when either sidebar opens", async ({ page }) => {
+test("host footer stays centered when the queue opens", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Create session" }).click();
   await expect(page.locator("footer .panel")).toBeVisible();
@@ -362,18 +351,17 @@ test("host footer stays centered when either sidebar opens", async ({ page }) =>
       }
     };
     await centered();
-    for (const name of ["Queue", "Participants"]) {
-      const toggle = page.getByRole("button", { name, exact: true });
-      await toggle.click();
-      const sidebar = page.getByRole("complementary", { name });
-      await expect(sidebar).toHaveCSS("border-left-width", "0px");
-      await centered();
-      const side = (await sidebar.boundingBox())!;
-      expect(side.y + side.height).toBeLessThanOrEqual(
-        (await page.locator("footer").boundingBox())!.y + 1,
-      );
-      await toggle.click();
-      await centered();
-    }
+    const name = "Queue";
+    const toggle = page.getByRole("button", { name, exact: true });
+    await toggle.click();
+    const sidebar = page.getByRole("complementary", { name });
+    await expect(sidebar).toHaveCSS("border-left-width", "0px");
+    await centered();
+    const side = (await sidebar.boundingBox())!;
+    expect(side.y + side.height).toBeLessThanOrEqual(
+      (await page.locator("footer").boundingBox())!.y + 1,
+    );
+    await toggle.click();
+    await centered();
   }
 });

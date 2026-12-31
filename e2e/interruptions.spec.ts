@@ -90,7 +90,7 @@ test("a cancelled countdown, live motion preference, reload and context loss pre
     await send(second, { type: "keep" });
     await expect(button("Re-vote")).toBeVisible();
     await expect.poll(printed).toEqual(["0", "0"]);
-    await button("Participants").click();
+    await button("Queue").click();
     await expect
       .poll(() =>
         space.evaluate(
@@ -105,7 +105,7 @@ test("a cancelled countdown, live motion preference, reload and context loss pre
     await expect(space).toHaveAttribute("data-scene", "2d");
     await expect(seats.nth(0)).toContainText("34High");
     await expect(seats.nth(1)).toContainText("5Low");
-    await button("Participants").click();
+    await button("Queue").click();
     await button("Re-vote").click();
     await expect(vote("0 / 2 voted")).toBeVisible();
     await expect(space).not.toContainText("34");

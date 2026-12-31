@@ -56,17 +56,17 @@ test("protected release rehearsal from private import to size estimate and closu
   await expect(spectator!.getByText("<b>literal</b>")).toBeVisible();
   await spectator!.reload();
   await expect(spectator!.getByText("Observing")).toBeVisible();
-  host.once("dialog", (dlg) => dlg.accept());
-  await btn(host, "Participants").click();
-  await btn(host, "Remove Nia").click();
-  await expect(d!.getByText("You were removed")).toBeVisible();
+  await host.locator('[data-seat] > [title="Nia"]').hover();
+  await expect(host.locator("[data-seat] button")).toHaveCount(0);
+  d!.once("dialog", (dlg) => dlg.accept());
+  await btn(d!, "Leave session").click();
+  await expect(d!.getByText("You left the session")).toBeVisible();
   await expect(d!.getByRole("button")).toHaveCount(1);
   await expect(btn(d!, "Back to home")).toBeInViewport();
   await btn(d!, "Back to home").click();
   await expect(d!).toHaveURL(new URL("/", link).href);
   await d!.goto(link);
   await people[3]!.join();
-  await btn(host, "Participants").click();
   await btn(host, "Start timer").click();
   for (const [index, value] of ["S", "M", "M", "L"].entries())
     await btn(people[index]!.page, "Vote " + value).click();
