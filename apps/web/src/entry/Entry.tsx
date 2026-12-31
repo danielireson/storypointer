@@ -6,7 +6,10 @@ import {
   resolveDeck,
   type Failure,
 } from "@storypointer/contracts";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
+import { useMedia } from "../shared/useMedia.ts";
+import voting from "./voting.mp4";
+import revealed from "./revealed.webp";
 import { ArrowRight, Users, Presentation } from "lucide-react";
 import { inviteCode, type Session } from "../session/useSession.ts";
 import { Brand, InlineAlert } from "../shared/ui.tsx";
@@ -22,90 +25,26 @@ const formErrors: Record<Failure, string> = {
   offline: "Check your connection",
 };
 
-const names = ["Maya", "Liam", "Priya", "Devon", "Emma", "Noah", "Sofia", "Marcus"];
-const votes = [3, 5, 8, 5, 3, 8, 5, 3];
-const average = votes.reduce((sum, vote) => sum + vote, 0) / votes.length;
-function shuffledDelays() {
-  const delays = votes.map((_, i) => 200 + i * 180);
-  for (let i = delays.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [delays[i], delays[j]] = [delays[j]!, delays[i]!];
-  }
-  return delays;
-}
-function previewTilts() {
-  const angles: number[] = [];
-  const signed = (degrees: number) => (Math.random() < 0.5 ? -degrees : degrees);
-  // Pair seats across the vertical centreline. Give one a stronger tilt so
-  // opposite cards cannot land at matching or mirrored angles.
-  for (const [left, right] of [
-    [3, 0],
-    [2, 1],
-    [5, 6],
-    [4, 7],
-  ] as const) {
-    const mild = signed(4 + Math.random() * 8);
-    const strong = signed(22 + Math.random() * 8);
-    [angles[left], angles[right]] = Math.random() < 0.5 ? [mild, strong] : [strong, mild];
-  }
-  return angles;
-}
 function Preview() {
-  const [delays] = useState(shuffledDelays);
-  const [tilts] = useState(previewTilts);
+  const compact = useMedia("(max-width: 720px) and (max-height: 680px)");
+  const reduced = useMedia("(prefers-reduced-motion: reduce)");
+  const [failed, setFailed] = useState(false);
+  if (compact) return null;
+  if (reduced || failed) return <img className={styles.preview} src={revealed} alt="" />;
   return (
-    <div className={styles.preview} aria-hidden="true">
-      <div className={styles.felt}>
-        <span className={"mono " + styles.progress}>
-          <span>Voting…</span>
-          <span>Average {average}</span>
-        </span>
-        {names.map((name, i) => {
-          const angle = (Math.PI * (i + 0.5)) / 4;
-          return (
-            <div
-              key={name}
-              className={styles.seat}
-              data-near={Math.sin(angle) > 0}
-              style={{
-                left: 50 + 54 * Math.cos(angle) + "%",
-                top: 50 + 54 * Math.sin(angle) + "%",
-              }}
-            >
-              <span>{name}</span>
-              <i style={{ background: ["#354c48", "#c58059", "#7b89a8", "#47815f"][i % 4] }} />
-            </div>
-          );
-        })}
-        {votes.map((vote, i) => {
-          const angle = (Math.PI * (i + 0.5)) / 4;
-          const x = Math.cos(angle);
-          const y = Math.sin(angle);
-          return (
-            <div
-              key={names[i]}
-              className={styles.card}
-              style={
-                {
-                  left: 50 + 35 * x + "%",
-                  top: 50 + (Math.abs(x) > 0.8 ? 44 : 35) * y + "%",
-                  rotate: tilts[i] + "deg",
-                  "--from": `translate(${100 * x}px, ${28 * y}px) rotate(${tilts[i]! * 0.7}deg) scale(.75)`,
-                  animationDelay: delays[i] + "ms",
-                } as CSSProperties
-              }
-            >
-              <div className={styles.flip}>
-                <span className="back">◆</span>
-                <span className={styles.face}>{vote}</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <video
+      className={styles.preview}
+      aria-hidden="true"
+      src={voting}
+      poster={revealed}
+      muted
+      playsInline
+      autoPlay
+      onError={() => setFailed(true)}
+    />
   );
 }
+
 export default function Entry({ s }: { s: Session }) {
   const joining = location.pathname === "/join";
   const [code, setCode] = useState(inviteCode);
