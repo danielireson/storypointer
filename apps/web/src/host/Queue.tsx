@@ -188,12 +188,12 @@ export default function Queue({ s }: { s: Live }) {
       {open ? (
         <Editor s={s} close={() => show(false)} />
       ) : (
-        <>
+        <div className={css.actions}>
           <NewQuickVote s={s} />
           <button autoFocus onClick={() => show(true)}>
             Add issue
           </button>
-        </>
+        </div>
       )}
       <ol className={css.queue}>
         {v.queue.map((item, i) => (
@@ -203,9 +203,6 @@ export default function Queue({ s }: { s: Live }) {
               disabled={disabled || !!v.deadline || item.id === v.active.id}
               onClick={() => navigate(s, item.id)}
             >
-              <span aria-hidden="true" className={css.number}>
-                #{i + 1}
-              </span>
               <span className={css.title} title={item.title}>
                 {item.title}
               </span>

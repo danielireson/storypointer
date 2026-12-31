@@ -307,7 +307,7 @@
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   width: min(40%, 360px);
   max-height: 32%;
   text-align: center;
@@ -329,7 +329,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 .space[data-scene="2d"] .oval:has([data-density="dense"]) .details {
   width: 27%;
@@ -338,7 +338,7 @@
 .space[data-scene="3d"] .details {
   top: var(--felt-center, 50%);
   width: min(360px, var(--felt-width, 24%));
-  max-height: max(44px, var(--felt-height, 14%));
+  max-height: max(48px, var(--felt-height, 14%));
   opacity: var(--issue-opacity, 1);
 }
 .space[data-scene="compact"] .oval {

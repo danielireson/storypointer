@@ -34,7 +34,10 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await expect(initial).toHaveAttribute("aria-current", "true");
   expect((await add.boundingBox())!.y).toBeLessThan((await initial.boundingBox())!.y);
   const quickBox = (await quick.boundingBox())!;
-  expect(quickBox.y + quickBox.height).toBeLessThanOrEqual((await add.boundingBox())!.y);
+  const addBox = (await add.boundingBox())!;
+  expect(quickBox.y).toBeCloseTo(addBox.y);
+  expect(quickBox.width).toBeCloseTo(addBox.width);
+  expect(quickBox.x + quickBox.width).toBeLessThan(addBox.x);
   await expect(host.getByRole("heading", { name: "Quick votes" })).toHaveCount(0);
   const participants = host.getByRole("heading", { name: "Participants", exact: true });
   await expect(participants).toHaveCount(0);
@@ -82,7 +85,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
     await host.setViewportSize({ width, height: 768 });
     await expect(panel).toBeInViewport({ ratio: 1 });
     const detail = host.locator("#issue-details");
-    await expect(detail.locator("strong")).toHaveText("#2 " + title);
+    await expect(detail.locator("strong")).toHaveText(title);
     expect(await detail.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     const centers = await panel.locator("strong, .pill, .mono").evaluateAll((items) =>
       items.map((item) => {

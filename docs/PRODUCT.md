@@ -79,7 +79,7 @@ Acceptance discards unpublished choices. Leaving the round clears the discussion
 
 Add a title with an optional link, paste one title or URL per line, or import CSV with a required `title` column and optional `url`. Ignore extra columns. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Retain the last accepted estimate in the queue and summary through re-votes and revisits until a new estimate is accepted. Only mark the current attempt accepted after the host confirms it.
 
-Start the queue with **Quick vote 1**. Append each new quick vote and select it immediately. Use the current queue position for the number displayed with each card and with the active title on the host table. Quick vote names stay fixed when their position changes.
+Start the queue with **Quick vote 1**. Append each new quick vote and select it immediately. Show titles without queue position prefixes. Quick vote names stay fixed when their position changes.
 
 The host can remove any card after confirmation. Removing the active card discards private picks and selects the next card, falling back to the previous one or a fresh quick vote if the queue is empty. Block active removal during the reveal countdown. Removing a different card leaves voting untouched. Keep revealed attempts and accepted estimates in the summary. Omit removed items that were never revealed.
 

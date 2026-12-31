@@ -28,7 +28,7 @@ for (const mode of ["2d", "3d"])
         await button("Save issue").click();
         await button("Improve search results").click();
         await expect(page.locator("[data-scene] #issue-details strong")).toHaveText(
-          "#2 Improve search results",
+          "Improve search results",
         );
         await button("Queue").click();
         let round = 1;

@@ -302,7 +302,7 @@ test("new quick votes keep separate history while re-votes stay on the same item
   const header = host.locator("header");
   await expect(header).not.toContainText("Quick vote 1");
   const active = host.locator("[data-scene] #issue-details");
-  await expect(active).toHaveText("#1 Quick vote 1");
+  await expect(active).toHaveText("Quick vote 1");
   await expect(header.getByText("Voting ad-hoc")).toHaveCount(0);
   const hand = await browser.newPage();
   try {
@@ -340,7 +340,7 @@ test("new quick votes keep separate history while re-votes stay on the same item
     await expect(cards.first()).toContainText("Quick vote 1");
     await expect(cards.last()).toContainText("Quick vote 2");
     await queue.getByRole("button", { name: "New quick vote" }).click();
-    await expect(active).toHaveText("#3 Quick vote 3");
+    await expect(active).toHaveText("Quick vote 3");
     await expect(cards).toHaveCount(3);
     await btn(host, "Queue").click();
     await btn(host, "View summary").click();

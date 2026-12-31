@@ -1,3 +1,11 @@
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.actions button {
+  padding-inline: 6px;
+}
 .modes {
   display: flex;
   gap: 8px;
@@ -37,10 +45,6 @@
   display: block;
   max-width: 40%;
   flex-shrink: 0;
-}
-.number {
-  color: var(--pine);
-  font-variant-numeric: tabular-nums;
 }
 .queue button[aria-current="true"] {
   background: var(--felt);

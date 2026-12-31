@@ -177,7 +177,7 @@ export default function Host({ s }: { s: Live }) {
           <div className={css.oval}>
             <div id="issue-details" className={css.details}>
               <strong key={v.active.id} title={v.active.title}>
-                #{v.queue.findIndex((item) => item.id === v.active.id) + 1} {v.active.title}
+                {v.active.title}
               </strong>
               {v.active.url && (
                 <a title={v.active.url} href={v.active.url} rel="noreferrer" target="_blank">
