@@ -309,16 +309,52 @@
   flex-direction: column;
   gap: 8px;
   width: min(40%, 360px);
-  max-height: 32%;
+  height: 32%;
+  container: felt / size;
+  justify-content: center;
   text-align: center;
   color: var(--pine);
   font: 650 clamp(15px, 3cqh, 22px)/1.2 var(--display);
 }
 .details strong {
-  overflow: auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
   overflow-wrap: anywhere;
   text-wrap: balance;
   font-weight: inherit;
+}
+/* Fit whole lines at 1.2em each. A link and its gap take another 27px. */
+@container felt (height < 4.8em) {
+  .details strong {
+    -webkit-line-clamp: 3;
+  }
+}
+@container felt (height < calc(4.8em + 27px)) {
+  .details:has(a) strong {
+    -webkit-line-clamp: 3;
+  }
+}
+@container felt (height < 3.6em) {
+  .details strong {
+    -webkit-line-clamp: 2;
+  }
+}
+@container felt (height < calc(3.6em + 27px)) {
+  .details:has(a) strong {
+    -webkit-line-clamp: 2;
+  }
+}
+@container felt (height < 2.4em) {
+  .details strong {
+    -webkit-line-clamp: 1;
+  }
+}
+@container felt (height < calc(2.4em + 27px)) {
+  .details:has(a) strong {
+    -webkit-line-clamp: 1;
+  }
 }
 .details a {
   flex: none;
@@ -333,12 +369,12 @@
 }
 .space[data-scene="2d"] .oval:has([data-density="dense"]) .details {
   width: 27%;
-  max-height: 21%;
+  height: max(48px, 17%);
 }
 .space[data-scene="3d"] .details {
   top: var(--felt-center, 50%);
   width: min(360px, var(--felt-width, 24%));
-  max-height: max(48px, var(--felt-height, 14%));
+  height: max(48px, var(--felt-height, 14%));
   opacity: var(--issue-opacity, 1);
 }
 .space[data-scene="compact"] .oval {
@@ -352,9 +388,15 @@
   transform: none;
   width: 100%;
   padding: 8px 12px 0;
-  max-height: 45%;
+  height: auto;
+  container: normal;
   flex: none;
   font-size: 16px;
+}
+@container (height < 200px) {
+  .space[data-scene="compact"] .details strong {
+    -webkit-line-clamp: 2;
+  }
 }
 .host > footer :global(.status) {
   text-align: center;

@@ -85,7 +85,17 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
     await host.setViewportSize({ width, height: 768 });
     await expect(panel).toBeInViewport({ ratio: 1 });
     const detail = host.locator("#issue-details");
-    await expect(detail.locator("strong")).toHaveText(title);
+    const heading = detail.locator("strong");
+    await expect(heading).toHaveText(title.slice(0, 120) + "…");
+    await expect(heading).toHaveAttribute("title", title);
+    await expect(heading).toHaveCSS("overflow-y", "hidden");
+    const lines = await heading.evaluate(
+      (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+    );
+    expect(lines).toBeGreaterThan(0.95);
+    expect(lines).toBeLessThanOrEqual(4.01);
+    expect(lines).toBeCloseTo(Math.round(lines), 1);
+    await expect(detail.getByRole("link")).toBeInViewport({ ratio: 1 });
     expect(await detail.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     const centers = await panel.locator("strong, .pill, .mono").evaluateAll((items) =>
       items.map((item) => {

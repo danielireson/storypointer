@@ -55,7 +55,7 @@ export function projection() {
       const dense = nodes.size > 12;
       issue.style.setProperty("--felt-center", height * 0.5 * (1 - point.y) + "px");
       issue.style.setProperty("--felt-width", unit * (dense ? 2.9 : 3.8) + "px");
-      issue.style.setProperty("--felt-height", unit * (dense ? 1.14 : 1.48) + "px");
+      issue.style.setProperty("--felt-height", unit * (nodes.size > 6 ? 1.14 : 1.48) + "px");
       issue.style.setProperty("--issue-opacity", String(1 - stamp));
     }
     return size.moving;
