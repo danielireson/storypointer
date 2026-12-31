@@ -66,31 +66,13 @@ export function cardPrint() {
     emerald.addColorStop(0, "#307c60");
     emerald.addColorStop(0.5, "#125b44");
     emerald.addColorStop(1, "#103e31");
-    c.fillStyle = emerald;
+    c.fillStyle = ivory;
     c.fillRect(0, 0, 256, 400);
-    c.strokeStyle = ivory;
-    c.lineWidth = 4;
+    c.fillStyle = emerald;
     c.beginPath();
-    c.roundRect(11, 11, 234, 378, 17);
-    c.stroke();
-    c.lineWidth = 2;
-    c.beginPath();
-    c.roundRect(20, 20, 216, 360, 11);
-    c.stroke();
-    c.save();
-    c.clip();
-    c.globalAlpha = 0.25;
-    for (let i = -400; i < 656; i += 36) {
-      c.beginPath();
-      c.moveTo(i, 0);
-      c.lineTo(i + 400, 400);
-      c.moveTo(i, 0);
-      c.lineTo(i - 400, 400);
-      c.stroke();
-    }
-    c.restore();
+    c.roundRect(5, 5, 246, 390, 19);
+    c.fill();
     c.translate(128, 200);
-
     c.fillStyle = ivory;
     c.beginPath();
     c.moveTo(0, -82);
@@ -99,20 +81,6 @@ export function cardPrint() {
     c.quadraticCurveTo(-8, 10, -72, 0);
     c.quadraticCurveTo(-8, -10, 0, -82);
     c.fill();
-    c.fillStyle = "#155440";
-    c.beginPath();
-    c.arc(0, 0, 19, 0, 2 * Math.PI);
-    c.fill();
-    c.fillStyle = ivory;
-    c.beginPath();
-    c.arc(0, 0, 9, 0, 2 * Math.PI);
-    c.fill();
-    for (let i = 0; i < 4; i++) {
-      c.rotate(Math.PI / 2);
-      c.beginPath();
-      c.arc(0, 102, 6, 0, 2 * Math.PI);
-      c.fill();
-    }
   });
 }
 

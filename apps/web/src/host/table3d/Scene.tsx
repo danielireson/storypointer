@@ -33,7 +33,7 @@ function cardResources() {
   const map = cardPrint(),
     glint = sheen();
   return {
-    front: new RoundedBoxGeometry(0.64, 0.055, 1, 1, 0.027),
+    front: new RoundedBoxGeometry(0.64, 0.055, 1, 2, 0.027),
     back: new PlaneGeometry(0.595, 0.955).rotateX(-Math.PI / 2).translate(0, 0.032, 0),
     map,
     glint,
