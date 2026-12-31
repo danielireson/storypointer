@@ -92,10 +92,10 @@ try {
   if (process.env.MEASURE_GL) await host.addInitScript(probeGraphics);
   await host.goto(base);
   await button("Create session").click({ timeout: 120000 });
-  await host.waitForURL(/host\?room=/);
-  const url = host.url().replace("/host?", "/join?");
-  assert(url.startsWith(base + "/join?room="));
-  const code = new URL(url).searchParams.get("room")!;
+  await host.waitForURL(/\/host$/);
+  const code: string = await host.evaluate(() => history.state.sessionCode);
+  assert.match(code, /^[A-Z0-9]{6}$/);
+  const url = base + "/join?session=" + code;
   for (let i = 0; i < 3; i++) {
     const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await p.addInitScript(() => {

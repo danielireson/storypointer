@@ -1,6 +1,6 @@
 import { minimumResponses, reasons, type Reason } from "@storypointer/contracts";
 import { Check, MessagesSquare } from "lucide-react";
-import type { Live } from "../session/useRoom.ts";
+import type { Live } from "../session/useSession.ts";
 import css from "./discussion.module.css";
 
 const topics: Record<Reason, { title: string; question: string }> = {

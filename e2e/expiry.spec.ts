@@ -1,3 +1,4 @@
+import { hostCode, invite } from "./session.ts";
 import { test, expect } from "@playwright/test";
 import { createApp } from "../apps/server/src/app.ts";
 import { io } from "socket.io-client";
@@ -25,8 +26,8 @@ test("expiry warnings, accessible fallback and renewed seats share one room dead
   try {
     await host.goto(base);
     await host.getByRole("button", { name: "Create session" }).click();
-    await expect(host).toHaveURL(/host\?room=/);
-    const code = new URL(host.url()).searchParams.get("room");
+    await expect(host).toHaveURL(/\/host$/);
+    const code = await hostCode(host);
     async function check() {
       await observer.timeout(5000).emitWithAck("command", {
         id: crypto.randomUUID(),
@@ -34,7 +35,7 @@ test("expiry warnings, accessible fallback and renewed seats share one room dead
       });
     }
     for (const p of [a, b]) {
-      await p.goto(host.url().replace("/host?", "/join?"));
+      await p.goto(await invite(host));
       await p.getByLabel("Your name").fill(p === a ? "A" : "B");
       if (p === b) await p.getByRole("button", { name: "Observer" }).click();
       await p.getByRole("button", { name: "Join session" }).click();

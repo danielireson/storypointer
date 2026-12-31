@@ -1,3 +1,4 @@
+import { invite } from "./session.ts";
 import { test, expect, type Page } from "@playwright/test";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 test("import, navigate, accept, revisit, copy, resume and close", async ({
@@ -13,9 +14,9 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   });
   await host.goto("/");
   await button(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await p.goto(host.url().replace("/host?", "/join?"));
+  await p.goto(await invite(host));
   await p.getByLabel("Your name").fill("Private voter");
   await button(p, "Join session").click();
   await button(p, "Vote 3").click();
@@ -79,7 +80,7 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
 }) => {
   await page.goto("/");
   await button(page, "Create session").click();
-  await expect(page).toHaveURL(/host\?room=/);
+  await expect(page).toHaveURL(/\/host$/);
   const mirror = await context.newPage();
   await mirror.goto(page.url());
   await button(mirror, "Queue").click();
@@ -99,7 +100,7 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
   await mirror.reload();
   await expect(button(mirror, "Issue details for First")).toBeVisible();
   const hand = await browser.newPage();
-  await hand.goto(page.url().replace("/host?", "/join?"));
+  await hand.goto(await invite(page));
   await hand.getByLabel("Your name").fill("Alice");
   await button(hand, "Join session").click();
   await button(hand, "Vote 8").click();

@@ -1,3 +1,4 @@
+import { hostCode } from "./session.ts";
 import { test, expect } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
 import type { Command, Reply } from "../packages/contracts/src/index.ts";
@@ -32,8 +33,8 @@ test("a delayed receipt cannot contradict published totals at a full table", asy
   });
   await page.goto("/");
   await button("Create session").click();
-  await expect(page).toHaveURL(/host\?room=/);
-  const code = new URL(page.url()).searchParams.get("room")!;
+  await expect(page).toHaveURL(/\/host$/);
+  const code = await hostCode(page);
   let instance: string | undefined;
   async function send(socket: Socket, command: Command) {
     const reply: Reply = await socket

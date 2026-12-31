@@ -1,3 +1,4 @@
+import { hostCode, invite } from "./session.ts";
 import { blockScene } from "./fallback.ts";
 import { test, expect, type Page } from "@playwright/test";
 
@@ -52,9 +53,9 @@ test("a slow create, join and private swap do not admit duplicate actions", asyn
   await btn(host, "Create session").dblclick();
   await expect(btn(host, "Creating session…")).toBeDisabled();
   await h.resume();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   expect(h.seen.filter((x) => x === "create")).toHaveLength(1);
-  await p.goto(host.url().replace("/host?", "/join?"));
+  await p.goto(await invite(host));
   await p.getByLabel("Your name").fill("Player");
   v.hold("join");
   await btn(p, "Join session").dblclick();
@@ -91,8 +92,8 @@ test("only submitting the join form checks the session and asks for a password",
   await host.getByText("More options").click();
   await host.getByLabel("Session password").fill("synthetic");
   await btn(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
-  const code = new URL(host.url()).searchParams.get("room")!;
+  await expect(host).toHaveURL(/\/host$/);
+  const code = await hostCode(host);
   const hand = await browser.newPage();
   const entry = gate(hand);
   await entry.register;

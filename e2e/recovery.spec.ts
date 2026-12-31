@@ -1,3 +1,4 @@
+import { invite } from "./session.ts";
 import { blockScene } from "./fallback.ts";
 import { test, expect, type Page } from "@playwright/test";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -43,11 +44,11 @@ test("recovers an interrupted first reply, latest pick and missed reveal without
   await host.goto("/");
   h.drop("create");
   await button(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   expect(h.sent).toEqual(["create", "recover"]);
   const hand = await browser.newPage();
   const p = await interrupt(hand);
-  await hand.goto(host.url().replace("/host?", "/join?"));
+  await hand.goto(await invite(host));
   await hand.getByLabel("Your name").fill("Rin");
   p.drop("join");
   await button(hand, "Join session").click();
@@ -77,8 +78,8 @@ test("storage denial allows voting and stale credentials are cleared on return",
   await blockScene(host);
   await host.goto("/");
   await button(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
-  const url = host.url().replace("/host?", "/join?");
+  await expect(host).toHaveURL(/\/host$/);
+  const url = await invite(host);
   const p = await browser.newPage();
   await p.addInitScript(() =>
     Object.defineProperty(window, "localStorage", {
@@ -121,12 +122,12 @@ test("host and mobile player see a centered status while restoring a table", asy
   await blockScene(host);
   await host.goto("/");
   await button(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   const hand = await browser.newPage({
     viewport: { width: 320, height: 568 },
     reducedMotion: "reduce",
   });
-  await hand.goto(host.url().replace("/host?", "/join?"));
+  await hand.goto(await invite(host));
   await hand.getByLabel("Your name").fill("Rin");
   await button(hand, "Join session").click();
   await expect(button(hand, "Vote 5")).toBeEnabled();

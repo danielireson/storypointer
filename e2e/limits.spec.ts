@@ -1,3 +1,4 @@
+import { hostCode, invite } from "./session.ts";
 import { io } from "socket.io-client";
 import type { Reply } from "../packages/contracts/src/index.ts";
 import { blockScene } from "./fallback.ts";
@@ -21,7 +22,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await host.getByLabel("Estimation scale").selectOption("Custom");
   await host.getByLabel("Custom values (comma-separated)").fill(deck.join(","));
   await button(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   await button(host, "Queue").click();
   const add = button(host, "Add issue");
   await expect(button(host, "Queue")).toBeInViewport();
@@ -90,7 +91,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await panel.getByRole("button").click();
   await expect(host.locator("#issue-details")).toContainText("D".repeat(2000));
   await host.keyboard.press("Escape");
-  await hand.goto(host.url().replace("/host?", "/join?"));
+  await hand.goto(await invite(host));
   await hand.getByLabel("Your name").fill("W".repeat(40));
   await button(hand, "Join session").click();
   await expect(hand.getByRole("heading", { name: title })).toBeVisible();
@@ -121,8 +122,8 @@ test("long estimates fit their own rows in a compact roster", async ({ page, bas
   const label = "W".repeat(32);
   await page.getByLabel("Custom values (comma-separated)").fill("Small," + label);
   await button(page, "Create session").click();
-  await expect(page).toHaveURL(/host\?room=/);
-  const code = new URL(page.url()).searchParams.get("room")!;
+  await expect(page).toHaveURL(/\/host$/);
+  const code = await hostCode(page);
   const guests = Array.from({ length: 25 }, () => io(baseURL, { transports: ["websocket"] }));
   try {
     await Promise.all(
@@ -177,7 +178,7 @@ test("small touch controllers preserve bottom insets and zoom while voting", asy
   await blockScene(host);
   await host.goto("/");
   await button(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   const hand = await browser.newPage({
     viewport: { width: 320, height: 568 },
     hasTouch: true,
@@ -187,7 +188,7 @@ test("small touch controllers preserve bottom insets and zoom while voting", asy
   try {
     const cdp = await hand.context().newCDPSession(hand);
     await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom: 34 } });
-    await hand.goto(host.url().replace("/host?", "/join?"));
+    await hand.goto(await invite(host));
     const name = hand.getByLabel("Your name");
     await name.tap();
     await hand.setViewportSize({ width: 320, height: 272 });

@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { Brand } from "./shared/ui.tsx";
 import { lazy, Suspense, type ReactNode } from "react";
-import { useRoom } from "./session/useRoom.ts";
+import { useSession } from "./session/useSession.ts";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/inter";
 import "@fontsource/ibm-plex-mono/500.css";
@@ -30,7 +30,7 @@ function Loading({ message = "Loading session…" }: { message?: string }) {
 }
 
 function App() {
-  const s = useRoom();
+  const s = useSession();
   if (s.ended)
     return (
       <TableScreen>

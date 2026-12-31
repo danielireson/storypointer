@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { ArrowUp, ArrowDown } from "lucide-react";
 import { issueInput, type IssueInput } from "@storypointer/contracts";
 import { preview, fileLimit } from "./import.ts";
-import type { Live } from "../session/useRoom.ts";
+import type { Live } from "../session/useSession.ts";
 import { InlineAlert } from "../shared/ui.tsx";
 import css from "./queue.module.css";
 export function navigate(s: Live, target: number | "summary" | "freehand" | "resume") {

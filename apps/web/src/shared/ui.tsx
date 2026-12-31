@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Copy as CopyIcon, Check, CircleAlert } from "lucide-react";
-import type { Live } from "../session/useRoom.ts";
+import type { Live } from "../session/useSession.ts";
 import logo from "./logo.svg";
 
 export function InlineAlert({ children, id }: { children: ReactNode; id?: string }) {

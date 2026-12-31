@@ -1,3 +1,4 @@
+import { hostCode } from "./session.ts";
 import { blockScene } from "./fallback.ts";
 import { test, expect } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
@@ -19,8 +20,8 @@ test("departures preserve frozen seat positions and exact half points in the fal
     await page.goto(origin);
     await page.getByLabel("Estimation scale").selectOption("Modified Fibonacci");
     await btn("Create session").click();
-    await expect(page).toHaveURL(/host\?room=/);
-    const code = new URL(page.url()).searchParams.get("room")!;
+    await expect(page).toHaveURL(/\/host$/);
+    const code = await hostCode(page);
     for (const name of ["First", "Second", "Third"]) {
       const socket = io(origin, { transports: ["websocket"] });
       clients.push(socket);
@@ -71,8 +72,8 @@ test("a compact roster holds its slots across the 21-seat boundary", async ({ pa
     await blockScene(page);
     await page.goto(origin);
     await btn("Create session").click();
-    await expect(page).toHaveURL(/host\?room=/);
-    const code = new URL(page.url()).searchParams.get("room")!;
+    await expect(page).toHaveURL(/\/host$/);
+    const code = await hostCode(page);
     let instance = "";
     for (let i = 0; i < 21; i++) {
       const s = io(origin, { transports: ["websocket"] });

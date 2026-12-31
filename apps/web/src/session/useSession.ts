@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import {
   entrySecret,
+  sessionCode,
   credentials,
   reply,
   snapshot,
@@ -21,23 +22,36 @@ const errors: Record<Failure, string> = {
   offline: "Connection lost. Reconnecting…",
   ended: "This session is unavailable. Check the session code.",
 };
-export const initialCode =
-  new URLSearchParams(location.search).get("room")?.trim().toUpperCase() ?? "";
+export const inviteCode =
+  location.pathname === "/join"
+    ? (new URLSearchParams(location.search).get("session")?.trim().toUpperCase() ?? "")
+    : "";
+export function joinPath(code: string) {
+  return "/join?session=" + encodeURIComponent(code);
+}
+const latestHost = "storypointer:last-host";
 function key(code: string, host: boolean) {
   return `storypointer:${host ? "host" : "hand"}:${code}`;
 }
 function saved() {
-  if (!initialCode || location.pathname === "/") return;
+  const host = location.pathname === "/host";
+  if (!host && !inviteCode) return;
   try {
+    // Each host history entry stays with its own session, even if another
+    // tab hosts a new one. A fresh /host opens the most recent host.
+    const code = host
+      ? (history.state?.sessionCode ?? localStorage.getItem(latestHost))
+      : inviteCode;
+    if (!sessionCode.safeParse(code).success) return;
     const value = credentials.safeParse(
-      JSON.parse(localStorage.getItem(key(initialCode, location.pathname === "/host")) ?? "null"),
+      JSON.parse(localStorage.getItem(key(code, host)) ?? "null"),
     );
-    if (value.success && value.data.code === initialCode) return value.data;
+    if (value.success && value.data.code === code) return value.data;
   } catch {
     /* A blocked store still permits an in-memory session. */
   }
 }
-export function useRoom() {
+export function useSession() {
   const [socket] = useState(() =>
     io({ autoConnect: false, transports: ["websocket"], reconnectionDelayMax: 4000 }),
   );
@@ -63,9 +77,13 @@ export function useRoom() {
     const t = ticket.current;
     if (t)
       try {
-        const k = key(t.code, location.pathname === "/host");
-        if (JSON.parse(localStorage.getItem(k) ?? "null")?.token === t.token)
+        const host = location.pathname === "/host";
+        const k = key(t.code, host);
+        if (JSON.parse(localStorage.getItem(k) ?? "null")?.token === t.token) {
           localStorage.removeItem(k);
+          if (host && localStorage.getItem(latestHost) === t.code)
+            localStorage.removeItem(latestHost);
+        }
       } catch {}
     unconfirmed.current = null;
     ticket.current = undefined;
@@ -107,15 +125,20 @@ export function useRoom() {
         else setError(errors[response.error], response.error);
         return response;
       }
+      if (command.type === "resume" && location.pathname === "/host") {
+        history.replaceState({ sessionCode: command.credentials.code }, "", "/host");
+      }
       if (response.credentials) {
         const t = response.credentials;
         const host = unconfirmed.current?.host ?? command.type === "create";
         unconfirmed.current = null;
         socket.emit("claimed");
         ticket.current = t;
-        history.replaceState(null, "", `/${host ? "host" : "join"}?room=${t.code}`);
+        if (host) history.replaceState({ sessionCode: t.code }, "", "/host");
+        else history.replaceState(null, "", joinPath(t.code));
         try {
           localStorage.setItem(key(t.code, host), JSON.stringify(t));
+          if (host) localStorage.setItem(latestHost, t.code);
         } catch {
           setError("Storage unavailable. Keep this tab open to stay seated.");
         }
@@ -125,7 +148,7 @@ export function useRoom() {
       if (socket.connected && (entry || command.type === "recover" || command.type === "resume")) {
         socket.disconnect().connect();
       }
-      // A complete room view may arrive even if the separate command receipt times out.
+      // A complete session view may arrive even if the separate command receipt times out.
       const latest = current.current;
       if (
         latest &&
@@ -204,5 +227,5 @@ export function useRoom() {
     restoring: !!ticket.current && !view,
   };
 }
-export type Session = ReturnType<typeof useRoom>;
+export type Session = ReturnType<typeof useSession>;
 export type Live = Session & { view: View };

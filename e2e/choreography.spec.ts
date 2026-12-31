@@ -1,3 +1,4 @@
+import { hostCode } from "./session.ts";
 import { expectTable3D } from "./scene.ts";
 import { test, expect } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
@@ -20,7 +21,7 @@ test("six seats deal, reveal a split and agree on the second attempt", async ({
   await page.getByLabel("Session name").fill("Refinement");
   await button("Create session").click();
   await expectTable3D(page);
-  const code = new URL(page.url()).searchParams.get("room")!;
+  const code = await hostCode(page);
   let instance = "";
   async function send(socket: Socket, command: Command) {
     const result: Reply = await socket.timeout(12000).emitWithAck("command", {

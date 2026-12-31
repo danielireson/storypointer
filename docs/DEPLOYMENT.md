@@ -86,7 +86,7 @@ Use synthetic data and isolated browser contexts. Record each environment separa
 Start with a quick vote, which requires no queued issue. Use the [environment instructions](#verification-environments) above.
 
 1. Verify `GET /api/health` returns HTTP 200 and `{"ok":true}`. Load the main page and confirm assets and live connections work.
-2. Choose **Create session** with the defaults. Use **Copy join link** and verify `/join?room=…` on the origin under test. Open it in one controller and check the prefilled code is editable. Join a second independent controller by entering the code manually.
+2. Choose **Create session** with the defaults. Use **Copy join link** and verify `/join?session=…` on the origin under test. Open it in one controller and check the prefilled code is editable. Join a second independent controller by entering the code manually.
 3. Select 3 and 8. Inspect messages and screens to verify the host sees only progress and each voter sees only their own pick.
 4. Choose **Reveal cards**. Check the countdown, simultaneous display, 5.5 average, 50% agreement and both extremes. Confirm the host can act immediately and refreshing a revealed table does not replay the deal.
 5. Re-vote, select a card and reload that controller. Verify the same seat and private vote return. Refresh the host and check facilitator controls return.

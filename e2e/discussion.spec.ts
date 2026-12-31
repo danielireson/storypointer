@@ -1,3 +1,4 @@
+import { invite } from "./session.ts";
 import { test, expect, type Page } from "@playwright/test";
 import { blockScene } from "./fallback.ts";
 
@@ -21,10 +22,10 @@ test("players privately flag scope and a minority dependency across reveals", as
   await blockScene(host);
   await host.goto("/");
   await button(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   const hands: Page[] = [];
   try {
-    const link = host.url().replace("/host?", "/join?");
+    const link = await invite(host);
     const votes = ["3", "5", "5", "8", "?"];
     await Promise.all(
       votes.map(async (value, i) => {

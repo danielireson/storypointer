@@ -38,10 +38,11 @@ test("500 reveals stay expandable after summary recovery", async ({ page }) => {
     expect(view!.summary!.items[0]?.attempts).toHaveLength(500);
     const summaryBytes = Buffer.byteLength(JSON.stringify(view));
     await page.addInitScript((ticket) => {
+      localStorage.setItem("storypointer:last-host", ticket.code);
       localStorage.setItem("storypointer:host:" + ticket.code, JSON.stringify(ticket));
     }, credentials!);
     const start = performance.now();
-    await page.goto(origin + "/host?room=" + credentials!.code);
+    await page.goto(origin + "/host");
     await expect(page.getByText("Round history")).toBeVisible();
     const loadMs = Math.round(performance.now() - start);
     const before = performance.now();

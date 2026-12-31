@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Clock3, Play, Pause, RotateCcw } from "lucide-react";
-import type { Live } from "../session/useRoom.ts";
+import type { Live } from "../session/useSession.ts";
 import { Remaining } from "../shared/ui.tsx";
 import css from "./cues.module.css";
 

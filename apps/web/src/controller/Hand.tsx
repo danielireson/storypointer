@@ -1,5 +1,5 @@
 import { Discussion } from "../shared/Discussion.tsx";
-import type { Live } from "../session/useRoom.ts";
+import type { Live } from "../session/useSession.ts";
 import { Brand, Progress, Results, Status } from "../shared/ui.tsx";
 import css from "./hand.module.css";
 export default function Hand({ s }: { s: Live }) {

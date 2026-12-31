@@ -1,3 +1,4 @@
+import { invite } from "./session.ts";
 import { blockScene } from "./fallback.ts";
 import { test, expect, type Page, type Locator } from "@playwright/test";
 import type axe from "axe-core";
@@ -40,10 +41,10 @@ test("keyboard-only estimation and WCAG checks across primary views", async ({
   await expect(button(host, "Create session")).toBeEnabled();
   await audit(host, "Entry");
   await press(host, "Create session");
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   await expect(host.locator('[data-scene="2d"]')).toBeVisible();
   const hand = await browser.newPage({ viewport: { width: 320, height: 568 } });
-  await hand.goto(host.url().replace("/host?", "/join?"));
+  await hand.goto(await invite(host));
   await expect(button(hand, "Join session")).toBeEnabled();
   await audit(hand, "Join");
   await tab(hand, hand.getByLabel("Your name"));

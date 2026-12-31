@@ -1,3 +1,4 @@
+import { hostCode } from "./session.ts";
 import { expect, test, type Page } from "@playwright/test";
 test.use({ hasTouch: true });
 const action = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
@@ -45,10 +46,10 @@ test("a touch host and private hand can finish a round at phone widths", async (
     await expect(action(host, "Create session")).toBeInViewport({ ratio: 1 });
     await expect(action(host, "Join session")).toBeInViewport({ ratio: 1 });
     await action(host, "Create session").tap();
-    await expect(host).toHaveURL(/host\?room=/);
+    await expect(host).toHaveURL(/\/host$/);
     await expect(action(host, "Copy join link")).toBeInViewport({ ratio: 1 });
     await inspect(host, "invite");
-    const code = new URL(host.url()).searchParams.get("room")!;
+    const code = await hostCode(host);
     await hand.goto("/join");
     await hand.getByLabel("Session code").fill(code.toLowerCase());
     await hand.getByLabel("Your name").fill("River");
@@ -133,8 +134,8 @@ test("a pasted code, password retry and reconnect preserve a private phone vote"
   const labels = Array.from({ length: 64 }, (_, i) => "Size " + i);
   await host.getByLabel("Custom values (comma-separated)").fill(labels.join(","));
   await action(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
-  const code = new URL(host.url()).searchParams.get("room")!;
+  await expect(host).toHaveURL(/\/host$/);
+  const code = await hostCode(host);
   const hand = await browser.newPage({
     hasTouch: true,
     isMobile: browserName !== "firefox",

@@ -1,3 +1,4 @@
+import { hostCode } from "./session.ts";
 import { expect, test } from "@playwright/test";
 test("serves direct browser routes and WebSocket upgrades", async ({ page, request }) => {
   for (const path of ["/", "/join", "/host"]) {
@@ -12,7 +13,7 @@ test("serves direct browser routes and WebSocket upgrades", async ({ page, reque
     if (path === "/")
       await expect(page.getByRole("button", { name: "Create session" })).toBeEnabled();
   }
-  expect((await request.get("/player?room=ABC234", { maxRedirects: 0 })).status()).toBe(404);
+  expect((await request.get("/player?session=ABC234", { maxRedirects: 0 })).status()).toBe(404);
   const health = await request.get("/api/health");
   expect(await health.json()).toEqual({ ok: true });
   expect(health.headers()["x-storypointer-revision"]).toBeTruthy();
@@ -58,8 +59,8 @@ test("host toolbar keeps branding on the left and link sharing on the right", as
     await checkLogo("above");
   }
   await page.getByRole("button", { name: "Create session" }).click();
-  await expect(page).toHaveURL(/host\?room=/);
-  const code = new URL(page.url()).searchParams.get("room")!;
+  await expect(page).toHaveURL(/\/host$/);
+  const code = await hostCode(page);
   await expect(copy).toBeVisible();
   await expect(page.getByRole("button", { name: "Close session" })).toHaveCount(0);
   await checkLogo("left");
@@ -248,12 +249,12 @@ test("a shared link prefills an editable code under a centered wordmark", async 
 }) => {
   await host.goto("/");
   await host.getByRole("button", { name: "Create session" }).click();
-  await expect(host).toHaveURL(/host\?room=/);
-  const code = new URL(host.url()).searchParams.get("room")!;
+  await expect(host).toHaveURL(/\/host$/);
+  const code = await hostCode(host);
   const hand = await browser.newPage({ viewport: { width: 320, height: 640 } });
   try {
     const original = code === "ABC234" ? "DEF567" : "ABC234";
-    await hand.goto("/join?room=" + original);
+    await hand.goto("/join?session=" + original);
     const header = hand.locator("header");
     await expect(header).not.toContainText(original);
     await expect(header.getByText("Storypointer")).toHaveCSS("text-align", "center");
@@ -266,7 +267,7 @@ test("a shared link prefills an editable code under a centered wordmark", async 
     await hand.getByLabel("Your name").fill("Dana");
     await hand.getByRole("button", { name: "Join session" }).click();
     await expect(hand.getByRole("button", { name: "Vote 3", exact: true })).toBeEnabled();
-    await expect(hand).toHaveURL("/join?room=" + code);
+    await expect(hand).toHaveURL("/join?session=" + code);
     await host.getByRole("button", { name: "View summary" }).click();
     host.once("dialog", (dialog) => dialog.accept());
     await host.getByRole("button", { name: "Close session" }).click();

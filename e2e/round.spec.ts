@@ -1,3 +1,4 @@
+import { hostCode, invite } from "./session.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { View } from "../packages/contracts/src/index.ts";
 const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -36,9 +37,9 @@ test("quick vote from shared link and manual entry through closure", async ({
   expect(await label.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(32);
   await shot(host, "desktop");
   await btn(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
-  const code = new URL(host.url()).searchParams.get("room")!;
-  const link = baseURL + "/join?room=" + code;
+  await expect(host).toHaveURL(/\/host$/);
+  const code = await hostCode(host);
+  const link = baseURL + "/join?session=" + code;
   if (browserName === "chromium") {
     await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     const issue = host.locator("header .panel");
@@ -158,9 +159,9 @@ test("quick vote from shared link and manual entry through closure", async ({
 test("host and controller in the same browser stay separate", async ({ page: host, context }) => {
   await host.goto("/");
   await btn(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   const hand = await context.newPage();
-  await hand.goto(host.url().replace("/host?", "/join?"));
+  await hand.goto(await invite(host));
   await hand.getByLabel("Your name").fill("Facilitator");
   await btn(hand, "Join session").click();
   await btn(hand, "Vote 89").click();
@@ -188,7 +189,7 @@ test("guest retry, clipboard fallback and narrow keyboard entry", async ({
   await hand.getByLabel("Your name").fill("M".repeat(40));
   await btn(hand, "Join session").click();
   await expect(hand.getByRole("alert")).toBeVisible();
-  await hand.getByLabel("Session code").fill(new URL(link).searchParams.get("room")!);
+  await hand.getByLabel("Session code").fill(new URL(link).searchParams.get("session")!);
   await hand.getByLabel("Your name").press("Enter");
   await expect(btn(hand, "Vote 3")).toBeEnabled();
   expect(await hand.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
@@ -202,9 +203,9 @@ test("shared tabs, offline host and a late player recover the authoritative resu
   test.setTimeout(100000);
   await host.goto("/");
   await btn(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   const url = host.url(),
-    link = url.replace("/host?", "/join?");
+    link = await invite(host);
   const second = await context.newPage();
   await second.goto(url);
   await expect(btn(second, "Reveal cards")).toBeVisible();
@@ -271,8 +272,8 @@ test("failed swap retains accepted card and a transport break restores it", asyn
   });
   await host.goto("/");
   await btn(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
-  await hand.goto(host.url().replace("/host?", "/join?"));
+  await expect(host).toHaveURL(/\/host$/);
+  await hand.goto(await invite(host));
   await hand.getByLabel("Your name").fill("Alice");
   await btn(hand, "Join session").click();
   await btn(hand, "Vote 3").click();
@@ -297,13 +298,13 @@ test("new quick votes keep separate history while re-votes stay on the same item
   await host.setViewportSize({ width: 320, height: 568 });
   await host.goto("/");
   await btn(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   const header = host.locator("header");
   await expect(header.getByText("Quick vote 1")).toBeVisible();
   await expect(header.getByText("Voting ad-hoc")).toHaveCount(0);
   const hand = await browser.newPage();
   try {
-    await hand.goto(host.url().replace("/host?", "/join?"));
+    await hand.goto(await invite(host));
     await hand.getByLabel("Your name").fill("Dana");
     await btn(hand, "Join session").click();
     const reveal = async (value: string) => {

@@ -1,3 +1,4 @@
+import { invite } from "./session.ts";
 import { test, expect, type Page } from "@playwright/test";
 const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 test("protected release rehearsal from private import to size estimate and closure", async ({
@@ -13,8 +14,8 @@ test("protected release rehearsal from private import to size estimate and closu
   await host.getByLabel("Session password").fill(password);
   await host.getByLabel("Reveal votes automatically").check();
   await btn(host, "Create session").click();
-  await expect(host).toHaveURL(/host\?room=/);
-  const link = host.url().replace("/host?", "/join?");
+  await expect(host).toHaveURL(/\/host$/);
+  const link = await invite(host);
   await btn(host, "Queue").click();
   await btn(host, "Add issue").click();
   await btn(host, "CSV").click();

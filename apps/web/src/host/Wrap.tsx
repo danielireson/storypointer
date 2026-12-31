@@ -1,6 +1,6 @@
 import { Comparison } from "./Comparison.tsx";
 import { useState } from "react";
-import type { Live } from "../session/useRoom.ts";
+import type { Live } from "../session/useSession.ts";
 import { Brand, Copy, Status } from "../shared/ui.tsx";
 import { navigate } from "./Queue.tsx";
 import css from "./wrap.module.css";

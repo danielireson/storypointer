@@ -1,3 +1,4 @@
+import { hostCode } from "./session.ts";
 import { expectTable3D } from "./scene.ts";
 import { test, expect } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
@@ -37,7 +38,7 @@ test("a cancelled countdown, live motion preference, reload and context loss pre
     await page.goto(base);
     await button("Create session").click();
     await expectTable3D(page);
-    const code = new URL(page.url()).searchParams.get("room")!;
+    const code = await hostCode(page);
     async function join(name: string) {
       const socket = io(base, { forceNew: true, transports: ["websocket"] });
       sockets.push(socket);

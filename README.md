@@ -38,7 +38,7 @@ Build before either browser suite. Some tests start a separate loopback server w
 
 ## Play locally
 
-Open http://127.0.0.1:5187/ and choose **Create session**. Share only the host window. Use **Copy join link** and share it with the team. For manual entry, open http://127.0.0.1:5187/join and enter the six-character code from the link. Use separate browser profiles for different participants. A second tab in the host profile can be the host’s private controller.
+Open http://127.0.0.1:5187/ and choose **Create session**. Share only the host window. The host stays at `/host`. Use **Copy join link** to share `/join?session=…` with the team. For manual entry, open http://127.0.0.1:5187/join and enter the six-character code from the link. Use separate browser profiles for different participants. A second tab in the host profile can be the host’s private controller.
 
 Sessions start with **Quick vote 1**. Use **Re-vote** to estimate the same item again. Choose **New quick vote** after a reveal or in **Queue** to estimate a separate item without adding an issue. Each revealed quick vote gets its own summary entry.
 

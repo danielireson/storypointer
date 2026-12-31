@@ -3,14 +3,14 @@ export * from "./issues.ts";
 import { settings } from "./decks.ts";
 export * from "./decks.ts";
 import { z } from "zod";
-export const roomCode = z.string().regex(/^[A-Z0-9]{6}$/);
+export const sessionCode = z.string().regex(/^[A-Z0-9]{6}$/);
 export const displayName = z.string().trim().min(1).max(40);
 const id = z.uuid();
 const label = z.string().min(1).max(32);
 const role = z.enum(["host", "player", "spectator"]);
 export const entrySecret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const credentials = z.strictObject({
-  code: roomCode,
+  code: sessionCode,
   instance: id,
   token: z.string().length(43),
 });
@@ -29,7 +29,7 @@ export const result = z.strictObject({
 });
 export type Result = z.infer<typeof result>;
 const metadata = z.strictObject({
-  code: roomCode,
+  code: sessionCode,
   deck: z.array(label),
   title: z.string(),
   protected: z.boolean(),
@@ -129,7 +129,7 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("join"),
     spectator: z.boolean().optional(),
-    code: roomCode,
+    code: sessionCode,
     name: displayName,
     password: z.string().max(128).optional(),
   }),

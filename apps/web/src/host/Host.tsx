@@ -15,7 +15,7 @@ import {
 } from "react";
 import { ChevronDown, List, Users, RotateCcw, Eye, WifiOff } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
-import type { Live } from "../session/useRoom.ts";
+import { joinPath, type Live } from "../session/useSession.ts";
 import css from "./host.module.css";
 
 import { cardRadius, position } from "./layout.ts";
@@ -88,7 +88,7 @@ export default function Host({ s }: { s: Live }) {
     const opener = drawer === "Participants" ? participantsButton : queueButton;
     requestAnimationFrame(() => opener.current?.focus());
   }
-  const invite = location.origin + "/join?room=" + v.code;
+  const invite = location.origin + joinPath(v.code);
   const disabled = !s.online || !!s.pending;
   const participants = v.result
     ? v.result.votes.map((b) => ({

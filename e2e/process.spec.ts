@@ -1,3 +1,4 @@
+import { invite } from "./session.ts";
 import { blockScene } from "./fallback.ts";
 import { test, expect } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -52,8 +53,8 @@ test("active tabs end cleanly on termination and after a forced process replacem
     for (const signal of ["SIGKILL", "SIGTERM"] as const) {
       await host.goto(url);
       await host.getByRole("button", { name: "Create session" }).click();
-      await expect(host).toHaveURL(/host\?room=/);
-      await hand.goto(host.url().replace("/host?", "/join?"));
+      await expect(host).toHaveURL(/\/host$/);
+      await hand.goto(await invite(host));
       await hand.getByLabel("Your name").fill("Local");
       await hand.getByRole("button", { name: "Join session" }).click();
       await hand.getByRole("button", { name: "Vote 3", exact: true }).click();

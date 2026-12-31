@@ -1,3 +1,4 @@
+import { hostCode } from "./session.ts";
 import { expectTable3D } from "./scene.ts";
 import { expect, test } from "@playwright/test";
 import { io, type Socket } from "socket.io-client";
@@ -12,7 +13,7 @@ test("host frames each roster and survives WebGL context loss", async ({ page, b
   await page.goto("/");
   await page.getByRole("button", { name: "Create session" }).click();
   await expectTable3D(page);
-  const code = new URL(page.url()).searchParams.get("room")!;
+  const code = await hostCode(page);
   try {
     for (const count of [0, 1, 2, 3, 4, 5, 10, 11, 20, 21, 50, 51]) {
       while (clients.length < count) {
@@ -127,7 +128,7 @@ test("context loss keeps private picks, controls and revealed results in HTML", 
   await page.getByRole("button", { name: "Create session" }).click();
   const space = page.locator("[data-scene]");
   await expectTable3D(page);
-  const code = new URL(page.url()).searchParams.get("room")!;
+  const code = await hostCode(page);
   const guest = io(baseURL, { forceNew: true, transports: ["websocket"] });
   try {
     const { credentials }: Reply = await guest.timeout(4000).emitWithAck("command", {

@@ -1,3 +1,4 @@
+import { hostCode } from "./session.ts";
 import { expectTable3D } from "./scene.ts";
 import { test, expect } from "@playwright/test";
 import { io } from "socket.io-client";
@@ -9,7 +10,7 @@ test("severe draw stalls preserve the seat and reveal in HTML", async ({ page, b
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await button("Create session").click();
   await expectTable3D(page);
-  const code = new URL(page.url()).searchParams.get("room")!;
+  const code = await hostCode(page);
   const player = io(baseURL, { transports: ["websocket"] });
   try {
     // Advance only the browser's render clock inside WebGL draws. No busy loop.
@@ -84,7 +85,7 @@ test("the HTML host completes a round during shader startup and hands settled re
   const scene = page.locator("[data-scene]");
   await expect(page.locator("html")).toHaveAttribute("data-preparing", "true", { timeout: 60000 });
   await expect(scene).toHaveAttribute("data-scene", "2d");
-  const code = new URL(page.url()).searchParams.get("room")!;
+  const code = await hostCode(page);
   const player = io(baseURL, { transports: ["websocket"] });
   try {
     const { credentials }: Reply = await player.timeout(10000).emitWithAck("command", {

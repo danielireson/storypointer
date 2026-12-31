@@ -7,7 +7,7 @@ import {
 } from "@storypointer/contracts";
 import { useState, type CSSProperties } from "react";
 import { ArrowRight, Users, Presentation } from "lucide-react";
-import { initialCode, type Session } from "../session/useRoom.ts";
+import { inviteCode, type Session } from "../session/useSession.ts";
 import { Brand, InlineAlert } from "../shared/ui.tsx";
 import styles from "./entry.module.css";
 const formErrors: Record<Failure, string> = {
@@ -107,7 +107,7 @@ function Preview() {
 }
 export default function Entry({ s }: { s: Session }) {
   const joining = location.pathname === "/join";
-  const [code, setCode] = useState(initialCode);
+  const [code, setCode] = useState(inviteCode);
   const [name, setName] = useState("");
   const [password, setPassword] = useState<string>();
   const [lock, setLock] = useState("");
@@ -278,7 +278,7 @@ export default function Entry({ s }: { s: Session }) {
               aria-describedby={codeError ? "code-error" : undefined}
               value={code}
               onFocus={(e) => {
-                if (initialCode && code === initialCode) e.currentTarget.select();
+                if (inviteCode && code === inviteCode) e.currentTarget.select();
               }}
               onChange={(e) => changeCode(e.target.value)}
               onPaste={(e) => {

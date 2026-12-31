@@ -1,3 +1,4 @@
+import { invite } from "./session.ts";
 import { blockScene } from "./fallback.ts";
 import { test, expect } from "@playwright/test";
 declare global {
@@ -68,12 +69,12 @@ test("cues skip hidden and suspended audio, stop after mute and never replay", a
   const press = (name: string) => host.getByRole("button", { name, exact: true }).click();
   await host.goto("/");
   await press("Create session");
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   await press("Start timer");
   const guests = await Promise.all(
     ["Pat", "Alex"].map(async (name) => {
       const guest = await browser.newPage();
-      await guest.goto(host.url().replace("/host?", "/join?"));
+      await guest.goto(await invite(host));
       await guest.getByLabel("Your name").fill(name);
       await guest.getByRole("button", { name: "Join session" }).click();
       await expect(guest.getByRole("button", { name: "Vote 3", exact: true })).toBeEnabled();
@@ -159,7 +160,7 @@ test("the host chimes once on timer expiry and respects the sound setting", asyn
   const expiry = page.getByText("Discussion time is up");
   await page.goto("/");
   await press("Create session");
-  await expect(page).toHaveURL(/host\?room=/);
+  await expect(page).toHaveURL(/\/host$/);
   await expect(page.getByRole("button", { name: /mute|volume/i })).toHaveCount(0);
   await edit();
   await page.getByLabel("Discussion seconds").fill("1");

@@ -1,3 +1,4 @@
+import { invite } from "./session.ts";
 import { test, expect } from "@playwright/test";
 test("timer expiry sits above the host actions and remains independent from voting", async ({
   page: host,
@@ -5,11 +6,11 @@ test("timer expiry sits above the host actions and remains independent from voti
 }) => {
   await host.goto("/");
   await host.getByRole("button", { name: "Create session" }).click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   const [a, b] = await Promise.all(
     ["Sam", "Kim"].map(async (name) => {
       const page = await browser.newPage();
-      await page.goto(host.url().replace("/host?", "/join?"));
+      await page.goto(await invite(host));
       await page.getByLabel("Your name").fill(name);
       await page.getByRole("button", { name: "Join session" }).click();
       await page.getByRole("button", { name: "Vote 3", exact: true }).click();

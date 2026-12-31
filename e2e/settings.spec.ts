@@ -1,3 +1,4 @@
+import { invite } from "./session.ts";
 import { test, expect } from "@playwright/test";
 test("protected custom table validates before entry and resumes without password storage", async ({
   page: host,
@@ -15,10 +16,10 @@ test("protected custom table validates before entry and resumes without password
   await host.getByLabel("Allow unsure votes").uncheck();
   await host.getByLabel("Session password").fill("test-only");
   await host.getByRole("button", { name: "Create session" }).click();
-  await expect(host).toHaveURL(/host\?room=/);
+  await expect(host).toHaveURL(/\/host$/);
   await expect(host.locator("header").getByText("Refinement")).toBeVisible();
   await expect(host.locator("footer > [role=status]")).toHaveText("Waiting for participants");
-  const link = host.url().replace("/host?", "/join?");
+  const link = await invite(host);
   const hand = await browser.newPage();
   await hand.goto(link);
   await expect(hand.getByLabel("Session password")).toHaveCount(0);
@@ -58,8 +59,8 @@ test("two voters, spectator and host see role changes on a new round", async ({
   await host.getByLabel("Reveal votes automatically").check();
   await host.getByLabel("Allow participants").check();
   await host.getByRole("button", { name: "Create session" }).click();
-  await expect(host).toHaveURL(/host\?room=/);
-  const link = host.url().replace("/host?", "/join?");
+  await expect(host).toHaveURL(/\/host$/);
+  const link = await invite(host);
   const [a, b, c] = await Promise.all(
     ["A", "B", "C"].map(async (name) => {
       const page = await browser.newPage();
