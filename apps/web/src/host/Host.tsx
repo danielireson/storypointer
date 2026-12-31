@@ -13,7 +13,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { List, RotateCcw, Eye, WifiOff } from "lucide-react";
+import { ChartColumn, List, RotateCcw, Eye, WifiOff } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
 import { joinPath, type Live } from "../session/useSession.ts";
 import css from "./host.module.css";
@@ -278,7 +278,7 @@ export default function Host({ s }: { s: Live }) {
           {v.discussion.state === "ready" && <Discussion s={s} />}
           <Estimate key={v.round + v.phase} s={s} />
           <button disabled={disabled || !!v.deadline} onClick={() => navigate(s, "summary")}>
-            View summary
+            <ChartColumn aria-hidden="true" /> View summary
           </button>
         </div>
       </footer>

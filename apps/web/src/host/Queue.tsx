@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { ArrowUp, ArrowDown, Trash2 } from "lucide-react";
+import { ArrowUp, ArrowDown, Plus, Trash2, Zap } from "lucide-react";
 import { issueInput, type IssueInput } from "@storypointer/contracts";
 import { preview, fileLimit } from "./import.ts";
 import type { Live } from "../session/useSession.ts";
@@ -30,7 +30,7 @@ export function NewQuickVote({ s }: { s: Live }) {
       onClick={() => navigate(s, "freehand")}
       title="Add a quick vote to the queue and start voting"
     >
-      New quick vote
+      <Zap aria-hidden="true" /> New quick vote
     </button>
   );
 }
@@ -191,7 +191,7 @@ export default function Queue({ s }: { s: Live }) {
         <div className={css.actions}>
           <NewQuickVote s={s} />
           <button autoFocus onClick={() => show(true)}>
-            Add issue
+            <Plus aria-hidden="true" /> Add issue
           </button>
         </div>
       )}

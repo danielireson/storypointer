@@ -5,6 +5,8 @@
 }
 .actions button {
   padding-inline: 6px;
+  gap: 6px;
+  white-space: nowrap;
 }
 .modes {
   display: flex;

@@ -148,6 +148,10 @@ test("quick votes can be moved and removed on a phone", async ({ page }) => {
   await expect(cards).toHaveCount(1);
   const quick = button(page, "New quick vote");
   const add = button(page, "Add issue");
+  for (const action of [quick, add, button(page, "View summary")]) {
+    await expect(action.locator('svg[aria-hidden="true"]')).toBeVisible();
+    expect(await action.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
   const quickBox = (await quick.boundingBox())!;
   const addBox = (await add.boundingBox())!;
   expect(quickBox.y).toBeCloseTo(addBox.y);
