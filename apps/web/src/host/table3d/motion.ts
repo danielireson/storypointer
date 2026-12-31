@@ -8,7 +8,7 @@ const release = 190;
 export const reachAt = (t: number) => smooth(t / release) * (1 - smooth((t - release - 30) / 355));
 export type Point = { x: number; y: number; z: number };
 
-// Cosmetic only. Separate streams keep hair, hand and each landing independent.
+// Cosmetic only. Separate streams keep clothing, hand and each landing independent.
 export function variation(id: string, channel: string) {
   let hash = 2166136261;
   for (const c of id + ":" + channel) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
