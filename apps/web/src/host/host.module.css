@@ -156,6 +156,34 @@
   inset: 0;
   pointer-events: none;
 }
+.loading {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  font: 650 20px/1.25 var(--display);
+  color: var(--pine);
+  animation: appear 160ms 150ms backwards;
+}
+.space[data-scene="loading"] .canvas {
+  opacity: 0;
+}
+/* Keep live names, votes and issue links usable while shaders compile. */
+.space[data-scene="loading"] .oval {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.space[data-scene="loading"] .roster {
+  outline: none;
+}
+.space[data-scene="3d"] {
+  animation: appear 220ms ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
 .space[data-scene="3d"] .oval,
 .space[data-scene="compact"] .oval {
   width: 100%;

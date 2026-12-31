@@ -17,6 +17,7 @@ import { ChartColumn, List, RotateCcw, Eye, WifiOff } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
 import { joinPath, type Live } from "../session/useSession.ts";
 import { graphemes, issueTitle } from "../shared/text.ts";
+import logo from "../shared/logo.svg";
 import css from "./host.module.css";
 
 import { cardRadius, position } from "./layout.ts";
@@ -110,7 +111,6 @@ export default function Host({ s }: { s: Live }) {
     slot: indices?.get(p.id) ?? i,
     places: indices?.size ?? participants.length,
   }));
-  if (v.summary) return <Wrap s={s} />;
   const places = indices?.size ?? seats.length;
   const wide = seats.some((p) => (p.value?.length ?? 0) > 3);
   const compact = phone || places > 20 || wide;
@@ -118,7 +118,20 @@ export default function Host({ s }: { s: Live }) {
     compact && indices ? Array.from<(typeof seats)[number] | undefined>({ length: places }) : seats;
   if (slots !== seats) for (const seat of seats) slots[seat.slot] = seat;
   const renderScene = !failed && !compact;
-  const active = renderScene && ready;
+  const mode = compact ? "compact" : failed ? "2d" : ready ? "3d" : "loading";
+  const loading = mode === "loading" && !v.summary;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    // Keep a live round usable even on machines with slow shader compilation.
+    const timeout = window.setTimeout(() => setSlow(true), 3000);
+    return () => {
+      clearTimeout(timeout);
+      setSlow(false);
+    };
+  }, [loading]);
+  if (v.summary) return <Wrap s={s} />;
+  const showLoader = loading && (!slow || (!seats.length && v.active.freehand));
   return (
     <main className={css.host}>
       {cues.celebrating && <Confetti />}
@@ -150,7 +163,7 @@ export default function Host({ s }: { s: Live }) {
         </div>
       </header>
       <div className={css.stage} inert={narrow && queueOpen}>
-        <div data-scene={active ? "3d" : compact ? "compact" : "2d"} className={css.space}>
+        <div data-scene={mode} className={css.space}>
           {renderScene && (
             <div className={css.canvas} data-canvas>
               <Boundary fail={fail}>
@@ -174,7 +187,13 @@ export default function Host({ s }: { s: Live }) {
               </Boundary>
             </div>
           )}
-          <div className={css.oval}>
+          {showLoader && (
+            <div className={css.loading} role="status">
+              <img src={logo} alt="" width="56" height="48" />
+              Setting up the table…
+            </div>
+          )}
+          <div className={css.oval} hidden={showLoader}>
             <div id="issue-details" className={css.details}>
               <strong title={v.active.title} aria-label={v.active.title}>
                 {issueTitle(v.active.title)}

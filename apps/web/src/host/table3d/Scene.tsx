@@ -207,9 +207,18 @@ function Stage(
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Measure work inside a demand frame, excluding idle time between draws.
   // A busy WebGL driver can block the main thread and delay socket events.
+  const drawn = useRef(false);
   const stalled = useRef(-Infinity);
   useFrame(() => {
-    if (preparing || document.hidden) return;
+    if (preparing) return;
+    // Fiber draws after useFrame callbacks. Reveal the canvas only after that draw.
+    if (!drawn.current) {
+      drawn.current = true;
+      queueMicrotask(() => {
+        if (gl.domElement.isConnected) onReady(true);
+      });
+    }
+    if (document.hidden) return;
     const start = performance.now();
     queueMicrotask(() => {
       if (document.hidden || !gl.domElement.isConnected) return;
@@ -226,12 +235,12 @@ function Stage(
   useEffect(() => {
     const canvas = gl.domElement;
     canvas.addEventListener("webglcontextlost", onFailure);
-    if (!preparing) onReady(true);
     return () => {
       canvas.removeEventListener("webglcontextlost", onFailure);
-      if (!preparing) onReady(false);
+      drawn.current = false;
+      onReady(false);
     };
-  }, [gl, onReady, onFailure, preparing]);
+  }, [gl, onReady, onFailure]);
   return (
     <>
       {preparing && <Prepare start={props.start} setQuality={props.setQuality} fail={onFailure} />}
