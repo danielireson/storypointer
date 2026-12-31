@@ -9,7 +9,7 @@ import {
 import { useState } from "react";
 import { useMedia } from "../shared/useMedia.ts";
 import voting from "./voting.mp4";
-import revealed from "./revealed.webp";
+import poster from "./face-down.webp";
 import { ArrowRight, Users, Presentation } from "lucide-react";
 import { inviteCode, type Session } from "../session/useSession.ts";
 import { Brand, InlineAlert } from "../shared/ui.tsx";
@@ -30,13 +30,13 @@ function Preview() {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const [failed, setFailed] = useState(false);
   if (compact) return null;
-  if (reduced || failed) return <img className={styles.preview} src={revealed} alt="" />;
+  if (reduced || failed) return <img className={styles.preview} src={poster} alt="" />;
   return (
     <video
       className={styles.preview}
       aria-hidden="true"
       src={voting}
-      poster={revealed}
+      poster={poster}
       muted
       playsInline
       autoPlay

@@ -163,7 +163,7 @@ test("the landing recording plays inline once and respects reduced motion", asyn
   page.on("request", (request) => requests.push(request.url()));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const still = page.locator('main img[src*="revealed"]');
+  const still = page.locator('main img[src*="face-down"]');
   const video = page.locator("video");
   await expect(still).toBeVisible();
   await still.evaluate((img: HTMLImageElement) => img.decode());
@@ -178,7 +178,7 @@ test("the landing recording plays inline once and respects reduced motion", asyn
     .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
     .toBeGreaterThan(0);
   await expect(video).toHaveJSProperty("ended", true);
-  expect(await video.evaluate((el: HTMLVideoElement) => el.duration)).toBeLessThanOrEqual(5);
+  expect(await video.evaluate((el: HTMLVideoElement) => el.duration)).toBeCloseTo(85 / 30, 2);
   expect(requests.some((url) => /\/(Scene-|Host-|table3d\/)/.test(url))).toBe(false);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(video).toBeInViewport({ ratio: 1 });
@@ -199,7 +199,7 @@ test("short phones skip the recording and a failed video leaves a still", async 
   await expect(page.locator("video")).toHaveCount(0);
   expect(attempted).toBe(false);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(page.locator('main img[src*="revealed"]')).toBeVisible();
+  await expect(page.locator('main img[src*="face-down"]')).toBeVisible();
   expect(attempted).toBe(true);
 });
 
