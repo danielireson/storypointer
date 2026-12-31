@@ -49,11 +49,11 @@ Keep the header and footer usable while the host prepares the table. Show the lo
 
 Use an elevated three-quarter view with gentle perspective. Frame the entire oval and name tags, keeping the nearest seats clear of the controls. Use the pale sage and oak tokens below even where the screenshots appear grey. Keep the white stage bright, with a warm pool of light, soft contact shadows and subtle grain. Keep names and values in focus.
 
-Keep seats stable through reveal and discussion. Anchor readable name labels to seats. Use emerald patterned backs and thin white cards with beveled edges. Deal inward from each seat and keep revealed values upright to viewers. Ring and lift tied extremes with visible High and Low labels.
+Keep seats stable through reveal and discussion. Anchor readable name labels to seats. Use thin white cards with beveled edges. Keep the emerald backs simple with a single ivory four-point star and rounded print corners. Deal inward from each seat and keep revealed values upright to viewers. Ring and lift tied extremes with visible High and Low labels.
 
 ### Art direction
 
-Aim for a handcrafted miniature set that reads clearly even with sound off. Give seated figures distinctive silhouettes, sculpted hair, small hands, articulated arms and chairs. Use varied clothing and skin tones, matte painted surfaces, directional grain on the rim, fine felt texture and soft contact shadows under hands and cards. Limit tiny detail that shimmers under compression.
+Aim for a handcrafted miniature set that reads clearly even with sound off. Keep randomly assigned figures abstract and gender-neutral. Use rounded hoods, ivory faces with two dot eyes, small mitten hands, articulated sleeves and curved chairs. Vary hood color and shape by seat. Use matte painted surfaces, directional grain on the rim, fine felt texture and soft contact shadows under hands and cards. Antialias the 3D scene and keep HTML labels and card values sharp. Limit tiny detail that shimmers under compression.
 
 Make each deal a single continuous gesture from hand to felt. Let the characters anticipate the shared flip, then return to a quiet pose. Keep the camera steady during discussion. Match movement to public events and give every estimate the same treatment before reveal. The [roadmap](TASKS.md) tracks implementation and acceptance.
 

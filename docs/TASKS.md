@@ -23,11 +23,11 @@ The 30 December 2026 session started at 17:31:52 UTC on `0686ab0` with a clean t
 
 [Six-seat captures and motion tests](VERIFICATION.md#seated-figures-and-dealing). P29 covers dense viewports.
 
-- [x] Replace the static torso, sphere and hair cap with seated miniature figures. Start with a readable side silhouette, a chair back, rounded shoulders, bent sleeves, hands near the rail, shaped hair and a small face. Check near, side and far seats before adding detail. Hands must clear the rim and heads must clear name labels.
+- [x] Replace the static torso, sphere and hair cap with seated miniature figures. Start with a readable side silhouette, a chair back, rounded shoulders, bent sleeves, hands near the rail, a rounded hood and a simple face. Check near, side and far seats before adding detail. Hands must clear the rim and heads must clear name labels.
 - [x] Build one articulated shoulder, elbow and wrist chain in seat-local coordinates. Aim it along the vector from the seated figure to its actual landing slot. Use the same attachment point for the held card and the start of its flight. Check the handoff frame by frame for a jump, mirrored wrist, backwards throw or penetration through the tabletop.
 - [x] Extract only the scene pieces needed for the change under `host/table3d/`. Drive motion from elapsed time and public snapshot differences. Track identity by room instance, round and seat ID. Keep per-frame updates in refs or instance matrices. Start from the current pose when interrupted and stop requesting frames once settled.
 - [x] On a live transition from unvoted to voted, lean in, extend the arm, release an emerald back, let the card glide and return the hand to rest. Aim for 500–700ms overall with the final slide taking roughly the current deal duration. Use an arc, small independent yaw, brief edge contact and friction. Keep the back facing viewers throughout. Shorten travel for dense tables.
-- [x] Give each seat stable clothing, hair, skin tone and handedness from its opaque ID. Vary at least a slide and a flick. Seed each landing separately. Preserve appearance across refreshes and sidebar changes. Keep trajectories independent of name, estimate, vote changes and discussion answers.
+- [x] Give each seat stable clothing color, hood shape and handedness from its opaque ID. Vary at least a slide and a flick. Seed each landing separately. Preserve appearance across refreshes and sidebar changes. Keep trajectories independent of name, estimate, vote changes and discussion answers.
 - [x] Test a single deal, concurrent votes, withdrawal, immediate resubmission and a private swap. Withdraw towards the same hand. A private swap leaves the visible card, pose and sound unchanged. No duplicate cards or lingering shadows. An initial snapshot with votes already present renders settled backs.
 
 ## P26 · Make the simultaneous reveal the signature shot
@@ -42,8 +42,8 @@ The 30 December 2026 session started at 17:31:52 UTC on `0686ab0` with a clean t
 ## P27 · Make a still frame worth sharing
 
 - [x] Follow the [art direction](DESIGN.md#art-direction). Give the oak rim a rounded bevel, directional grain and a recessed seam. Add fine, low-contrast felt texture and a stitched inner line. Ground the table, chairs, wrists and cards with soft contact shadows. Preserve the white stage and pale sage surface.
-- [x] Replace the single diamond back with an original two-tone emerald and ivory pattern, fine double border and centered motif. Give the edge a thin paper layer and a narrow travelling highlight as it turns. Check the pattern at actual card size and at half resolution. Reduce detail if it flickers.
-- [x] Shape the characters with a broad warm key, soft fill and a restrained edge light. Add distinct hair silhouettes, sleeves, collars and occasional glasses. Prioritise a clear pose over tiny facial detail. Reuse geometry, textures and materials across seats. Keep the existing inexpensive lighting path for slow devices.
+- [x] Use a single centered ivory star on a softly shaded emerald card back with rounded print corners. Give the edge a thin paper layer and a narrow travelling highlight as it turns. Check the star at actual card size and at half resolution. Reduce detail if it flickers.
+- [x] Shape the characters with a broad warm key, soft fill and a restrained edge light. Use smooth hood silhouettes, sleeves and simple gender-neutral faces. Prioritise a clear pose over tiny facial detail. Reuse geometry, textures and materials across seats. Keep the existing inexpensive lighting path for slow devices.
 - [x] Compare matched stills at 2, 6 and 12 seats. A reviewer should see separate hands and chairs, depth between card and felt and distinct figures without needing a close-up. Fix the weakest camera angle before adding decoration.
 
 ## P28 · Resolve the round and reset
