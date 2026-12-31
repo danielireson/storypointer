@@ -451,6 +451,7 @@ it("keeps facilitator commands private and denies forged role and room changes",
     { type: "revote", round: 1 },
     { type: "timer", action: "start" },
     { type: "add", queueVersion: 0, rows: [{ title: "Title", url: "", description: "" }] },
+    { type: "removeIssue", target: 1, round: 1, revision: a.current.revision, queueVersion: 0 },
     { type: "move", queueVersion: 0, target: 2, delta: 1 },
     {
       type: "navigate",
@@ -479,7 +480,7 @@ it("keeps facilitator commands private and denies forged role and room changes",
   }
   expect(a.current.pick).toBe("5");
   expect(host.current.expires).toBe(1800000);
-  expect(host.current.queue).toEqual([]);
+  expect(host.current.queue).toEqual([host.current.active]);
 });
 it("orders a last vote, manual request and disconnect into one reveal", async () => {
   const host = client(),

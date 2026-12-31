@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowUp, ArrowDown, Trash2 } from "lucide-react";
 import { issueInput, type IssueInput } from "@storypointer/contracts";
 import { preview, fileLimit } from "./import.ts";
 import type { Live } from "../session/useSession.ts";
@@ -28,7 +28,7 @@ export function NewQuickVote({ s }: { s: Live }) {
     <button
       disabled={!s.online || !!s.pending || !!s.view.deadline}
       onClick={() => navigate(s, "freehand")}
-      title="Start a separate vote without adding an issue"
+      title="Add a quick vote to the queue and start voting"
     >
       New quick vote
     </button>
@@ -201,7 +201,6 @@ export default function Queue({ s }: { s: Live }) {
           </button>
         </>
       )}
-      {!v.queue.length && <p>No issues in the queue</p>}
       <ol className={css.queue}>
         {v.queue.map((item, i) => (
           <li ref={item.id === v.active.id ? selected : null} key={item.id}>
@@ -210,7 +209,10 @@ export default function Queue({ s }: { s: Live }) {
               disabled={disabled || !!v.deadline || item.id === v.active.id}
               onClick={() => navigate(s, item.id)}
             >
-              {item.title}
+              <span aria-hidden="true" className={css.number}>
+                #{i + 1}
+              </span>
+              <span>{item.title}</span>
               {item.accepted && <span className="pill">{item.accepted}</span>}
             </button>
             {([-1, 1] as const).map((delta) => (
@@ -225,6 +227,33 @@ export default function Queue({ s }: { s: Live }) {
                 {delta === 1 ? <ArrowDown /> : <ArrowUp />}
               </button>
             ))}
+            <button
+              aria-label={`Remove ${item.title} from queue`}
+              title="Remove from queue"
+              disabled={disabled || (!!v.deadline && item.id === v.active.id)}
+              onClick={() => {
+                const active = item.id === v.active.id;
+                const warning =
+                  active && !v.result && v.seats.some((seat) => seat.voted)
+                    ? " Private votes will be discarded."
+                    : "";
+                const fallback = v.queue.length === 1 ? " A new quick vote will start." : "";
+                if (
+                  confirm(
+                    `Remove “${item.title}” from the queue?${warning}${fallback} Revealed results stay in history.`,
+                  )
+                )
+                  s.send({
+                    type: "removeIssue",
+                    target: item.id,
+                    queueVersion: v.queueVersion,
+                    round: v.round,
+                    revision: v.revision,
+                  });
+              }}
+            >
+              <Trash2 />
+            </button>
           </li>
         ))}
       </ol>

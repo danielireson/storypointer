@@ -180,6 +180,25 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
       append(room, c.rows);
       room.queueVersion++;
       return;
+    case "removeIssue": {
+      if (actor !== room.host) return "denied";
+      if (c.queueVersion !== room.queueVersion || c.revision !== room.revision) return "stale";
+      const index = room.queue.indexOf(c.target);
+      if (index < 0) return "invalid";
+      const active = room.active === c.target;
+      if (active && room.deadline !== null) return "denied";
+      room.queue.splice(index, 1);
+      room.queueVersion++;
+      // Keep the metadata for revealed attempts, including accepted estimates.
+      if (![...room.attemptItems.values()].includes(c.target)) room.items.delete(c.target);
+      if (active) {
+        const next = room.queue[index] ?? room.queue[index - 1];
+        if (next === undefined) addFreehand(room);
+        else room.active = next;
+        fresh(room);
+      }
+      return;
+    }
     case "move": {
       if (actor !== room.host) return "denied";
       if (c.queueVersion !== room.queueVersion) return "stale";
@@ -219,7 +238,10 @@ export function act(room: Room, actor: string, c: Command, now: number): Failure
       if (typeof c.target === "number") {
         if (!room.queue.includes(c.target) || c.target === room.active) return "invalid";
         room.active = c.target;
-      } else if (c.target === "freehand") addFreehand(room);
+      } else if (c.target === "freehand") {
+        addFreehand(room);
+        room.queueVersion++;
+      }
       room.summaryOpen = false;
       fresh(room);
       return;

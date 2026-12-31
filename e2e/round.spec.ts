@@ -333,9 +333,13 @@ test("new quick votes keep separate history while re-votes stay on the same item
     await expect(host.getByText("Accepted · 8")).toBeVisible();
     await btn(host, "Queue").click();
     const queue = host.getByRole("complementary", { name: "Queue" });
-    await expect(queue.getByText("No issues in the queue")).toBeVisible();
+    const cards = queue.locator("ol li");
+    await expect(cards).toHaveCount(2);
+    await expect(cards.first()).toContainText("Quick vote 1");
+    await expect(cards.last()).toContainText("Quick vote 2");
     await queue.getByRole("button", { name: "New quick vote" }).click();
-    await expect(header.getByText("Quick vote 3")).toBeVisible();
+    await expect(header.getByText("#3 Quick vote 3")).toBeVisible();
+    await expect(cards).toHaveCount(3);
     await btn(host, "Queue").click();
     await btn(host, "View summary").click();
     const items = host.locator("details > summary");

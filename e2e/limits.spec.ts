@@ -29,10 +29,10 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await expect(button(host, "Close queue")).toHaveCount(0);
   const quick = button(host, "New quick vote");
   await expect(quick).toBeFocused();
-  const empty = host.getByText("No issues in the queue", { exact: true });
-  await expect(empty).toBeVisible();
-  const emptyBox = (await empty.boundingBox())!;
-  expect((await add.boundingBox())!.y).toBeLessThan(emptyBox.y);
+  await expect(host.getByText("No issues in the queue")).toHaveCount(0);
+  const initial = button(host, "Quick vote 1");
+  await expect(initial).toHaveAttribute("aria-current", "true");
+  expect((await add.boundingBox())!.y).toBeLessThan((await initial.boundingBox())!.y);
   const quickBox = (await quick.boundingBox())!;
   expect(quickBox.y + quickBox.height).toBeLessThanOrEqual((await add.boundingBox())!.y);
   await expect(host.getByRole("heading", { name: "Quick votes" })).toHaveCount(0);
@@ -64,7 +64,7 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await expect(field).toBeFocused();
   await field.fill(batch);
   await button(host, "Add 100 issues").click();
-  await expect(empty).toHaveCount(0);
+  await expect(host.locator("aside ol > li")).toHaveCount(101);
   await button(host, "98").scrollIntoViewIfNeeded();
   await expect(button(host, "98")).toBeInViewport();
   await button(host, title).click();
@@ -75,9 +75,9 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   for (const width of [320, 1141, 1366, 1024]) {
     await host.setViewportSize({ width, height: 768 });
     await expect(panel).toBeInViewport({ ratio: 1 });
-    expect(await panel.locator("strong").evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
-      true,
-    );
+    const detail = host.locator("#issue-details");
+    await expect(detail.locator("strong")).toHaveText("#2 " + title);
+    expect(await detail.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     const centers = await panel.locator("strong, .pill, .mono").evaluateAll((items) =>
       items.map((item) => {
         const box = item.getBoundingClientRect();
@@ -88,9 +88,8 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
     expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1);
     await checkWidth(host);
   }
-  await panel.getByRole("button").click();
+  await expect(panel.getByRole("button")).toHaveCount(0);
   await expect(host.locator("#issue-details")).toContainText("D".repeat(2000));
-  await host.keyboard.press("Escape");
   await hand.goto(await invite(host));
   await hand.getByLabel("Your name").fill("W".repeat(40));
   await button(hand, "Join session").click();

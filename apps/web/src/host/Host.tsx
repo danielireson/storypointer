@@ -13,7 +13,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ChevronDown, List, Users, RotateCcw, Eye, WifiOff } from "lucide-react";
+import { List, Users, RotateCcw, Eye, WifiOff } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
 import { joinPath, type Live } from "../session/useSession.ts";
 import css from "./host.module.css";
@@ -131,37 +131,22 @@ export default function Host({ s }: { s: Live }) {
         <Brand />
         <div className={css.issue}>
           <div className="panel row">
-            {v.active.freehand ? (
-              <strong className={css.title}>{v.active.title}</strong>
-            ) : (
-              <button
-                className={css.detailsButton}
-                popoverTarget="issue-details"
-                aria-label={"Issue details for " + v.active.title}
-              >
-                <strong className={css.title}>{v.active.title}</strong>
-                <ChevronDown aria-hidden="true" />
-              </button>
-            )}
+            <strong className={css.title} title={v.title}>
+              {v.title || "Session"}
+            </strong>
             <Progress s={s} />
           </div>
-          {!v.active.freehand && (
-            <div
-              key={v.active.id}
-              popover="auto"
-              id="issue-details"
-              className={"panel " + css.details}
-            >
-              <strong>{v.active.title}</strong>
-              {v.active.description && <p>{v.active.description}</p>}
-              {v.active.url && (
-                <a href={v.active.url} rel="noreferrer" target="_blank">
-                  Open link
-                </a>
-              )}
-            </div>
-          )}
-          {v.title && <div className={css.session}>{v.title}</div>}
+          <div key={v.active.id} id="issue-details" className={css.details}>
+            <strong>
+              #{v.queue.findIndex((item) => item.id === v.active.id) + 1} {v.active.title}
+            </strong>
+            {v.active.description && <p>{v.active.description}</p>}
+            {v.active.url && (
+              <a href={v.active.url} rel="noreferrer" target="_blank">
+                {v.active.url}
+              </a>
+            )}
+          </div>
         </div>
         <div className={css.tools}>
           <Copy label="Copy join link" text={invite} />

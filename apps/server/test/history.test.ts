@@ -55,7 +55,7 @@ it("protects the active round against stale tabs and requires confirmation", () 
   expect(go(2)).toBe("denied");
   expect(go("summary")).toBe("denied");
   expect(host({ type: "move", target: 2, delta: 1, queueVersion: 1 })).toBeUndefined();
-  expect(r.queue).toEqual([3, 2, 4]);
+  expect(r.queue).toEqual([1, 3, 2, 4]);
   expect(host({ type: "navigate", target: 2, revision: -1, round: 1, confirmed: true })).toBe(
     "stale",
   );
@@ -86,4 +86,44 @@ it("keeps long histories available without resending them on every pick", () => 
   expect(view.summary?.total).toBe(8);
   expect(JSON.stringify(view.summary)).not.toContain("Alice");
   expect(Buffer.byteLength(JSON.stringify(view))).toBeLessThan(100000);
+});
+it("keeps quick votes in the queue and protects active votes during removal", () => {
+  const { r, host, go, vote, reveal, accept } = room();
+  const remove = (target: number) => ({
+    type: "removeIssue" as const,
+    target,
+    round: r.round,
+    revision: r.revision,
+    queueVersion: r.queueVersion,
+  });
+  const stale = remove(1);
+  expect(go("freehand")).toBeUndefined();
+  expect(r.queue).toEqual([1, 2, 3, 4, 5]);
+  expect(r.queueVersion).toBe(2);
+  expect(host(stale)).toBe("stale");
+  vote("Alice", "3");
+  expect(host(remove(3))).toBeUndefined();
+  expect(r.seats.get("Alice")?.pick).toBe("3");
+  expect(host(remove(3))).toBe("invalid");
+  expect(host({ ...remove(5), revision: r.revision - 1 })).toBe("stale");
+  expect(host({ type: "reveal", round: r.round })).toBeUndefined();
+  expect(host(remove(5))).toBe("denied");
+  advance(r, 3000);
+  expect(accept("3")).toBeUndefined();
+  expect(host(remove(5))).toBeUndefined();
+  expect(r.active).toBe(4);
+  expect(r.result).toBeNull();
+  expect(host(remove(1))).toBeUndefined();
+  expect(go(2)).toBeUndefined();
+  reveal("5", "5");
+  expect(host(remove(2))).toBeUndefined();
+  expect(r.active).toBe(4);
+  vote("Bob", "8");
+  expect(host(remove(4))).toBeUndefined();
+  expect(r.seats.get("Bob")?.pick).toBeNull();
+  expect(r.queue).toEqual([6]);
+  expect(r.active).toBe(6);
+  expect(r.items.get(6)?.title).toBe("Quick vote 3");
+  expect(go("summary")).toBeUndefined();
+  expect(project(r, "host", 0).summary?.text).toBe("A — Unresolved\nQuick vote 2 — 3");
 });

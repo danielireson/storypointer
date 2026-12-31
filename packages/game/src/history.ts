@@ -7,7 +7,7 @@ export function initialHistory() {
     serial: 1,
     freehands: 1,
     summaryOpen: false,
-    queue: [] as number[],
+    queue: [1],
     items: new Map<number, Item>([[1, freehand(1, 1)]]),
     attempts: [] as Result[],
     attemptItems: new Map<number, number>(),
@@ -28,6 +28,7 @@ type History = ReturnType<typeof initialHistory>;
 export function addFreehand(h: History) {
   const id = ++h.serial;
   h.items.set(id, freehand(id, ++h.freehands));
+  h.queue.push(id);
   h.active = id;
 }
 export function append(h: History, rows: IssueInput[]) {

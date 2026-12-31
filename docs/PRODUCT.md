@@ -79,11 +79,15 @@ Acceptance discards unpublished choices. Leaving the round clears the discussion
 
 Add a title with an optional link and description, paste one title or URL per line, or import CSV with a required `title` column and optional `url` and `description`. Preview errors before adding rows. Treat pasted URLs as links without fetching ticket content. Allow reordering, selecting any issue and revisiting an estimated issue. Retain the last accepted estimate in the queue and summary through re-votes and revisits until a new estimate is accepted. Only mark the current attempt accepted after the host confirms it.
 
+Start the queue with **Quick vote 1**. Append each new quick vote and select it immediately. Use the current queue position for the number displayed with each card and in the host header. Quick vote names stay fixed when their position changes.
+
+The host can remove any card after confirmation. Removing the active card discards private picks and selects the next card, falling back to the previous one or a fresh quick vote if the queue is empty. Block active removal during the reveal countdown. Removing a different card leaves voting untouched. Keep revealed attempts and accepted estimates in the summary. Omit removed items that were never revealed.
+
 Keep every reveal as an attempt, grouped by issue or quick vote. Show expandable distributions, agreed estimates and the number of reveals. For items with at least two reveals, compare the last two distributions side by side in deck order, using a common count scale. Include the submitted vote and abstention counts for each round. Do not infer individual changes from aggregate counts. Sum only the latest accepted estimate per item for numeric decks.
 
 First-flip consensus counts items whose first reveal had at least two submissions, all for the same ordinary card, divided by items with at least one reveal. Use recorded votes regardless of effects, mute or reduced motion. Re-voting never changes the first attempt. Omit unavailable metrics.
 
-Include never-revealed queued issues in the summary and export as unresolved. Give quick votes stable names such as “Quick vote 1”. Copy a plain-text list of item titles and latest accepted estimates, marking items without an accepted estimate as unresolved. Never copy credentials or voter names.
+Include never-revealed named issues still in the queue in the summary and export as unresolved. Give quick votes stable names such as “Quick vote 1”. Copy a plain-text list of item titles and latest accepted estimates, marking items without an accepted estimate as unresolved. Never copy credentials or voter names.
 
 ## Table feel and facilitation
 

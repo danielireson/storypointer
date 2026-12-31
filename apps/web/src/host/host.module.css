@@ -293,26 +293,42 @@
   max-width: min(36vw, 100vw - 1110px);
   justify-self: center;
 }
-.session {
-  contain: inline-size;
+.details {
   margin-top: 8px;
+  max-height: min(22dvh, 12rem);
+  overflow: auto;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pine);
 }
-.session,
+.details p {
+  white-space: pre-wrap;
+  margin-block: 4px;
+}
+.details a {
+  display: block;
+  color: inherit;
+}
+.details strong,
 .host > footer :global(.status) {
   text-align: center;
   font: 650 16px/1.2 var(--display);
 }
-.session,
 .host > footer :global(.status) > span {
   color: var(--pine);
+}
+.issue > :global(.row) {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
 }
 .issue > :global(.row),
 .issue > :global(.row) > :global(.row) {
   flex-wrap: nowrap;
   white-space: nowrap;
 }
-.issue > :global(.row) > :global(.row),
-.detailsButton svg {
+.issue > :global(.row) > :global(.row) {
   flex-shrink: 0;
 }
 .title {
@@ -320,21 +336,6 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 18px;
-}
-.issue .detailsButton {
-  padding: 0;
-  min-width: 0;
-  background: transparent;
-  gap: 4px;
-}
-.details:popover-open {
-  display: grid;
-  gap: 12px;
-  width: min(440px, 90vw);
-  max-height: 70dvh;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
 .space[data-scene="compact"] .card small {
   position: static;
@@ -412,7 +413,7 @@
   }
   .bar > .issue {
     grid-area: 2 / 1 / 3 / -1;
-    max-width: 100%;
+    max-width: min(100%, 640px);
   }
 }
 @media (max-width: 1040px) {

@@ -108,6 +108,13 @@ export const command = z.discriminatedUnion("type", [
   }),
   z.strictObject({ type: z.literal("add"), rows: issuesBatch, queueVersion: z.int() }),
   z.strictObject({
+    type: z.literal("removeIssue"),
+    target: z.int(),
+    round: z.int(),
+    revision: z.int(),
+    queueVersion: z.int(),
+  }),
+  z.strictObject({
     type: z.literal("move"),
     target: z.int(),
     delta: z.union([z.literal(1), z.literal(-1)]),

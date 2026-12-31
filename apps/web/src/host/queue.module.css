@@ -14,7 +14,7 @@
 }
 .queue li {
   display: grid;
-  grid-template-columns: 1fr 38px 38px;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 38px);
   gap: 4px;
 }
 .queue button {
@@ -25,7 +25,12 @@
 .queue button:first-child {
   justify-content: start;
   text-align: left;
+  gap: 6px;
   flex-wrap: wrap;
+}
+.number {
+  color: var(--pine);
+  font-variant-numeric: tabular-nums;
 }
 .queue button[aria-current="true"] {
   background: var(--felt);
@@ -44,6 +49,6 @@
 }
 @media (max-width: 720px) {
   .queue li {
-    grid-template-columns: minmax(0, 1fr) 44px 44px;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
   }
 }

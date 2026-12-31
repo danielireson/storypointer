@@ -42,6 +42,10 @@ test("import, navigate, accept, revisit, copy, resume and close", async ({
   await button(host, "Improve search").click();
   await expect(p.getByRole("heading", { name: "Improve search" })).toBeVisible();
   await button(host, "Queue").click();
+  const details = host.locator("#issue-details");
+  await expect(details.locator("strong")).toHaveText("#3 Improve search");
+  await expect(details.locator("p")).toHaveText("Keep, commas");
+  await expect(details.getByRole("link")).toHaveAttribute("href", "https://example.org");
   await button(p, "Vote 5").click();
   await button(host, "Reveal cards").click();
   await expect(host.getByLabel("Final estimate")).toHaveValue("5");
@@ -98,7 +102,7 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
   await expect(button(page, "Move First up")).toBeEnabled();
   await button(page, "First").click();
   await mirror.reload();
-  await expect(button(mirror, "Issue details for First")).toBeVisible();
+  await expect(mirror.locator("#issue-details strong")).toHaveText("#3 First");
   const hand = await browser.newPage();
   await hand.goto(await invite(page));
   await hand.getByLabel("Your name").fill("Alice");
@@ -123,4 +127,36 @@ test("queue edits stay in sync between tabs and active votes stay attached to th
   await expect(first).toBeVisible();
   await expect(first).toContainText("2 reveals");
   await hand.close();
+});
+
+test("numbered quick votes can be moved and removed on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await page.getByLabel("Session name").fill("Planning");
+  await button(page, "Create session").click();
+  await expect(page.locator("header .panel strong")).toHaveText("Planning");
+  const active = page.locator("#issue-details strong");
+  await expect(active).toHaveText("#1 Quick vote 1");
+  await button(page, "Queue").click();
+  const cards = page.locator("aside ol li");
+  await expect(cards).toHaveCount(1);
+  await button(page, "New quick vote").click();
+  await expect(active).toHaveText("#2 Quick vote 2");
+  await button(page, "Move Quick vote 2 up").click();
+  await expect(active).toHaveText("#1 Quick vote 2");
+  await expect(cards.first()).toContainText("#1Quick vote 2");
+  const remove = button(page, "Remove Quick vote 2 from queue");
+  page.once("dialog", (d) => d.dismiss());
+  await remove.click();
+  await expect(cards).toHaveCount(2);
+  page.once("dialog", (d) => d.accept());
+  await remove.click();
+  await expect(active).toHaveText("#1 Quick vote 1");
+  page.once("dialog", (d) => d.accept());
+  await button(page, "Remove Quick vote 1 from queue").click();
+  await expect(active).toHaveText("#1 Quick vote 3");
+  await expect(cards).toHaveCount(1);
+  expect(await page.locator("aside").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.reload();
+  await expect(active).toHaveText("#1 Quick vote 3");
 });

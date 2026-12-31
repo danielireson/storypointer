@@ -24,12 +24,12 @@ Use the shared [three-card logo](../apps/web/src/shared/logo.svg) with **Storypo
 | Position | Contents |
 | --- | --- |
 | Left | Wordmark |
-| Viewport center | A single line with the active title, voting status and vote count. Center the session name underneath. |
+| Viewport center | A single line with the session name, voting status and vote count. Center the numbered issue underneath. |
 | Right | **Copy join link**, timer, **Queue** and **Participants** without an enclosing panel |
 
-Truncate a long issue title with an ellipsis. Selecting it opens the full title, description and link without growing the header. Keep quick votes free of subtitles. Show the current accepted estimate with the results and omit the numeric badge beside the title.
+Keep the session name on one line with an ellipsis when necessary. Wrap the active issue title, description and linked URL below the panel. Preserve line breaks and allow long details to scroll in place so the table remains usable. Show the current accepted estimate with the results.
 
-Keep the issue panel and footer centered as the copy label changes or a sidebar opens. At intermediate widths the issue panel can move to its own row. Share the join URL through the copy control. Restore its label after 2.5 seconds of success feedback and offer manual selection on clipboard failure. Keep session codes, QR codes and invitation prompts off the table.
+Keep the session panel and footer centered as the copy label changes or a sidebar opens. At intermediate widths the session panel can move to its own row. Share the join URL through the copy control. Restore its label after 2.5 seconds of success feedback and offer manual selection on clipboard failure. Keep session codes, QR codes and invitation prompts off the table.
 
 Show one 320px sidebar at a time between header and footer, without a left border, shadow or slide animation. Reframe the table in the remaining space on desktop. On smaller screens let the sidebar overlay the stage and keep both toggles reachable. Preserve drafts across switches.
 
@@ -113,8 +113,8 @@ Use warm, direct sentence case. Use **Create session**, **Join session**, **Copy
 - **Join.** Keep the session code editable and select a prefilled value on focus. Leave the name field blank. Validate the session only on **Join session**. Prompt for a password only when the server requires one and clear it when the code changes. Left-align **Participant** and **Observer** under **Role**. Show the participant name in a white pill on the controller and append the observer role when applicable.
 - **Validation.** Place accessible inline alerts below invalid fields with an icon and left-aligned text on pale red. Keep entry messages to one short line without a final period. Clear on correction and retain the name on retry. Use the same alert treatment for import errors.
 
-- **Waiting.** Use **Queue** to open and close the sidebar. Stack **New quick vote** above **Add issue** at the top of the issue queue. Show “No issues in the queue” when the list is empty. Use **Participants** to view or remove people in a separate sidebar. Group **Issue**, **Paste** and **CSV** together at the left of the editor. Explain invalid import rows before submission.
-- **Quick votes.** Start with **Quick vote 1**. After reveal, place **New quick vote** beside **Re-vote**. Keep the number for a re-vote and increment it for a new quick vote.
+- **Waiting.** Use **Queue** to open and close the sidebar. Stack **New quick vote** above **Add issue** at the top of the issue queue. Number every card by queue position, highlight the active card and offer move and remove controls on each row. Use **Participants** to view or remove people in a separate sidebar. Group **Issue**, **Paste** and **CSV** together at the left of the editor. Explain invalid import rows before submission.
+- **Quick votes.** Start with **Quick vote 1**. After reveal, place **New quick vote** beside **Re-vote**. Keep the same card for a re-vote. Append and select a new card for each new quick vote.
 - **Voting.** Match the issue and progress across devices. Raise the selected private card and distinguish sending from accepted. Keep the accepted pick visible during a failed swap. Show only the emerald back on the table. Allow tapping the accepted card to withdraw during voting and explain that action in its accessible label.
 - **Observing.** Replace the hand with the issue, progress and public results. Show the Observer role and a role switch, with no vote or reveal controls. Explain when a pending switch will apply. Distinguish **Leave session** from simply closing a tab and warn that leaving releases the seat across tabs.
 - **Countdown and results.** Show the same remaining time on both screens. Allow swaps but disable tap-to-withdraw. Show excluded arrivals the countdown and “You can vote next round” in place of a picker. After reveal, replace the private picker with results and announce the outcome. Distinguish a suggested estimate from an accepted one.
