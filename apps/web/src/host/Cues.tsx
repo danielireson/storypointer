@@ -36,7 +36,8 @@ function sound(context: AudioContext, cue: "deal" | "reveal" | "agreement" | "ti
   return node;
 }
 export function useCues(s: Live) {
-  const [muted, mute] = useState(() => {
+  // Honour existing muted tabs and silent measurement runs.
+  const [muted] = useState(() => {
     try {
       return sessionStorage.getItem("storypointer:muted") === "true";
     } catch {
@@ -129,18 +130,7 @@ export function useCues(s: Live) {
       motion.removeEventListener("change", clear);
     };
   }, [celebrate]);
-  return {
-    muted,
-    toggle: () => {
-      try {
-        sessionStorage.setItem("storypointer:muted", String(!muted));
-      } catch {}
-      if (muted) enable();
-      else stop();
-      mute(!muted);
-    },
-    celebrating: celebrate === s.view.round && !!s.view.result,
-  };
+  return celebrate === s.view.round && !!s.view.result;
 }
 export function Confetti() {
   return (
@@ -158,7 +148,7 @@ export function Confetti() {
     </div>
   );
 }
-export function Timer({ s, cues }: { s: Live; cues: ReturnType<typeof useCues> }) {
+export function Timer({ s }: { s: Live }) {
   const timer = s.view.timer;
   const [editing, edit] = useState(false);
   const [seconds, set] = useState(String(timer.duration / 1000));
@@ -218,10 +208,6 @@ export function Timer({ s, cues }: { s: Live; cues: ReturnType<typeof useCues> }
               value={seconds}
               onChange={(e) => set(e.target.value)}
             />
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={!cues.muted} onChange={cues.toggle} />
-            Table sounds
           </label>
           <button disabled={disabled}>Set timer</button>
         </form>

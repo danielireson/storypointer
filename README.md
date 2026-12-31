@@ -71,7 +71,7 @@ Select an issue to start a round. **Re-vote** keeps its history, and **Accept es
 
 The host can set the discussion timer to 1–3,600 whole seconds. It starts with a two-minute preset. Expiry shows a three-second notice and leaves voting open. The server tracks the deadline across refreshes and host disconnections.
 
-Host cues use original noise bursts and a short decaying tone generated locally with Web Audio in `Cues.tsx`. They use no recordings or third-party audio assets. Interact with the host page to enable sound. The timer chimes once at expiry. Open the host timer settings to toggle **Table sounds** for all cues. The preference persists in the same tab where session storage is available. Controllers are silent.
+Host cues use original noise bursts and a short decaying tone generated locally with Web Audio in `Cues.tsx`. They use no recordings or third-party audio assets. Interact with the host page to enable sound. The timer chimes once at expiry. Use the browser’s tab or site controls to mute host audio. Controllers are silent.
 
 ### Local load checks
 

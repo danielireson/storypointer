@@ -51,7 +51,7 @@ The 30 December 2026 session started at 17:31:52 UTC on `0686ab0` with a clean t
 - [x] Use the server's existing result flags. On a split, lift and ring all tied extremes after landing. Preserve text labels. Handle all unsure, mixed unsure, one voter, missing votes and non-numeric decks without inventing a ranking or celebration.
 - [x] On actual consensus, send one soft light pulse around the rail, add a short coordinated gesture with varied nods or raised hands and refine the existing confetti so it settles quickly. Keep paper clear of faces, names and controls. Respect reduced motion and avoid double celebration between HTML and WebGL.
 - [x] Give re-vote and next-item transitions a short collection gesture. Clear old values immediately. Any departing geometry shows only neutral backs and yields to a new pick. Keep seats fixed through countdown and reveal, including gaps after removal.
-- [x] Align existing Web Audio cues with release, flip and agreement. Keep one bounded cue for a burst, preserve the timer chime, tab-local mute and silent controllers. Check hidden tabs, reconnects and suspended audio. The scene must communicate equally well in silence.
+- [x] Align existing Web Audio cues with release, flip and agreement. Keep one bounded cue for a burst, preserve the timer chime and silent controllers. Check hidden tabs, reconnects and suspended audio. The scene must communicate equally well in silence.
 
 ## P29 · Verify and hand off
 

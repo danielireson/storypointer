@@ -48,7 +48,7 @@ class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
 }
 export default function Host({ s }: { s: Live }) {
   const v = s.view;
-  const cues = useCues(s);
+  const celebrating = useCues(s);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const fail = useCallback(() => setFailed(true), []);
@@ -123,7 +123,7 @@ export default function Host({ s }: { s: Live }) {
   const showLoader = loading && (!slow || (!seats.length && v.active.freehand));
   return (
     <main className={css.host}>
-      {cues.celebrating && <Confetti />}
+      {celebrating && <Confetti />}
       <header className={css.bar}>
         <Brand />
         <div className={css.session}>
@@ -137,7 +137,7 @@ export default function Host({ s }: { s: Live }) {
         <div className={css.tools}>
           <Copy label="Copy join link" text={invite} />
           <div className="row">
-            <Timer s={s} cues={cues} />
+            <Timer s={s} />
             <button
               ref={queueButton}
               className={css.toggle}

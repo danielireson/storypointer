@@ -104,7 +104,7 @@ Keep ordinary interface transitions near 120ms and animate DOM transforms and op
 - Keep the distribution in the footer. Once the host accepts an estimate and cards have landed, press that value into the felt for 820ms. Leave individual cards legible throughout.
 - On re-vote or a new item, remove old values immediately and retrieve neutral backs in under 400ms. A fresh vote can interrupt collection. Restored sessions open in the current state without replaying old motion.
 
-With reduced motion, replace travel, flips, confetti and camera moves with immediate static cues. Keep host deal, reveal, agreement and timer expiry sounds brief and optional. Place **Table sounds** in timer settings and preserve the preference across refreshes in that tab. Keep controllers silent and convey every event visually.
+With reduced motion, replace travel, flips, confetti and camera moves with immediate static cues. Keep host deal, reveal, agreement and timer expiry sounds brief and optional. Keep the timer popup focused on duration. Use browser controls for muting. Keep controllers silent and convey every event visually.
 
 ## Voice and controls
 
