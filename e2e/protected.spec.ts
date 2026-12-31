@@ -50,8 +50,13 @@ test("protected release rehearsal from private import to size estimate and closu
   const [a, b, c, d, spectator] = people.map((p) => p.page);
   await a!.reload();
   await expect(btn(a!, "Vote M")).toBeEnabled();
+  await a!.setViewportSize({ width: 320, height: 568 });
+  for (const label of ["Switch to observer", "Leave session"]) {
+    await expect(btn(a!, label).locator('svg[aria-hidden="true"]')).toBeVisible();
+  }
   await btn(a!, "Switch to observer").click();
   await expect(btn(a!, "Switch to participant")).toBeEnabled();
+  await expect(btn(a!, "Switch to participant").locator('svg[aria-hidden="true"]')).toBeVisible();
   await btn(a!, "Switch to participant").click();
   await expect(btn(a!, "Vote S")).toBeEnabled();
   await expect(spectator!.getByRole("link", { name: "Open link" })).toHaveAttribute(

@@ -1,3 +1,4 @@
+import { Eye, LogOut, Undo2, UserRound } from "lucide-react";
 import { Discussion } from "../shared/Discussion.tsx";
 import type { Live } from "../session/useSession.ts";
 import { Brand, Progress, Results, Status } from "../shared/ui.tsx";
@@ -6,6 +7,7 @@ import css from "./hand.module.css";
 export default function Hand({ s }: { s: Live }) {
   const v = s.view;
   const watching = v.role === "spectator";
+  const RoleIcon = v.nextRole ? Undo2 : watching ? UserRound : Eye;
   const self = [...v.seats, ...v.spectators].find((p) => p.id === v.self);
   return (
     <main className={"stack " + css.hand}>
@@ -130,6 +132,7 @@ export default function Hand({ s }: { s: Live }) {
           s.send({ type: "switch", spectator: v.nextRole ? watching : !watching, round: v.round })
         }
       >
+        <RoleIcon aria-hidden="true" />
         {v.nextRole
           ? "Cancel role change"
           : watching
@@ -143,7 +146,7 @@ export default function Hand({ s }: { s: Live }) {
           s.send({ type: "leave" })
         }
       >
-        Leave session
+        <LogOut aria-hidden="true" /> Leave session
       </button>
     </main>
   );
