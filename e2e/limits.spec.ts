@@ -115,7 +115,17 @@ test("peak import, full labels and tablet drawer remain usable with a missing sc
   await hand.goto(await invite(host));
   await hand.getByLabel("Your name").fill("W".repeat(40));
   await button(hand, "Join session").click();
-  await expect(hand.getByRole("heading", { name: title })).toBeVisible();
+  const privateTitle = hand.getByRole("heading", { name: title, exact: true });
+  await expect(privateTitle).toHaveText(title.slice(0, 120) + "…");
+  await expect(privateTitle).toHaveAttribute("title", title);
+  await expect(privateTitle).toHaveCSS("-webkit-line-clamp", "4");
+  await expect(privateTitle).toHaveCSS("overflow-y", "hidden");
+  expect(
+    await privateTitle.evaluate(
+      (el) => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight),
+    ),
+  ).toBeCloseTo(4, 1);
+  await expect(hand.getByRole("link", { name: "Open link" })).toBeInViewport();
   await expect(hand.getByRole("region", { name: "Your cards" }).getByRole("button")).toHaveCount(
     65,
   );

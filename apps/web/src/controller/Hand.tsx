@@ -1,6 +1,7 @@
 import { Discussion } from "../shared/Discussion.tsx";
 import type { Live } from "../session/useSession.ts";
 import { Brand, Progress, Results, Status } from "../shared/ui.tsx";
+import { issueTitle } from "../shared/text.ts";
 import css from "./hand.module.css";
 export default function Hand({ s }: { s: Live }) {
   const v = s.view;
@@ -17,7 +18,9 @@ export default function Hand({ s }: { s: Live }) {
       </header>
       <section className={"panel stack " + css.issue}>
         <Progress s={s} />
-        <h2>{v.active.title}</h2>
+        <h2 title={v.active.title} aria-label={v.active.title}>
+          {issueTitle(v.active.title)}
+        </h2>
         {v.active.url && (
           <a href={v.active.url} rel="noreferrer" target="_blank">
             Open link

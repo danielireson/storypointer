@@ -29,7 +29,7 @@ Use the shared [three-card logo](../apps/web/src/shared/logo.svg) with **Storypo
 | Viewport center | A single line with the session name, voting status and vote count. |
 | Right | **Copy join link**, timer and **Queue** without an enclosing panel |
 
-Keep the session name on one line with an ellipsis when necessary. Center the issue title on the felt, clear of the cards. Place the optional link 8px below it without an underline. Show at most four complete lines and 120 characters of the title, using an ellipsis for overflow. Keep the full title on hover and truncate long link text. On compact tables put them above the roster within the felt. Show the current accepted estimate with the results.
+Keep the session name on one line with an ellipsis when necessary. Center the issue title on the felt, clear of the cards. Place the optional link 8px below it without an underline. On the host and private controllers, show at most four complete lines and 120 characters of the title, using an ellipsis for overflow. Keep the full title on hover and truncate long link text. On compact tables put them above the roster within the felt. Show the current accepted estimate with the results.
 
 Keep the session panel and footer centered as the copy label changes or a sidebar opens. At intermediate widths the session panel can move to its own row. Share the join URL through the copy control. Restore its label after 2.5 seconds of success feedback and offer manual selection on clipboard failure. Keep session codes, QR codes and invitation prompts off the table.
 

@@ -16,15 +16,11 @@ import {
 import { ChartColumn, List, RotateCcw, Eye, WifiOff } from "lucide-react";
 import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
 import { joinPath, type Live } from "../session/useSession.ts";
+import { graphemes, issueTitle } from "../shared/text.ts";
 import css from "./host.module.css";
 
 import { cardRadius, position } from "./layout.ts";
 const Scene = lazy(() => import("./table3d/Scene.tsx"));
-const graphemes = new Intl.Segmenter();
-function tableTitle(title: string) {
-  const cutoff = Array.from(graphemes.segment(title))[120];
-  return cutoff ? title.slice(0, cutoff.index).trimEnd() + "…" : title;
-}
 // Leave the end of long names visible so similar labels stay distinguishable.
 function seatLabel(name: string) {
   const parts = Array.from(graphemes.segment(name));
@@ -181,7 +177,7 @@ export default function Host({ s }: { s: Live }) {
           <div className={css.oval}>
             <div id="issue-details" className={css.details}>
               <strong title={v.active.title} aria-label={v.active.title}>
-                {tableTitle(v.active.title)}
+                {issueTitle(v.active.title)}
               </strong>
               {v.active.url && (
                 <a title={v.active.url} href={v.active.url} rel="noreferrer" target="_blank">
