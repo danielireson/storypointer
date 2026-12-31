@@ -32,9 +32,7 @@ test("quick vote from shared link and manual entry through closure", async ({
   a.on("request", (request) => requests.push(request.url()));
   await host.goto("/");
   await expect(btn(host, "Create session")).toBeEnabled();
-  const label = host.getByText("Marcus", { exact: true });
-  await expect(label).toBeVisible();
-  expect(await label.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(32);
+  await expect(host.locator("video, img[src*='face-down']")).toBeVisible();
   await shot(host, "desktop");
   await btn(host, "Create session").click();
   await expect(host).toHaveURL(/\/host$/);
@@ -138,6 +136,9 @@ test("quick vote from shared link and manual entry through closure", async ({
     expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(
       "Quick vote 1 — 8\nDelivery — 5",
     );
+  } else {
+    host.once("dialog", (d) => d.accept());
+    await btn(host, "View summary").click();
   }
   host.once("dialog", (d) => d.accept());
   await btn(host, "Close session").click();
