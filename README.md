@@ -44,3 +44,7 @@ pnpm start
 Fastify serves the built app and live sessions on port 3000. A [Dockerfile](Dockerfile) is also included for [deployment](docs/DEPLOYMENT.md).
 
 Sessions are held in memory. Copy the summary before closing the session, restarting the server or leaving it idle for 30 minutes.
+
+## License
+
+This project is licensed under the MIT License.
