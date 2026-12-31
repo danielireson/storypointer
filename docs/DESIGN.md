@@ -45,7 +45,7 @@ On host viewports up to 720 CSS pixels wide or 450 pixels tall use the compact r
 
 ## 3D tabletop
 
-Keep the header and footer usable while the host prepares the table. Show the loading mark in the center and fade in the first rendered frame. On slow devices, keep live votes and issue links available during preparation. Reserve the flat table for rendering failures. Compact layouts open directly.
+Keep the header and footer usable while the host prepares the table. Leave the stage white without a second loading indicator and fade in the first rendered frame. On slow devices, keep live votes and issue links available during preparation. Reserve the flat table for rendering failures. Compact layouts open directly.
 
 Use an elevated three-quarter view with gentle perspective. Frame the entire oval and name tags, keeping the nearest seats clear of the controls. Use the pale sage and oak tokens below even where the screenshots appear grey. Keep the white stage bright, with a warm pool of light, soft contact shadows and subtle grain. Keep names and values in focus.
 

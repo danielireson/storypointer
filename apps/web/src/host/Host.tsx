@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import { ChartColumn, List, RotateCcw, Eye, WifiOff } from "lucide-react";
-import { Brand, Copy, LoadingMark, Progress, Results, Status } from "../shared/ui.tsx";
+import { Brand, Copy, Progress, Results, Status } from "../shared/ui.tsx";
 import { joinPath, type Live } from "../session/useSession.ts";
 import { graphemes, issueTitle } from "../shared/text.ts";
 import css from "./host.module.css";
@@ -119,7 +119,7 @@ export default function Host({ s }: { s: Live }) {
     };
   }, [loading]);
   if (v.summary) return <Wrap s={s} />;
-  const showLoader = loading && (!slow || (!seats.length && v.active.freehand));
+  const hideTable = loading && (!slow || (!seats.length && v.active.freehand));
   return (
     <main className={css.host}>
       {celebrating && <Confetti />}
@@ -175,12 +175,7 @@ export default function Host({ s }: { s: Live }) {
               </Boundary>
             </div>
           )}
-          {showLoader && (
-            <div className={css.loading}>
-              <LoadingMark message="Setting up the table…" />
-            </div>
-          )}
-          <div className={css.oval} hidden={showLoader}>
+          <div className={css.oval} hidden={hideTable}>
             <div id="issue-details" className={css.details}>
               <strong title={v.active.title} aria-label={v.active.title}>
                 {issueTitle(v.active.title)}

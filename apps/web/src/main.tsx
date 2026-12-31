@@ -21,7 +21,7 @@ function TableScreen({ children }: { children: ReactNode }) {
 function Loading({ message = "Loading session…", error }: { message?: string; error?: string }) {
   return (
     <TableScreen>
-      <LoadingMark home message={message} />
+      <LoadingMark message={message} />
       {error && <InlineAlert>{error}</InlineAlert>}
     </TableScreen>
   );

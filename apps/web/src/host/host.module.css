@@ -168,8 +168,8 @@
   inset: 0;
   pointer-events: none;
 }
-.loading {
-  animation: appear 160ms 150ms backwards;
+.space[data-scene="loading"] {
+  background: white;
 }
 .space[data-scene="loading"] .canvas {
   opacity: 0;

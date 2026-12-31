@@ -85,8 +85,9 @@ test("the HTML host completes a round during shader startup and hands settled re
   const scene = page.locator("[data-scene]");
   await expect(page.locator("html")).toHaveAttribute("data-preparing", "true", { timeout: 60000 });
   await expect(scene).toHaveAttribute("data-scene", "loading");
-  await expect(scene.getByRole("status")).toHaveText("Setting up the table…");
-  await expect(scene.getByRole("status").locator("img")).toHaveCSS("animation-name", "deal-card");
+  await expect(scene.getByRole("status")).toHaveCount(0);
+  await expect(scene.locator("img")).toHaveCount(0);
+  await expect(scene).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(scene.locator("#issue-details")).toBeHidden();
   await expect(scene.locator("[data-canvas]")).toHaveCSS("opacity", "0");
   const code = await hostCode(page);
