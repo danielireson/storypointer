@@ -224,10 +224,14 @@ test("shared tabs, offline host and a late player recover the authoritative resu
   await other.close();
   await expect(btn(second, "Reveal cards")).toBeEnabled();
   await second.close();
-  await expect(hand.getByText("Waiting for the host to return")).toBeVisible();
+  const alert = hand.getByRole("alert");
+  await expect(alert).toHaveText("Waiting for the host to return");
+  await expect(alert).toHaveClass("inline-alert");
+  await expect(alert.locator("svg")).toBeVisible();
   await btn(hand, "Vote 8").click();
   const back = await context.newPage();
   await back.goto(url);
+  await expect(alert).toHaveCount(0);
   const bob = await browser.newPage();
   await bob.goto(link);
   await bob.getByLabel("Your name").fill("Bob");
@@ -278,7 +282,7 @@ test("failed swap retains accepted card and a transport break restores it", asyn
   await btn(hand, "Join session").click();
   await btn(hand, "Vote 3").click();
   await btn(hand, "Vote 8").click();
-  await expect(hand.getByText("Check your session code and details.")).toBeVisible();
+  await expect(hand.getByRole("alert")).toHaveText("Check your session code and details.");
   await expect(btn(hand, "Withdraw 3")).toHaveAttribute("aria-pressed", "true");
   drop();
   await expect

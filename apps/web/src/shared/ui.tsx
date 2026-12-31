@@ -89,20 +89,26 @@ export function Status({ s, waiting = false }: { s: Live; waiting?: boolean }) {
   const notice = !s.online
     ? "Reconnecting…"
     : s.error || (!v.hostPresent ? "Waiting for the host to return" : "");
+  const inline = notice && v.role !== "host";
+  const message =
+    notice ||
+    (expired
+      ? "Discussion time is up"
+      : waiting && (
+          <span>{v.seats.length ? "Waiting for a vote" : "Waiting for participants"}</span>
+        ));
   return (
-    <div role="status" className="status">
-      {notice ||
-        (expired
-          ? "Discussion time is up"
-          : waiting && (
-              <span>{v.seats.length ? "Waiting for a vote" : "Waiting for participants"}</span>
-            ))}
-      {v.warning && (
-        <button onClick={() => s.send({ type: "keep" })}>
-          Keep session open · <Remaining session={s} end={v.expires} />
-        </button>
-      )}
-    </div>
+    <>
+      {inline && <InlineAlert>{notice}</InlineAlert>}
+      <div role="status" className="status">
+        {!inline && message}
+        {v.warning && (
+          <button onClick={() => s.send({ type: "keep" })}>
+            Keep session open · <Remaining session={s} end={v.expires} />
+          </button>
+        )}
+      </div>
+    </>
   );
 }
 export function Progress({ s }: { s: Live }) {
